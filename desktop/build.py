@@ -62,7 +62,7 @@ def main():
     if sys.platform != "win32" or sys.version_info < (3, 11):
         raise SystemExit("Use Windows with Python 3.11 or newer.")
     root = Path(__file__).resolve().parents[1]
-    tag = sys.argv[1] if len(sys.argv) == 2 else "v0.1.0-alpha"
+    tag = sys.argv[1] if len(sys.argv) == 2 else "v0.1.0-alpha.1"
     if not TAG.fullmatch(tag):
         raise SystemExit("Use a tag such as v0.1.0-alpha or v0.1.1")
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=root, check=True)

@@ -11,9 +11,8 @@ Dashboard
 <script defer src="{{ url_for('static', filename='js/intelligence.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/daily-catch.js') }}"></script>
 
-<h1 class="display-5">
-    Tyrian dashboard
-</h1>
+<script defer src="{{ url_for('static', filename='js/dashboard-status.js') }}"></script>
+<h1 class="display-5" id="greeting">Tyrian dashboard</h1>
 
 
 
@@ -152,4 +151,10 @@ Dashboard
 
 </div>
 
+<footer class="d-flex flex-wrap justify-content-between gap-2 border-top border-secondary mt-4 py-3 small">
+    <strong>TEO · {{ config.DESKTOP_VERSION or 'Development' }}</strong>
+    {% if config.DESKTOP_VERSION %}
+    <span id="update-status" role="status">Reading update status…</span>
+    {% endif %}
+</footer>
 {% endblock %}

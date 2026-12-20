@@ -72,6 +72,8 @@ Build-TEO.ps1 uses a separate build venv. See desktop/README.md for signing, rel
 
 ## Last development session
 
+2026-12-20 — Prepared v0.1.0-alpha.1 with browser-local greetings and a desktop version and updater footer. The original alpha is published. Test the upgrade using the original launcher after the second pre-release goes live.
+
 2026-12-20 — Prepared the v0.1.0-alpha Windows launcher and signed GitHub Releases updater. Daniel confirmed the Windows alpha works. Build files and the signing key use %USERPROFILE%\TEO-Build to avoid Store Python redirection. A two-version release test remains pending.
 
 2026-12-20 — Added four guide species, starting and vendor waypoints, regional clocks, Wiki search fallback, and estimated instant-sale proceeds. Only selected trades count. Estimate uses 85% of highest bids before costs, ignoring order depth and fee rounding. Starting waypoints are travel suggestions, not exact fishing nodes. See https://wiki.guildwars2.com/wiki/Day_and_night and https://wiki.guildwars2.com/wiki/Trading_Post.

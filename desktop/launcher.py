@@ -18,9 +18,14 @@ VERSIONS = HOME / "versions"
 SETTINGS = HOME / "settings.json"
 
 
-def serve(tag):
+def serve(tag, status=None):
     app = create_app()
     app.config.update(DEBUG=False, TRUSTED_HOSTS=["127.0.0.1"], DESKTOP_VERSION=tag)
+    @app.get("/desktop/update-status")
+    def update_status():
+        text = status() if status else "Waiting for update check"
+        return {"version": tag, "status": text}, 200, {"Cache-Control": "no-store"}
+
     server = create_server(app, host="127.0.0.1", port=0, threads=6)
     url = f"http://127.0.0.1:{server.effective_port}/"
     threading.Thread(target=server.run, daemon=True).start()
@@ -37,8 +42,6 @@ def tray(config):
 
     tag = config["version"]
     public = config["public"]
-    server, url = serve(tag)
-    (HOME / "port").write_text(str(server.effective_port), encoding="ascii")
     wake, stop = threading.Event(), threading.Event()
     state = {"restart": False, "status": "Ready"}
     if not SETTINGS.exists():
@@ -47,6 +50,10 @@ def tray(config):
         enabled = json.loads(SETTINGS.read_text(encoding="utf-8")).get("automatic_updates") is True
     except (ValueError, AttributeError):
         enabled = False
+
+    state["status"] = "Checking GitHub…" if enabled else "Automatic updates off"
+    server, url = serve(tag, lambda: state["status"])
+    (HOME / "port").write_text(str(server.effective_port), encoding="ascii")
 
     def open_dashboard(icon=None, item=None):
         webbrowser.open(url)

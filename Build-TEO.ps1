@@ -1,4 +1,4 @@
-param([string]$Version = 'v0.1.0-alpha')
+param([string]$Version = 'v0.1.0-alpha.1')
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {

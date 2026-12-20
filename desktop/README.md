@@ -8,7 +8,7 @@ Build from a Windows checkout with Python 3.13 in the existing project virtual e
 
 The first build creates an isolated build environment and requests a password for the new Ed25519 signing key. Keep a secure backup of both the password and `%USERPROFILE%\TEO-Build\release-key.pem` outside the repository. Never share them or include them in a release. A new key will not be trusted by existing installations. On a replacement PC restore the original key before building.
 
-The script tests the application, builds with PyInstaller, checks the packaged dashboard, guide and JavaScript, and signs the result. It opens `%USERPROFILE%\TEO-Build\releases\v0.1.0-alpha`. Run TEO.exe. Verify the default browser opens, a second launch reopens the same URL, and the tray menu can restart and exit. Closing a tab leaves TEO running. The Wiki, Bootstrap CDN and market need internet access. This signature authenticates TEO updates, not Windows Authenticode. SmartScreen may flag an unfamiliar executable.
+The script tests the application, builds with PyInstaller, checks the packaged dashboard, guide and JavaScript, and signs the result. It opens `%USERPROFILE%\TEO-Build\releases\v0.1.0-alpha.1`. Run TEO.exe. Verify the default browser opens, a second launch reopens the same URL, and the tray menu can restart and exit. Closing a tab leaves TEO running. The Wiki, Bootstrap CDN and market need internet access. This signature authenticates TEO updates, not Windows Authenticode. SmartScreen may flag an unfamiliar executable.
 
 ## Release procedure
 

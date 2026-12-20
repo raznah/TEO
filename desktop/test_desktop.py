@@ -62,6 +62,24 @@ class DesktopTests(unittest.TestCase):
         (self.root / "v0.2.0").rename(self.root / "v0.3.0")
         self.assertIsNone(updates.installed(self.root, "v0.1.0-alpha", self.public))
 
+    def test_alpha_upgrade(self):
+        tag = "v0.1.0-alpha.1"
+        self.assertEqual(self.stage(tag, b"test bytes"), tag)
+        self.assertEqual(updates.installed(self.root, "v0.1.0-alpha", self.public),
+                         self.root / tag / "TEO.exe")
+        self.assertIsNone(updates.installed(self.root, tag, self.public))
+
+    def test_dashboard_status(self):
+        state = ["Checking GitHub…"]
+        server, url = serve("v0.1.0-alpha.1", lambda: state[0])
+        self.addCleanup(server.close)
+        self.addCleanup(server.task_dispatcher.shutdown)
+        for text in ("Checking GitHub…", "Up to date", "Automatic updates off"):
+            state[0] = text
+            with urlopen(url + "desktop/update-status", timeout=4) as response:
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                self.assertEqual(json.load(response), {"version": "v0.1.0-alpha.1", "status": text})
+
     def test_server(self):
         server, url = serve("v0.1.0-alpha")
         self.addCleanup(server.close)
