@@ -66,7 +66,13 @@ Keep resource access in knowledge modules and ranking in reasoning modules. Use 
 
 Current manual entries override Wiki results per vendor. Clearing them restores automatic retrieval. Verify in game or check the UTC date on https://wiki.guildwars2.com/wiki/Daily_Catch. Run `python -m teo.knowledge.daily_rotation ROUTE=FISH_ID` with all known supported entries together, separated by spaces. Use IDs from fish_species.json and its exchange_routes. Each run replaces the entire tracked daily_rotation.json. Keep personal snapshots out of commits. Use `python -m teo.knowledge.daily_rotation --clear` after game updates. Scout groups shared limits and ranks by ambergris, without tracking completed trades.
 
+## Windows desktop
+
+Build-TEO.ps1 uses a separate build venv. See desktop/README.md for signing, release tags, recovery and desktop settings. Treat the encrypted private key and password as secrets. Never publish without Daniel's approval. Desktop instances use Waitress on 127.0.0.1 and %LOCALAPPDATA%/TEO. The normal Flask development workflow remains available.
+
 ## Last development session
+
+2026-12-20 — Prepared the v0.1.0-alpha Windows launcher and signed GitHub Releases updater. Daniel confirmed the Windows alpha works. Build files and the signing key use %USERPROFILE%\TEO-Build to avoid Store Python redirection. A two-version release test remains pending.
 
 2026-12-20 — Added four guide species, starting and vendor waypoints, regional clocks, Wiki search fallback, and estimated instant-sale proceeds. Only selected trades count. Estimate uses 85% of highest bids before costs, ignoring order depth and fee rounding. Starting waypoints are travel suggestions, not exact fishing nodes. See https://wiki.guildwars2.com/wiki/Day_and_night and https://wiki.guildwars2.com/wiki/Trading_Post.
 

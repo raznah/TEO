@@ -1,4 +1,6 @@
 """Read the current UTC row under each vendor heading, never the archive."""
+import os
+import sys
 import json
 import re
 from datetime import datetime, timezone
@@ -11,6 +13,8 @@ from urllib.request import Request, urlopen
 
 URL = "https://wiki.guildwars2.com/wiki/Daily_Catch"
 CACHE = Path.home() / ".teo" / "daily-catch-v1.json"
+if getattr(sys, "frozen", False) and "LOCALAPPDATA" in os.environ:
+    CACHE = Path(os.environ["LOCALAPPDATA"]) / "TEO" / "daily-catch-v1.json"
 LOCK = Lock()
 VENDORS = ("arborstone", "lowland_shore", "janthir_syntri", "mistburned_barrens")
 MONTHS = "January February March April May June July August September October November December".split()

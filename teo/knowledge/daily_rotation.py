@@ -1,5 +1,8 @@
 """Read or replace a manually confirmed UTC snapshot of Daily Catch."""
 import argparse
+import os
+import sys
+from pathlib import Path
 import json
 from datetime import datetime, timezone
 from tempfile import NamedTemporaryFile
@@ -14,6 +17,9 @@ def utc_today():
 
 
 def load_daily_rotation():
+    if getattr(sys, "frozen", False) and "LOCALAPPDATA" in os.environ:
+        path = Path(os.environ["LOCALAPPDATA"]) / "TEO" / "daily_rotation.json"
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     return load_json("daily_rotation.json")
 
 
@@ -59,7 +65,6 @@ def main():
     with NamedTemporaryFile("w", dir=RESOURCES, delete=False, encoding="utf-8") as tmp:
         json.dump(snapshot, tmp, indent=4)
         tmp.write("\n")
-    from pathlib import Path
     Path(tmp.name).replace(target)
     print("Snapshot replaced.", snapshot["date"] or "Cleared.")
 
