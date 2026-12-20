@@ -1,0 +1,5 @@
+{% macro waypoint(point) -%}
+{% if point %}
+<button type="button" class="wp-copy" data-copy="{{ point[1] }}" title="Copy waypoint chat link">{{ point[0] }} WP · Copy</button>
+{% else %}See map{% endif %}
+{%- endmacro %}

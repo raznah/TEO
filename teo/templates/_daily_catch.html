@@ -1,0 +1,44 @@
+{% from '_waypoint.html' import waypoint %}
+<div class="intel-line" data-ambergris="{{ total }}" data-fillets="{{ fillets }}">
+    <h5>Daily Catch</h5>
+    {% if total %}<strong class="text-warning">{{ total }} × Ancient Ambergris</strong>{% endif %}
+</div>
+{% if state != 'current' %}
+<p class="small">{{ {'offline':'Wiki unavailable.', 'waiting':'Waiting for today’s Wiki entries.',
+                     'unrecognized':'Wiki tables could not be read.'}.get(state) }}
+    {% if not offers %}No confirmed manual catches for today.{% endif %}</p>
+{% endif %}
+{% for offer in offers %}
+{% set fish = offer.knowledge %}
+<section class="trade{% if offer not in picks %} secondary-trade{% endif %}">
+    <div class="intel-line">
+        {% if fish %}
+        <a href="{{ url_for('main.fishing', fish=fish.fish_id) }}">{{ offer.target }}</a>
+        {% else %}
+        <a href="https://wiki.guildwars2.com/wiki/Special:Search?search={{ offer.target|urlencode }}" target="_blank" rel="noopener noreferrer">{{ offer.target }} ↗</a>
+        {% endif %}
+        <span>{{ offer.reward }}</span>
+    </div>
+    <div class="intel-line small">
+        <span>{{ offer.location }}{% if offer not in picks %} · Alternative{% endif %} · {{ offer.reason }}
+        {% if offer.updated %} · {{ offer.updated[:16]|replace('T', ' ') }} UTC{% endif %}</span>
+        {% if fish %}<span data-window="{{ fish.time.available }}" data-cycle="tyria"></span>{% endif %}
+    </div>
+    <div class="small">{{ offer.details.hole }} · Bait {{ offer.details.bait }} · {{ offer.details.time }}</div>
+    <details data-route="{{ offer.route }}">
+        <summary>Where to fish &amp; trade</summary>
+        <div>{{ offer.details.region }}</div>
+        {% if fish %}
+        <div>Start in {{ fish.map_ids[0]|replace('_', ' ')|title }} · {{ waypoint(points.starts.get(fish.map_ids[0])) }}</div>
+        {% endif %}
+        <div>Trade in {{ offer.location }} · {{ waypoint(points.vendors.get(offer.route)) }}</div>
+    </details>
+</section>
+{% endfor %}
+{% if offers %}
+<p class="small mb-1">{{ offers|length }} of 4 vendors reported. Lowland Shore and Janthir Syntri share one trade.</p>
+{% endif %}
+<small>Wiki check · {{ checked }} UTC ·
+    <a href="https://wiki.guildwars2.com/wiki/Daily_Catch" target="_blank" rel="noopener noreferrer">GW2 Wiki</a>
+    · <a href="{{ url_for('main.fishing') }}">Fishing guide</a>
+</small>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}TEO | Fishing guide{% endblock %}
 {% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/intelligence.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/fishing.css') }}">
 {% endblock %}
 
@@ -9,6 +10,8 @@
 {%- endmacro %}
 
 {% block content %}
+{% from '_waypoint.html' import waypoint %}
+<script defer src="{{ url_for('static', filename='js/intelligence.js') }}"></script>
 <section class="guide">
     <div class="eyebrow">TEO &nbsp; / &nbsp; SCOUT &nbsp; / &nbsp; FISHING</div>
     <h1 class="display-5 mb-4">Fishing guide</h1>
@@ -42,9 +45,11 @@
                         <h2 class="my-2">{{ fish.name }}</h2>
                         <hr>
                         <dl class="row">
-                            <dt class="col-4">Example map</dt>
+                            <dt class="col-4">Fishing location</dt>
                             <dd class="col-8">{{ labels(fish.map_ids) }}</dd>
-                            <dt class="col-4">Example hole</dt>
+                            <dt class="col-4">Start near</dt>
+                            <dd class="col-8">{{ waypoint(starts.get(fish.map_ids[0])) }}</dd>
+                            <dt class="col-4">Fishing hole</dt>
                             <dd class="col-8">{% for key in fish.fishing_hole_ids %}{{ pools.get(key, 'Unknown') }}{% if not loop.last %} or {% endif %}{% else %}Unknown{% endfor %}</dd>
                             <dt class="col-4">Favored bait</dt>
                             <dd class="col-8">{{ labels(fish.favored_bait_ids) }}</dd>
@@ -56,6 +61,8 @@
                                 · Higher chance at {{ time.higher_chance }}{% if time.higher_chance == "day" %}time{% endif %}
                                 {% endif %}
                             </dd>
+                            <dt class="col-4">Right now</dt>
+                            <dd class="col-8"><span data-window="{{ time.available }}" data-cycle="{{ 'cantha' if 'the_echovald_wilds' in fish.map_ids else 'tyria' }}"></span></dd>
                         </dl>
                         {% if fish.wiki_slug %}
                         <a href="https://wiki.guildwars2.com/wiki/{{ fish.wiki_slug|urlencode }}"

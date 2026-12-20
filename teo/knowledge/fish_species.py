@@ -35,3 +35,7 @@ def get_fish(fish_id):
             return entry
 
     return None
+
+def waypoints():
+    """Map entry points and turn-ins are distinct from fishing holes."""
+    return load_json("fishing_waypoints.json")

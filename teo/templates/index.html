@@ -4,30 +4,35 @@
 Dashboard
 {% endblock %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/intelligence.css') }}">
+{% endblock %}
 {% block content %}
+<script defer src="{{ url_for('static', filename='js/intelligence.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/daily-catch.js') }}"></script>
 
 <h1 class="display-5">
-    ☀️ Good morning, sunshine!
+    Tyrian dashboard
 </h1>
 
-<p class="lead">
-    Let's make some gold today.
-</p>
+
 
 <hr>
 
 <div class="row g-4">
 
     <!-- Scout Recommendation -->
-    <div class="col-lg-6">
+    <div class="col-lg-7">
 
-        <div class="card h-100">
+        <div class="card">
 
             <div class="card-header">
                 🦦 Scout
             </div>
 
-            <div class="card-body">
+            <div class="card-body" id="daily-catch" aria-live="polite"
+                 data-url="{{ url_for('main.daily_catch_panel') }}">
+                <small id="catch-status">Checking the GW2 Wiki…</small>
 
                 <h5>
                     {{ recommendation.title }}
@@ -49,9 +54,25 @@ Dashboard
     </div>
 
     <!-- Festival Panel -->
-    <div class="col-lg-6">
-
-        <div class="card h-100">
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <aside class="card intel">
+            <div class="card-header">Fishing clock</div>
+            <div class="card-body">
+                <div class="intel-line">Tyria <strong data-clock="tyria"></strong></div>
+                <div class="intel-line">Cantha &amp; Castora <strong data-clock="cantha"></strong></div>
+                <small>Dawn and dusk count for both day and night fishing.</small>
+            </div>
+        </aside>
+        <aside class="card intel" id="market" data-url="{{ url_for('main.market') }}">
+            <div class="card-header">Trading Post · Instant sell</div>
+            <div class="card-body">
+                <div class="intel-line">Ancient Ambergris <span id="ambergris">—</span></div>
+                <div class="intel-line">Flawless Fish Fillet <span id="fillet">—</span></div>
+                <div class="intel-line proceeds">Estimated proceeds <strong id="net">—</strong></div>
+                <small id="market-note">Checking buy orders…</small>
+            </div>
+        </aside>
+        <div class="card">
 
             <div class="card-header">
                 🎉 Festival

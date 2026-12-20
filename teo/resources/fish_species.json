@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "schema": "fish_species.v2",
     "description": "Guild Wars 2 fish knowledge used by the Scout reasoning engine.",
     "source": "GW2 Wiki species pages, Janthir Fisher, Mistburned Barrens Fisher and Daily Catch. Pools and maps are examples, not exhaustive.",
@@ -475,6 +475,109 @@
       "wiki_slug": "Giant_Paddlefish",
       "notes": "",
       "exchange_routes": []
+    },
+    {
+      "fish_id": "spectral_jellyfish",
+      "name": "Spectral Jellyfish",
+      "rarity": "Rare",
+      "daily_catch_eligible": true,
+      "map_ids": [
+        "straits_of_devastation"
+      ],
+      "fishing_hole_ids": [
+        "offshore"
+      ],
+      "favored_bait_ids": [
+        "any"
+      ],
+      "time": {
+        "available": "night",
+        "higher_chance": null
+      },
+      "wiki_slug": "Spectral_Jellyfish",
+      "notes": "",
+      "exchange_routes": [
+        "arborstone"
+      ]
+    },
+    {
+      "fish_id": "rainbow_trout",
+      "name": "Rainbow Trout",
+      "rarity": "Rare",
+      "daily_catch_eligible": true,
+      "map_ids": [
+        "iron_marches"
+      ],
+      "fishing_hole_ids": [
+        "lake"
+      ],
+      "favored_bait_ids": [
+        "fish_eggs"
+      ],
+      "time": {
+        "available": "day",
+        "higher_chance": null
+      },
+      "wiki_slug": "Rainbow_Trout",
+      "notes": "",
+      "exchange_routes": [
+        "arborstone",
+        "lowland_shore",
+        "janthir_syntri",
+        "mistburned_barrens"
+      ]
+    },
+    {
+      "fish_id": "sockeye",
+      "name": "Sockeye",
+      "rarity": "Rare",
+      "daily_catch_eligible": true,
+      "map_ids": [
+        "timberline_falls"
+      ],
+      "fishing_hole_ids": [
+        "lake"
+      ],
+      "favored_bait_ids": [
+        "any"
+      ],
+      "time": {
+        "available": "any",
+        "higher_chance": null
+      },
+      "wiki_slug": "Sockeye",
+      "notes": "Mistburned Barrens confirmed by the dated Daily Catch report for 2026-12-20.",
+      "exchange_routes": [
+        "arborstone",
+        "lowland_shore",
+        "mistburned_barrens"
+      ]
+    },
+    {
+      "fish_id": "white_bass",
+      "name": "White Bass",
+      "rarity": "Masterwork",
+      "daily_catch_eligible": true,
+      "map_ids": [
+        "timberline_falls"
+      ],
+      "fishing_hole_ids": [
+        "lake"
+      ],
+      "favored_bait_ids": [
+        "any"
+      ],
+      "time": {
+        "available": "any",
+        "higher_chance": null
+      },
+      "wiki_slug": "White_Bass",
+      "notes": "",
+      "exchange_routes": [
+        "lowland_shore",
+        "janthir_syntri",
+        "mistburned_barrens"
+      ]
     }
   ]
 }

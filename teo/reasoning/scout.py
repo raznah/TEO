@@ -33,3 +33,13 @@ def get_daily_recommendation():
         ),
         "recommendation": recommendation
     }
+
+
+def daily_panel(feed):
+    """Show alternatives while counting each shared exchange only once."""
+    from teo.reasoning.fishing import exchanges, get_fishing_recommendations
+
+    offers = exchanges(feed["reports"])
+    picks = get_fishing_recommendations(offers)
+    return dict(fillets=sum(p["amount"] == 0 for p in picks), offers=offers, picks=picks, total=sum(p["amount"] for p in picks),
+                checked=feed["checked"][:16].replace("T", " "), state=feed["state"])

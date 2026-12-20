@@ -1,0 +1,22 @@
+{
+  "sources": [
+    "https://guildjen.com/cod-swimming-amongst-mere-minnows-achievement-guide/",
+    "https://wiki.guildwars2.com/wiki/Daily_Catch"
+  ],
+  "starts": {
+    "straits_of_devastation": ["Thunderhead", "[&BPACAAA=]"],
+    "iron_marches": ["Dewclaw", "[&BOIBAAA=]"],
+    "timberline_falls": ["Coil", "[&BEcCAAA=]"],
+    "the_echovald_wilds": ["Kropa", "[&BMwMAAA=]"],
+    "crystal_oasis": ["Amnoon", "[&BLsKAAA=]"],
+    "lowland_shore": ["Harvest Shore", "[&BN8OAAA=]"],
+    "janthir_syntri": ["Stricken Plains", "[&BCoPAAA=]"],
+    "mistburned_barrens": ["Alliance Staging Ground", "[&BFAPAAA=]"]
+  },
+  "vendors": {
+    "arborstone": ["Arborstone", "[&BGMNAAA=]"],
+    "lowland_shore": ["Autumn's Vale", "[&BC4PAAA=]"],
+    "janthir_syntri": ["Stricken Plains", "[&BCoPAAA=]"],
+    "mistburned_barrens": ["Alliance Staging Ground", "[&BFAPAAA=]"]
+  }
+}
