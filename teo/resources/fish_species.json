@@ -1,9 +1,17 @@
 {
+  "metadata": {
+    "version": "2.0.0",
+    "schema": "fish_species.v2",
+    "description": "Guild Wars 2 fish knowledge used by the Scout reasoning engine.",
+    "source": "Guild Wars 2 Wiki (Verified)",
+    "last_verified": "2026-07-22"
+  },
   "fish": [
     {
       "fish_id": "lowland_grunt",
       "name": "Lowland Grunt",
       "rarity": "Fine",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
@@ -11,10 +19,12 @@
         "freshwater",
         "brackish_water"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": "day"
+        "higher_chance": "day"
       },
       "wiki_slug": "Lowland_Grunt",
       "notes": ""
@@ -23,6 +33,7 @@
       "fish_id": "shaderock_salamander",
       "name": "Shaderock Salamander",
       "rarity": "Rare",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
@@ -30,10 +41,12 @@
         "saltwater",
         "brackish_water"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": null
+        "higher_chance": null
       },
       "wiki_slug": "Shaderock_Salamander",
       "notes": ""
@@ -42,16 +55,19 @@
       "fish_id": "mohawk_bream",
       "name": "Mohawk Bream",
       "rarity": "Rare",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
       "fishing_hole_ids": [
         "any"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": "day"
+        "higher_chance": "day"
       },
       "wiki_slug": "Mohawk_Bream",
       "notes": ""
@@ -60,16 +76,19 @@
       "fish_id": "spectacled_lumper",
       "name": "Spectacled Lumper",
       "rarity": "Rare",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
       "fishing_hole_ids": [
         "any"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": "night"
+        "higher_chance": "night"
       },
       "wiki_slug": "Spectacled_Lumper",
       "notes": ""
@@ -78,16 +97,19 @@
       "fish_id": "violet_screamer",
       "name": "Violet Screamer",
       "rarity": "Exotic",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
       "fishing_hole_ids": [
         "any"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": "night"
+        "higher_chance": "night"
       },
       "wiki_slug": "Violet_Screamer",
       "notes": ""
@@ -96,129 +118,280 @@
       "fish_id": "viperfish",
       "name": "Viperfish",
       "rarity": "Exotic",
+      "daily_catch_eligible": true,
       "map_ids": [
         "lowland_shore"
       ],
       "fishing_hole_ids": [
         "any"
       ],
-      "favored_bait_id": "any",
+      "favored_bait_ids": [
+        "any"
+      ],
       "time": {
         "available": "any",
-        "preferred": "night"
+        "higher_chance": "night"
       },
       "wiki_slug": "Viperfish_(Janthir)",
       "notes": ""
     },
     {
-      "fish_id": "juvenile_frogfish",
-      "name": "Juvenile Frogfish",
-      "rarity": "Fine",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "freshwater",
-        "brackish_water"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": "night"
-      },
-      "wiki_slug": "Juvenile_Frogfish",
-      "notes": ""
+    "fish_id": "juvenile_frogfish",
+    "name": "Juvenile Frogfish",
+    "rarity": "Fine",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["freshwater", "brackish_water"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": "night"
     },
-    {
-      "fish_id": "flowerhead",
-      "name": "Flowerhead",
-      "rarity": "Rare",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "any"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": "day"
-      },
-      "wiki_slug": "Flowerhead",
-      "notes": ""
+    "wiki_slug": "Juvenile_Frogfish",
+    "notes": ""
+  },
+  {
+    "fish_id": "flowerhead",
+    "name": "Flowerhead",
+    "rarity": "Rare",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["any"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": "day"
     },
-    {
-      "fish_id": "queen_parrotfish",
-      "name": "Queen Parrotfish",
-      "rarity": "Rare",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "saltwater"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": null
-      },
-      "wiki_slug": "Queen_Parrotfish",
-      "notes": ""
+    "wiki_slug": "Flowerhead",
+    "notes": ""
+  },
+  {
+    "fish_id": "queen_parrotfish",
+    "name": "Queen Parrotfish",
+    "rarity": "Rare",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["saltwater"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": null
     },
-    {
-      "fish_id": "indigo_drakefish",
-      "name": "Indigo Drakefish",
-      "rarity": "Exotic",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "any"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": null
-      },
-      "wiki_slug": "Indigo_Drakefish",
-      "notes": ""
+    "wiki_slug": "Queen_Parrotfish",
+    "notes": ""
+  },
+  {
+    "fish_id": "indigo_drakefish",
+    "name": "Indigo Drakefish",
+    "rarity": "Exotic",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["any"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": null
     },
-    {
-      "fish_id": "longhorn_boxfish",
-      "name": "Longhorn Boxfish",
-      "rarity": "Exotic",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "saltwater",
-        "brackish_water"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": null
-      },
-      "wiki_slug": "Longhorn_Boxfish",
-      "notes": ""
+    "wiki_slug": "Indigo_Drakefish",
+    "notes": ""
+  },
+  {
+    "fish_id": "longhorn_boxfish",
+    "name": "Longhorn Boxfish",
+    "rarity": "Exotic",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["saltwater", "brackish_water"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": null
     },
-    {
-      "fish_id": "mouse_eared_octopus",
-      "name": "Mouse-Eared Octopus",
-      "rarity": "Exotic",
-      "map_ids": [
-        "janthir_syntri"
-      ],
-      "fishing_hole_ids": [
-        "saltwater"
-      ],
-      "favored_bait_id": "any",
-      "time": {
-        "available": "any",
-        "preferred": "night"
-      },
-      "wiki_slug": "Mouse-Eared_Octopus",
-      "notes": ""
-    }
-  ]
+    "wiki_slug": "Longhorn_Boxfish",
+    "notes": ""
+  },
+  {
+    "fish_id": "mouse_eared_octopus",
+    "name": "Mouse-Eared Octopus",
+    "rarity": "Exotic",
+    "daily_catch_eligible": true,
+    "map_ids": ["janthir_syntri"],
+    "fishing_hole_ids": ["saltwater"],
+    "favored_bait_ids": ["any"],
+    "time": {
+      "available": "any",
+      "higher_chance": "night"
+    },
+    "wiki_slug": "Mouse-Eared_Octopus",
+    "notes": ""
+  },
+{
+  "fish_id": "fishtailed_frog",
+  "name": "Fishtailed Frog",
+  "rarity": "Fine",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "any"
+  ],
+  "favored_bait_ids": [
+    "any"
+  ],
+  "time": {
+    "available": "any",
+    "higher_chance": null
+  },
+  "wiki_slug": "Fishtailed_Frog",
+  "notes": ""
+},
+{
+  "fish_id": "feathered_snail",
+  "name": "Feathered Snail",
+  "rarity": "Rare",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "any"
+  ],
+  "favored_bait_ids": [
+    "any"
+  ],
+  "time": {
+    "available": "any",
+    "higher_chance": "day"
+  },
+  "wiki_slug": "Feathered_Snail",
+  "notes": ""
+},
+{
+  "fish_id": "longbeak_parrotfish",
+  "name": "Longbeak Parrotfish",
+  "rarity": "Rare",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "any"
+  ],
+  "favored_bait_ids": [
+    "any"
+  ],
+  "time": {
+    "available": "dusk_dawn",
+    "higher_chance": "day"
+  },
+  "wiki_slug": "Longbeak_Parrotfish",
+  "notes": ""
+},
+{
+  "fish_id": "spineback_crab",
+  "name": "Spineback Crab",
+  "rarity": "Rare",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "any"
+  ],
+  "favored_bait_ids": [
+    "any"
+  ],
+  "time": {
+    "available": "dusk_dawn",
+    "higher_chance": "night"
+  },
+  "wiki_slug": "Spineback_Crab",
+  "notes": ""
+},
+{
+  "fish_id": "angler_eel",
+  "name": "Angler Eel",
+  "rarity": "Exotic",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "barrens_freshwater_fish"
+  ],
+  "favored_bait_ids": [
+    "sparkfly_larva"
+  ],
+  "time": {
+    "available": "any",
+    "higher_chance": null
+  },
+  "wiki_slug": "Angler_Eel",
+  "notes": ""
+},
+{
+  "fish_id": "hermit_titancrab",
+  "name": "Hermit Titancrab",
+  "rarity": "Exotic",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "mistburned_barrens"
+  ],
+  "fishing_hole_ids": [
+    "bloodstone_infused_pond_fish"
+  ],
+  "favored_bait_ids": [
+    "lava_beetles"
+  ],
+  "time": {
+    "available": "any",
+    "higher_chance": null
+  },
+  "wiki_slug": "Hermit_Titancrab",
+  "notes": ""
+},
+{
+  "fish_id": "albino_gourami",
+  "name": "Albino Gourami",
+  "rarity": "Rare",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "arborstone"
+  ],
+  "fishing_hole_ids": [
+    "freshwater"
+  ],
+  "favored_bait_ids": [
+    "fish_eggs"
+  ],
+  "time": {
+    "available": "day",
+    "higher_chance": null
+  },
+  "wiki_slug": "Albino_Gourami",
+  "notes": ""
+},
+{
+  "fish_id": "giant_paddlefish",
+  "name": "Giant Paddlefish",
+  "rarity": "Exotic",
+  "daily_catch_eligible": false,
+  "map_ids": [
+    "arborstone"
+  ],
+  "fishing_hole_ids": [
+    "freshwater"
+  ],
+  "favored_bait_ids": [
+    "fish_eggs"
+  ],
+  "time": {
+    "available": "night",
+    "higher_chance": null
+  },
+  "wiki_slug": "Giant_Paddlefish",
+  "notes": ""
+}
+]
 }
