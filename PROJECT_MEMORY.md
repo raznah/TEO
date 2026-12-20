@@ -30,7 +30,7 @@ The dashboard shows Scout's advice and an active festival or upcoming countdown 
 
 ## Data sources and integrations
 
-Local JSON supplies festivals, Daily Catch routes, manual rotation, species, pools and geography. Species metadata cites the GW2 Wiki. No live GW2 API client or database connection was found. Game data was not independently verified this session.
+Local JSON supplies festivals, Daily Catch routes, manual rotation, species, pools and geography. Species metadata cites the GW2 Wiki. No live GW2 API client or database connection was found. The 20 guide records have example holes and maps. Vendor eligibility uses the GW2 Wiki Daily Catch lists, independently of catch locations.
 
 ## Development environment
 
@@ -50,7 +50,7 @@ Fishing knowledge and functionality. The Fishing guide uses the shared layout an
 
 ## Known issues
 
-- Scout reads only `janthir_syntri` from an undated manual rotation. The displayed catch may be stale.
+- Daily Catch is a manual UTC snapshot. Confirm again after game updates. No current Arborstone targets are covered.
 - The dashboard receives `daily_catch` but does not render it.
 - `activities.json`, `currencies.json` and `fish.json` are empty. Species lookups use `fish_species.json`. Run `python -m unittest discover -s tests` for guide tests.
 
@@ -62,7 +62,13 @@ The development log calls for completing species coverage, resolving pool refere
 
 Keep resource access in knowledge modules and ranking in reasoning modules. Use reusable, question-focused panels. The SQLite design in `docs/Architecture.md` remains unimplemented.
 
+## Daily Catch maintenance
+
+Verify in game or check the UTC date on https://wiki.guildwars2.com/wiki/Daily_Catch. Run `python -m teo.knowledge.daily_rotation ROUTE=FISH_ID` with all known supported entries together, separated by spaces. Use IDs from fish_species.json and its exchange_routes. Each run replaces the entire tracked daily_rotation.json. Keep personal snapshots out of commits. Use `python -m teo.knowledge.daily_rotation --clear` after game updates. Scout groups shared limits and ranks by ambergris, without tracking completed trades.
+
 ## Last development session
+
+2026-12-20 — Reviewed fishing records, linked pool examples, gated manual entries by UTC and linked Scout to the selected fish.
 
 2026-12-20 — Adapted the Fishing prototype into a searchable guide with a navigation link and route tests.
 
@@ -70,6 +76,5 @@ Keep resource access in knowledge modules and ranking in reasoning modules. Use 
 
 ## Recommended next steps
 
-1. Review guide labels and conflicting time hints against the Wiki.
-2. Verify rotation freshness and fish-to-pool mappings against official sources. Test missing and stale data.
-3. Connect Scout to the guide after rotation validation.
+1. Expand vendor coverage, including Arborstone and Masterwork rewards.
+2. Investigate reliable same-day update detection.

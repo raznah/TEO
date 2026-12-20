@@ -18,18 +18,18 @@ def get_daily_recommendation():
         return {
             "title": "Scout",
 
-            "message": "I don't have any recommendations yet."
+            "message": "No supported Daily Catch confirmed for today (UTC)."
         }
 
-    message = (
-        f"I recommend today's Daily Catch: "
-        f"{recommendation['target']}."
-    )
-
+    amount = recommendation["amount"]
+    reward = "Chunk" if amount == 1 else "Chunks"
     return {
         "title": recommendation["title"],
-
-        "message": message,
-
+        "fish_id": recommendation["knowledge"]["fish_id"],
+        "message": (
+            f"Trade {recommendation['target']} in {recommendation['location']} "
+            f"for {amount} {reward} of Ancient Ambergris. "
+            "Manual entry · Check again after game updates."
+        ),
         "recommendation": recommendation
     }

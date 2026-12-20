@@ -6,6 +6,7 @@ from teo.knowledge.festivals import (
 )
 
 from teo.knowledge.fish_species import get_fish_species
+from teo.knowledge.fishing_pools import get_fishing_pools
 from teo.knowledge.daily_catch import get_daily_catch
 
 from teo.reasoning.scout import get_daily_recommendation
@@ -37,4 +38,5 @@ def index():
 
 @main.route("/fishing")
 def fishing():
-    return render_template("fishing.html", species=get_fish_species())
+    pools = {p["pool_id"]: p["display_name"] for p in get_fishing_pools()}
+    return render_template("fishing.html", species=get_fish_species(), pools=pools)

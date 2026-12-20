@@ -35,6 +35,11 @@ Dashboard
 
                 <p>
                     {{ recommendation.message }}
+                    {% if recommendation.fish_id %}
+                    <a href="{{ url_for('main.fishing', fish=recommendation.fish_id) }}">Fishing details</a>
+                    {% else %}
+                    <a href="{{ url_for('main.fishing') }}">Browse fish</a>
+                    {% endif %}
                 </p>
 
             </div>

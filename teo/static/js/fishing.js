@@ -2,7 +2,8 @@
     const rows = [...document.querySelectorAll('.fish-row')];
     const search = document.getElementById('search');
     const eligible = document.getElementById('eligible');
-    let selected = rows[0]?.dataset.id;
+    const requested = new URLSearchParams(location.search).get('fish');
+    let selected = requested || rows[0]?.dataset.id;
     function refresh() {
         const query = search.value.toLowerCase().trim();
         for (const row of rows) {
@@ -29,4 +30,11 @@
     search.addEventListener('input', refresh);
     eligible.addEventListener('change', refresh);
     refresh();
+    if (requested) {
+        const active = document.querySelector('.fish-row.active');
+        if (active?.dataset.id === requested) {
+            active.scrollIntoView({block: 'nearest'});
+            document.getElementById('fish-' + requested).scrollIntoView({block: 'nearest'});
+        }
+    }
 })();

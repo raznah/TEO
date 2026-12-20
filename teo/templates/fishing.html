@@ -42,18 +42,18 @@
                         <h2 class="my-2">{{ fish.name }}</h2>
                         <hr>
                         <dl class="row">
-                            <dt class="col-4">Map</dt>
+                            <dt class="col-4">Example map</dt>
                             <dd class="col-8">{{ labels(fish.map_ids) }}</dd>
-                            <dt class="col-4">Fishing hole</dt>
-                            <dd class="col-8">{{ labels(fish.fishing_hole_ids) }}</dd>
+                            <dt class="col-4">Example hole</dt>
+                            <dd class="col-8">{% for key in fish.fishing_hole_ids %}{{ pools.get(key, 'Unknown') }}{% if not loop.last %} or {% endif %}{% else %}Unknown{% endfor %}</dd>
                             <dt class="col-4">Favored bait</dt>
                             <dd class="col-8">{{ labels(fish.favored_bait_ids) }}</dd>
                             <dt class="col-4">Time</dt>
                             {% set time = fish.time or {} %}
                             <dd class="col-8">
                                 {{ {'any':'Any time', 'dusk_dawn':'Dusk or dawn', 'day':'Day', 'night':'Night'}.get(time.available, 'Unknown') }}
-                                {% if time.available == 'any' and time.higher_chance %}
-                                · Better odds by {{ time.higher_chance }}
+                                {% if time.higher_chance %}
+                                · Higher chance at {{ time.higher_chance }}{% if time.higher_chance == "day" %}time{% endif %}
                                 {% endif %}
                             </dd>
                         </dl>

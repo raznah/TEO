@@ -5,7 +5,7 @@ The engine gathers recommendations from every reasoning module,
 prioritizes them, and returns the best recommendation.
 """
 
-from teo.reasoning.fishing import get_fishing_recommendation
+from teo.reasoning.fishing import get_fishing_recommendations
 
 
 def get_recommendations():
@@ -13,12 +13,7 @@ def get_recommendations():
     Collect recommendations from every reasoning module.
     """
 
-    recommendations = []
-
-    fishing = get_fishing_recommendation()
-
-    if fishing:
-        recommendations.append(fishing)
+    recommendations = get_fishing_recommendations()
 
     recommendations.sort(
         key=lambda recommendation: recommendation["priority"],

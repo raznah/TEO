@@ -5,19 +5,18 @@
         "description": "Fishing pool knowledge used by Scout.",
         "last_verified": "2026-07-20"
     },
-
     "fishing_pools": [
         {
             "pool_id": "barrens_freshwater",
             "display_name": "Barrens Freshwater Fish",
-            "expansion": "Secrets of the Obscure",
+            "expansion": "Janthir Wilds",
             "water_type": "Freshwater",
             "notes": ""
         },
         {
             "pool_id": "bloodstone_infused_pond",
             "display_name": "Bloodstone-Infused Pond Fish",
-            "expansion": "Living World Season 3",
+            "expansion": "Janthir Wilds",
             "water_type": "Pond",
             "notes": ""
         },
@@ -173,6 +172,20 @@
             "display_name": "Volcanic Fish",
             "expansion": "Path of Fire",
             "water_type": "Volcanic",
+            "notes": ""
+        },
+        {
+            "pool_id": "grotto",
+            "display_name": "Grotto Fish",
+            "expansion": "End of Dragons",
+            "water_type": "",
+            "notes": ""
+        },
+        {
+            "pool_id": "desert",
+            "display_name": "Desert Fish",
+            "expansion": "Path of Fire",
+            "water_type": "",
             "notes": ""
         }
     ]
