@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}TEO | Fishing guide{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fishing.css') }}">
+{% endblock %}
+
+{% macro labels(ids) -%}
+    {{ ids | map('replace', '_', ' ') | map('title') | join(' or ') or 'Unknown' }}
+{%- endmacro %}
+
+{% block content %}
+<section class="guide">
+    <div class="eyebrow">TEO &nbsp; / &nbsp; SCOUT &nbsp; / &nbsp; FISHING</div>
+    <h1 class="display-5 mb-4">Fishing guide</h1>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="p-3">
+                    <input class="form-control mb-2" id="search" type="search"
+                           placeholder="Search fish, bait or map" aria-label="Search fish, bait or map">
+                    <label><input id="eligible" type="checkbox"> Daily Catch eligible only</label>
+                    <div class="small mt-2" id="count" aria-live="polite"></div>
+                </div>
+                <div id="results">
+                    {% for fish in species|sort(attribute='name') %}
+                    <button class="fish-row" type="button" data-id="{{ fish.fish_id }}"
+                            data-eligible="{{ 1 if fish.daily_catch_eligible else 0 }}"
+                            data-search="{{ fish.name }} {{ labels(fish.map_ids) }} {{ labels(fish.favored_bait_ids) }}">
+                        {{ fish.name }} <small>{{ labels(fish.map_ids) }}</small>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <p id="empty" hidden>{{ 'No matches. Try another name or clear the filter.' if species else 'No species available.' }}</p>
+            <div aria-live="polite">
+                {% for fish in species %}
+                <article class="card catch" id="fish-{{ fish.fish_id }}" hidden>
+                    <div class="card-body">
+                        <div class="eyebrow">{{ fish.rarity|upper }}{% if fish.daily_catch_eligible %} · DAILY CATCH ELIGIBLE{% endif %}</div>
+                        <h2 class="my-2">{{ fish.name }}</h2>
+                        <hr>
+                        <dl class="row">
+                            <dt class="col-4">Map</dt>
+                            <dd class="col-8">{{ labels(fish.map_ids) }}</dd>
+                            <dt class="col-4">Fishing hole</dt>
+                            <dd class="col-8">{{ labels(fish.fishing_hole_ids) }}</dd>
+                            <dt class="col-4">Favored bait</dt>
+                            <dd class="col-8">{{ labels(fish.favored_bait_ids) }}</dd>
+                            <dt class="col-4">Time</dt>
+                            {% set time = fish.time or {} %}
+                            <dd class="col-8">
+                                {{ {'any':'Any time', 'dusk_dawn':'Dusk or dawn', 'day':'Day', 'night':'Night'}.get(time.available, 'Unknown') }}
+                                {% if time.available == 'any' and time.higher_chance %}
+                                · Better odds by {{ time.higher_chance }}
+                                {% endif %}
+                            </dd>
+                        </dl>
+                        {% if fish.wiki_slug %}
+                        <a href="https://wiki.guildwars2.com/wiki/{{ fish.wiki_slug|urlencode }}"
+                           target="_blank" rel="noopener noreferrer">View on GW2 Wiki ↗</a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/fishing.js') }}" defer></script>
+{% endblock %}

@@ -5,6 +5,7 @@ from teo.knowledge.festivals import (
     get_next_festival,
 )
 
+from teo.knowledge.fish_species import get_fish_species
 from teo.knowledge.daily_catch import get_daily_catch
 
 from teo.reasoning.scout import get_daily_recommendation
@@ -32,3 +33,8 @@ def index():
         recommendation=recommendation,
         daily_catch=daily_catch,
     )
+
+
+@main.route("/fishing")
+def fishing():
+    return render_template("fishing.html", species=get_fish_species())

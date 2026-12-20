@@ -25,6 +25,7 @@ The dashboard shows Scout's advice and an active festival or upcoming countdown 
 ## Implemented Flask routes
 
 - GET `/` → `main.index` renders `index.html` extending `base.html`.
+- GET `/fishing` → `main.fishing` renders the searchable species guide from `fish_species.json`.
 - GET `/static/<path:filename>` serves Flask assets. Activities and Planner are placeholder links.
 
 ## Data sources and integrations
@@ -45,13 +46,13 @@ The Flask foundation, festival logic and Scout reasoning pipeline are in place. 
 
 ## Work in progress
 
-Fishing knowledge and functionality. Daniel reports a separate `TEO-Fishing.html` prototype outside this checkout awaiting integration. Its contents and location have not been inspected.
+Fishing knowledge and functionality. The Fishing guide uses the shared layout and species loader. Eligibility does not establish today’s catch.
 
 ## Known issues
 
 - Scout reads only `janthir_syntri` from an undated manual rotation. The displayed catch may be stale.
-- The dashboard receives `daily_catch` but does not render it. No fishing page or dedicated fishing route exists.
-- `activities.json`, `currencies.json` and `fish.json` are empty. Species lookups use `fish_species.json`. No automated test suite was found.
+- The dashboard receives `daily_catch` but does not render it.
+- `activities.json`, `currencies.json` and `fish.json` are empty. Species lookups use `fish_species.json`. Run `python -m unittest discover -s tests` for guide tests.
 
 ## Pending tasks
 
@@ -63,10 +64,12 @@ Keep resource access in knowledge modules and ranking in reasoning modules. Use 
 
 ## Last development session
 
+2026-12-20 — Adapted the Fishing prototype into a searchable guide with a navigation link and route tests.
+
 2026-12-20 — Inspected the repository, established development instructions and memory, and removed the verified write test. Python syntax checks passed and Flask's test client returned HTTP 200 for `/`. Application code was unchanged.
 
 ## Recommended next steps
 
-1. Inspect Daniel's prototype and map its fields to existing knowledge records.
+1. Review guide labels and conflicting time hints against the Wiki.
 2. Verify rotation freshness and fish-to-pool mappings against official sources. Test missing and stale data.
-3. Integrate the fishing view using the shared layout and regression-test both pages.
+3. Connect Scout to the guide after rotation validation.
