@@ -12,6 +12,7 @@ import webbrowser
 from waitress import create_server
 from desktop import updates
 from teo import create_app
+from teo.knowledge.inventory import stop_scans
 
 HOME = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "TEO"
 VERSIONS = HOME / "versions"
@@ -109,6 +110,7 @@ def tray(config):
     finally:
         stop.set()
         wake.set()
+        stop_scans()
         server.task_dispatcher.shutdown(timeout=2)
         server.close()
         (HOME / "port").unlink(missing_ok=True)

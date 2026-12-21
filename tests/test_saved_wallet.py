@@ -10,6 +10,7 @@ from teo.knowledge import wallet, wallet_key
 class SavedWalletTests(unittest.TestCase):
     def setUp(self):
         self.client = create_app().test_client()
+        self.enterContext(patch("teo.wallet_routes.inventory.verify_permissions"))
         self.store = self.enterContext(patch("teo.wallet_routes.wallet_key"))
         self.fetch = self.enterContext(patch.object(wallet, "read_wallet"))
         self.fetch.return_value = {"coin": 899771}

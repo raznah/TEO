@@ -2,6 +2,14 @@
 
 TEO is a Windows companion for Guild Wars 2. Scout helps you decide where to fish, which daily trades to make and how to turn spare currencies into gold. You make the trades in game.
 
+## Development preview · Phase 9
+
+This checkout adds Inventory review from Wallet and Exchange. The published alpha.2 executable still uses the earlier Wallet flow.
+
+For **Save & import** in this checkout, create an [ArenaNet API key](https://account.arena.net/applications) with **Account, Wallet and Inventories**. The app checks the permissions before replacing the saved credential. Existing wallet-only keys still refresh balances. You can also use Import once with Account and Wallet or scan once with Account and Inventories.
+
+Both Bank and Material Storage start off. Select sources and scan, then protect items before asking for suggestions. A blank inventory key uses the saved credential, even if a different wallet was imported once. Protect all and minimum quantities apply across selected sources. Rules are stored locally by item ID for all accounts under the same Windows user. No items are sold automatically.
+
 ## Run TEO on Windows
 
 1. Download **TEO.exe** from [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2), the current public pre-release.
@@ -23,7 +31,7 @@ Exchange covers Karma, Volatile Magic, Unbound Magic, Laurels, Spirit Shards, Tr
 
 Scout uses market quotes and estimated yields. The plan reserves gold and avoids spending the same balance twice. Actual proceeds depend on drops, prices and available orders. Other combinations can earn more.
 
-## Account access and privacy
+## Account access and privacy in alpha.2
 
 No account key is required for manual entry. For automatic balances, create an [ArenaNet API key](https://account.arena.net/applications) with Account and Wallet access. **Import once** leaves the saved key unchanged. **Save & import** stores a validated key in Windows Credential Manager for the current Windows user.
 

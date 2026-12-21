@@ -10,7 +10,7 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 
 | Phase | Milestone | Status |
 | --- | --- | --- |
-| 9 | Account Intelligence and dashboard fixes | Next |
+| 9 | Account Intelligence and dashboard fixes | In development |
 | 10 | Player Preferences and fun recommendations | Planned |
 | 11 | Smart Session Planner | Planned |
 | 12 | Adaptive Scout | Planned |
@@ -21,6 +21,7 @@ Give players a way to find items they already own that are worth selling.
 
 - Add independent **Bank** and **Material Storage** switches, both off by default. Explain any extra API permissions before requesting them. Only read an enabled source.
 - Rank tradable holdings by estimated proceeds after fees. Show quantity, storage location, unit price, quote time and assumptions about available buyers. Flag missing prices and exclude bound items.
+- Support Protect all, Keep quantity and Unrestricted per item. Save rules locally and deduct a reserve once across selected sources.
 - Keep selling optional and manual. Show proceeds from existing holdings separately from gold earned during play.
 - Preserve manual balances and wallet-only keys. If one source fails, explain the gap and keep other recommendations available.
 
@@ -93,6 +94,8 @@ Let players opt into local feedback after each activity. Ask whether they enjoye
 - Verify festival schedules each year. Add official event descriptions and duration where supported.
 
 ### Other ideas
+
+- Allow players to select a legendary crafting goal and optionally reserve its ingredients automatically.
 
 - Consider a discreet, optional donation link to an external payment page.
 - Evaluate a knowledge importer, richer festival recommendations, Scout artwork and route planning.

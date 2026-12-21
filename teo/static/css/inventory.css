@@ -1,0 +1,15 @@
+#warnings{color:#ffda80}
+#items,#list{max-height:54vh;overflow:auto;margin-top:1rem}
+.stock,.sale{display:grid;grid-template-columns:minmax(0,1fr) 10rem 8rem 5rem;gap:.65rem;align-items:center;padding:.85rem .3rem;border-top:1px solid #485356}
+.stock strong,.sale strong{overflow-wrap:anywhere}
+.stock input,.stock select{margin:0}
+.stock input:disabled{opacity:.45}
+.stock p,.sale p{margin:0;font-size:.88rem;color:#c2cacc}
+.sale{grid-template-columns:1fr auto}
+.sale b{color:#ffda80}
+@media(max-width:760px){.stock{grid-template-columns:1fr 1fr}.stock div,.stock select{grid-column:1/-1}.inline input{min-width:0}.sale{grid-template-columns:1fr}}
+.stock[hidden]{display:none}
+
+#sort{width:auto;max-width:100%;margin:0}
+.stock .net-value{color:#ffda80;font-weight:600}
+.stock .reserved{color:#a7e8dc}

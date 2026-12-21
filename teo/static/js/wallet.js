@@ -104,7 +104,7 @@
                     field(key).value = value;
                 }
             }
-            const source = {connect: 'Key saved', import: 'One-time import', refresh: 'Saved wallet refreshed'};
+            const source = {connect: 'Key saved · Account, Wallet and Inventories verified', import: 'One-time import', refresh: 'Saved wallet refreshed'};
             status.textContent = source[action] + ' · ' + new Date().toLocaleTimeString();
             await calculate();
         } catch (error) {

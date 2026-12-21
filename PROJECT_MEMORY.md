@@ -63,3 +63,15 @@ Keep the roadmap current after each milestone and record delivered functionality
 ## Next release · Currency icons
 
 Wallet and Exchange use the shared currency macro and official GW2 render URLs in wallet.css. Keep each name visible with the icon on its left. Update the CSS mapping when adding currencies. The closed comparison field shows the selected icon. Native option menus remain text-only. Check all eight icons in the Windows build before publishing.
+
+## Phase 9 development · Inventory review
+
+The released baseline above remains alpha.2. In development, new saved keys must pass wallet validation and /v2/tokeninfo checks for account, wallet and inventories. Old wallet refresh and one-time wallet imports still work. Never automatically scan storage. GET /wallet/inventory defaults both sources off. This tab remembers source selections across refreshes via sessionStorage. Clear review resets both. Never store one-time keys or scan results. POST /wallet/inventory accepts explicit scans, protection updates and rule reads using the existing loopback and origin checks. A one-time key never changes the saved key. Preserve these distinctions.
+
+Only protection settings persist in %LOCALAPPDATA%/TEO/inventory-rules.json (shared by item ID across keys for the Windows user). Never store holdings. Aggregate unbound quantities across enabled sources, reserve once, exclude missing bids, limit estimates to buy orders and deduct estimated fees. Keep sale proceeds outside farming income. Never trade for the player. The shared menu now gives Exchange a separate list item (BUG-001). Verify real inventory imports and desktop startup before release.
+
+Inventory labels come from the public GW2 items endpoint independently of Trading Post availability. Cache public names in memory only. Keep bound or unverified items out of sale suggestions even when their names are known. Lookup by numeric ID remains available.
+
+Inventory review and suggestions rank sellable surplus by estimated net stack value by default, with a per-item bid sort option. Recalculate after protection edits. Keep priced reserves, unavailable quotes and bound items out of sale suggestions.
+
+Development shutdown: python app.py runs Werkzeug without the automatic code reloader. Restart manually after Python edits. Ctrl+C and desktop tray exit stop new inventory work and cancel queued batches. In-flight network calls may take time to finish.

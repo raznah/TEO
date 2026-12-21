@@ -12,15 +12,20 @@
 <main>
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>{{ "Currency exchange" if trading else "Wallet opportunities" }}</h1></div>
 <button id="clear">Clear balances</button></header>
-<p>See what you could sell with the currencies you already own. TEO imports balances only.</p>
+<p>See what you could sell with the currencies you already own. Wallet refresh reads balances only.</p>
 {% if trading %}<p class="hint">Compare sales and build one spending plan. TEO never makes purchases. Manage your saved key in <a href="/wallet">Wallet</a>.</p>{% endif %}
 <section class="connect">
 {% if trading %}<details><summary>Import a different wallet once</summary>{% endif %}<div><h2>Guild Wars 2 account</h2>
-<p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with Account and Wallet access only. Or skip this step and enter amounts below.</p>
+<p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with <strong>Account, Wallet and Inventories</strong> to save it. Wallet-only keys still work for Import once and existing balance refreshes. Or skip this step and enter amounts below.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load" {% if trading %}hidden{% endif %}>Save &amp; import</button><button id="once">Import once</button></div>
 <p class="hint" {% if trading %}hidden{% endif %}>Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
 </div>{% if trading %}</details>{% endif %}<div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget" {% if trading %}hidden{% endif %}>Forget key</button></div>
 <div id="status" role="status"></div>
+</section>
+<section class="inventory-link">
+<small>SCOUT · OPTIONAL</small>
+<h2><a href="/wallet/inventory">Review Bank and Material Storage →</a></h2>
+<p class="hint">Both sources start off. Saving a key never starts a scan. Protect crafting materials before reviewing sales.</p>
 </section>
 <section class="access">
 <div class="inline"><h2>Content access</h2><button type="button" id="restore">Reset selections</button></div>

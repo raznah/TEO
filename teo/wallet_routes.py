@@ -1,7 +1,7 @@
 """Loopback-only wallet view using per-user Windows credentials."""
 from flask import Blueprint, abort, jsonify, render_template, request
 from teo.knowledge.festivals import get_current_festival
-from teo.knowledge import wallet, wallet_key
+from teo.knowledge import wallet, wallet_key, inventory
 from threading import Lock
 
 _key_lock = Lock()
@@ -83,6 +83,7 @@ def saved_wallet():
                 return jsonify(saved=False)
             balances = wallet.read_wallet(key)
             if connecting:
+                inventory.verify_permissions(key)
                 wallet_key.save(key)
             return jsonify(saved=True, balances=balances)
         except wallet.WalletError as exc:
@@ -119,3 +120,41 @@ def estimate():
                                trading=True, money=money, checked=checked)
     summary = plan(data, bids, seasonal(), data["gifts"], data["agents"], data["reserve"], focus)
     return render_template("_wallet_plan.html", **summary, checked=checked, money=money)
+
+
+@bp.get("/inventory")
+def review_inventory():
+    return render_template("inventory.html")
+
+
+@bp.post("/inventory")
+def inventory_action():
+    data = request.get_json()
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid request."), 400
+    try:
+        if data.get("action") == "rules":
+            return jsonify(rules=inventory.rules())
+        if data.get("action") == "protect":
+            i, value = data.get("id"), data.get("value")
+            if type(i) is not int or not 0 < i <= 10**9 or not inventory.valid_rule(value):
+                return jsonify(error="Invalid item or reserve."), 400
+            return jsonify(rules=inventory.rules((i, value)))
+        sources = data.get("sources")
+        if (data.get("action") != "scan" or not isinstance(sources, list) or not 1 <= len(sources) <= 2
+                or not all(isinstance(s, str) and s in inventory.SOURCES for s in sources)
+                or len(set(sources)) != len(sources)):
+            return jsonify(error="Select Bank, Material Storage or both."), 400
+        if "key" in data:
+            key = data["key"]
+        else:
+            with _key_lock:
+                key = wallet_key.read()
+        if not isinstance(key, str) or not key:
+            return jsonify(error="Save a key in Wallet or enter a one-time inventory key."), 400
+        result = inventory.scan(sources, key)
+        return jsonify(**result, rules=inventory.rules())
+    except wallet.WalletError as exc:
+        return jsonify(error=str(exc)), 400
+    except (OSError, UnicodeError):
+        return jsonify(error="Saved key unavailable. Try a one-time inventory key."), 503

@@ -1,0 +1,266 @@
+(() => {
+    const el = id => document.getElementById(id);
+    const sources = ['bank', 'materials'];
+    const selected = () => sources.filter(id => el(id).checked);
+    const fmt = n => n.toLocaleString('en-US');
+    const money = n => fmt(Math.floor(n / 10000)) + 'g ' +
+        String(Math.floor(n / 100) % 100).padStart(2, '0') + 's ' +
+        String(n % 100).padStart(2, '0') + 'c';
+    const node = (tag, text) => {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        return element;
+    };
+    const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel('teo.inventory.rules') : null;
+    let rows = [], rules = {}, generation = 0, pending, editing;
+    function hideSales() {
+        el('sales').hidden = true;
+        el('list').replaceChildren();
+        el('total').textContent = '';
+    }
+    function reset() {
+        generation++;
+        pending?.abort();
+        rows = [];
+        rules = {};
+        editing = null;
+        hideSales();
+        el('review').hidden = true;
+        el('suggest').disabled = false;
+        el('sort').disabled = el('search').disabled = false;
+        el('items').replaceChildren();
+        el('search').value = el('token').value = '';
+        el('status').textContent = el('warnings').textContent = '';
+        el('scan').disabled = !selected().length;
+    }
+    const sourceKey = 'teo.inventory.sources.v1';
+    function rememberSources() {
+        try {
+            const ids = selected();
+            if (ids.length) sessionStorage.setItem(sourceKey, JSON.stringify(ids));
+            else sessionStorage.removeItem(sourceKey);
+        } catch {
+            el('warnings').textContent = 'Browser storage unavailable. Check your sources after refreshing.';
+        }
+    }
+    function restoreSources() {
+        let saved = [];
+        try {
+            const ids = JSON.parse(sessionStorage.getItem(sourceKey) || '[]');
+            if (Array.isArray(ids)) saved = ids;
+        } catch { /* Leave both sources off if storage is unavailable or invalid. */ }
+        for (const id of sources) el(id).checked = saved.includes(id);
+        reset();
+    }
+    function clear() {
+        for (const id of sources) el(id).checked = false;
+        reset();
+    }
+    async function post(data) {
+        pending = new AbortController();
+        const response = await fetch('/wallet/inventory', {
+            method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
+            headers:{'Content-Type':'application/json','X-TEO':'wallet'},
+            body:JSON.stringify(data), signal:pending.signal
+        });
+        if (!response.headers.get('content-type')?.includes('json')) throw Error('Unable to complete review.');
+        const result = await response.json();
+        if (!response.ok) throw Error(result.error);
+        return result;
+    }
+    function quote(row) {
+        const rule = rules[row.id] || 0;
+        const available = rule === 'all' ? 0 : Math.max(0, row.bank + row.materials - rule);
+        let qty = 0, gross = 0;
+        for (const [price, volume] of row.bids) {
+            const count = Math.min(available - qty, volume);
+            gross += count * price;
+            qty += count;
+            if (qty === available) break;
+        }
+        return {row, available, qty, net:Math.floor(gross * 85 / 100)};
+    }
+    function ranked() {
+        const unit = el('sort').value === 'unit';
+        return rows.map(quote).map(q => {
+            const price = q.row.bids[0]?.[0] || 0;
+            const group = q.net > 0 ? 0 : price ? 1 : q.row.reason === 'Bound item' ? 3 : 2;
+            return {...q, price, group};
+        }).sort((a,b) => a.group - b.group ||
+            (unit ? b.price - a.price : b.net - a.net) ||
+            b.net - a.net || b.price - a.price ||
+            a.row.name.localeCompare(b.row.name) || a.row.id - b.row.id);
+    }
+    function location(row) {
+        return [row.bank && 'Bank ' + fmt(row.bank), row.materials && 'Storage ' + fmt(row.materials)]
+            .filter(Boolean).join(' · ');
+    }
+    function filter() {
+        const q = el('search').value.trim().toLowerCase();
+        for (const item of el('items').children) item.hidden = !item.dataset.name.includes(q);
+    }
+    function render() {
+        editing = null;
+        const items = el('items');
+        items.replaceChildren();
+        for (const {row, net, qty} of ranked()) {
+            const line = node('div', '');
+            line.className = 'stock';
+            line.dataset.name = row.name.toLowerCase() + ' ' + row.id;
+            const label = node('div', '');
+            const title = node('strong', row.name);
+            title.title = 'Item ID ' + row.id;
+            label.append(title, node('p', location(row)),
+                node('p', row.bids.length ? 'Best bid ' + money(row.bids[0][0]) : (row.reason || 'Unpriced') + ' · excluded'));
+            if (net > 0) {
+                const subtotal = node('p', fmt(qty) + ' sellable · ' + money(net) + ' net');
+                subtotal.className = 'net-value';
+                label.append(subtotal);
+            } else if (row.bids.length) {
+                const note = node('p', qty ? 'No net proceeds' : 'Reserved · no surplus');
+                note.className = 'reserved';
+                label.append(note);
+            }
+            const mode = node('select', '');
+            mode.setAttribute('aria-label', row.name + ' protection');
+            mode.add(new Option('Unrestricted', 'none'));
+            mode.add(new Option('Keep quantity', 'keep'));
+            mode.add(new Option('Protect all', 'all'));
+            const value = rules[row.id];
+            mode.value = value === 'all' ? 'all' : value ? 'keep' : 'none';
+            const keep = node('input', '');
+            keep.type = 'number';
+            keep.setAttribute('aria-label', row.name + ' minimum to keep');
+            keep.min = '1';
+            keep.max = '1000000000';
+            keep.required = true;
+            keep.placeholder = 'Keep';
+            keep.disabled = mode.value !== 'keep';
+            if (!keep.disabled) keep.value = value;
+            const save = node('button', 'Save');
+            save.disabled = true;
+            const dirty = () => {
+                hideSales();
+                editing = line;
+                keep.disabled = mode.value !== 'keep';
+                save.disabled = false;
+                el('suggest').disabled = el('scan').disabled = true;
+                el('sort').disabled = el('search').disabled = true;
+                for (const other of items.children) {
+                    if (other !== line) other.querySelectorAll('input,select').forEach(x => x.disabled = true);
+                }
+            };
+            mode.onchange = keep.oninput = dirty;
+            save.onclick = async () => {
+                if (mode.value === 'keep' && !keep.reportValidity()) return;
+                const current = generation;
+                const amount = mode.value === 'keep' ? keep.valueAsNumber : mode.value === 'all' ? 'all' : 0;
+                save.disabled = mode.disabled = keep.disabled = true;
+                const scroll = items.scrollTop;
+                try {
+                    const result = await post({action:'protect', id:row.id, value:amount});
+                    if (current !== generation) return;
+                    updates?.postMessage('changed');
+                    rules = result.rules;
+                    render();
+                    items.scrollTop = scroll;
+                    el('search').disabled = el('scan').disabled = el('suggest').disabled = false;
+                    el('sort').disabled = false;
+                    el('warnings').textContent = warnings + ' Saved rule for ' + row.name + '.';
+                } catch (error) {
+                    if (current !== generation) return;
+                    save.disabled = mode.disabled = false;
+                    keep.disabled = mode.value !== 'keep';
+                    el('warnings').textContent = error.message;
+                }
+            };
+            line.append(label, mode, keep, save);
+            items.append(line);
+        }
+        filter();
+    }
+    let warnings = '';
+    el('scan').onclick = async () => {
+        const data = {action:'scan', sources:selected()};
+        if (el('token').value.trim()) data.key = el('token').value.trim();
+        reset();
+        const current = generation;
+        el('scan').disabled = true;
+        el('status').textContent = 'Reading selected sources and Trading Post orders…';
+        try {
+            const result = await post(data);
+            if (current !== generation) return;
+            rows = result.rows;
+            rules = result.rules;
+            warnings = result.warnings.join(' ');
+            el('warnings').textContent = warnings;
+            el('status').textContent = fmt(rows.length) + ' item types · Checked at ' + new Date().toLocaleTimeString();
+            render();
+            el('review').hidden = !rows.length;
+        } catch (error) {
+            if (current === generation) el('status').textContent = error.message;
+        } finally {
+            if (current === generation) el('scan').disabled = false;
+        }
+    };
+    if (updates) updates.onmessage = () => {
+        hideSales();
+        if (rows.length) el('warnings').textContent = 'Protection changed in another tab. Review again before selling.';
+    };
+    el('suggest').onclick = async () => {
+        if (editing) return;
+        hideSales();
+        const current = generation;
+        el('suggest').disabled = true;
+        try {
+            const result = await post({action:'rules'});
+            if (generation !== current || editing) return;
+            if (JSON.stringify(rules) !== JSON.stringify(result.rules)) {
+                rules = result.rules;
+                render();
+                el('warnings').textContent = warnings + ' Protection changed. Check the updated rules and try again.';
+                return;
+            }
+        } catch (error) {
+            if (current === generation) el('warnings').textContent = error.message;
+            return;
+        } finally {
+            if (current === generation && !editing) el('suggest').disabled = false;
+        }
+        const offers = ranked().filter(x => x.net > 0);
+        el('total').textContent = offers.length ? money(offers.reduce((n,x) => n+x.net,0)) +
+            ' estimated net' : 'No priced surplus to sell';
+        for (const {row, qty, net, available} of offers) {
+            const line = node('div', '');
+            line.className = 'sale';
+            const label = node('div', '');
+            label.append(node('strong', fmt(qty) + ' × ' + row.name),
+                node('p', location(row) + ' · Surplus ' + fmt(available) +
+                    (qty < available ? ' · Limited buy orders' : '')));
+            line.append(label, node('b', money(net)));
+            el('list').append(line);
+        }
+        el('sales').hidden = false;
+        el('sales').scrollIntoView({block:'start'});
+    };
+    el('sort').onchange = () => {
+        if (editing) return;
+        const visible = !el('sales').hidden;
+        render();
+        el('items').scrollTop = 0;
+        if (visible) el('suggest').click();
+    };
+    el('search').oninput = filter;
+    for (const id of sources) el(id).onchange = () => {
+        const oneTime = el('token').value;
+        reset();
+        el('token').value = oneTime;
+        rememberSources();
+    };
+    el('clear').onclick = () => {
+        clear();
+        rememberSources();
+    };
+    window.addEventListener('pageshow', restoreSources);
+    window.addEventListener('pagehide', clear);
+})();
