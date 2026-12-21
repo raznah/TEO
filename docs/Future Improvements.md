@@ -26,6 +26,7 @@ Give players a way to find items they already own that are worth selling.
 
 ### Fixes for the next release
 
+- **Currency icons.** Show the official GW2 icon immediately left of each of the eight currency names on Wallet and Exchange, including Scout cards and spending summaries. Check alignment on mobile, the selected comparison filter and text readability offline.
 - **BUG-001 · Dashboard navigation.** Exchange appears below Wallet on the home page. In `teo/templates/base.html`, give Exchange a separate navigation list item. Check that Dashboard, Fishing, Wallet, Exchange, Activities and Planner line up on desktop and that the collapsed menu still works.
 - Verify that manually selected expansions and seasons survive desktop restarts when the local server changes port. Preserve manual control and provide a clear reset.
 

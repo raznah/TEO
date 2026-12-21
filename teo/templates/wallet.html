@@ -52,8 +52,9 @@
 {% endmacro %}
 <form id="balances" data-mode="{{ 'exchange' if trading else 'wallet' }}">
 <div class="grid">
+{% from "_currency.html" import currency %}
 {% for id, name in currencies.items() %}
-<label>{{ name }}<input type="number" id="{{ id }}" min="0" step="1" value="0" required autocomplete="off"></label>
+<label>{{ currency(name) }}<input type="number" id="{{ id }}" min="0" step="1" value="0" required autocomplete="off"></label>
  {% endfor %}
 {{ coins('coin', 'Wallet balance') }}
 </div>

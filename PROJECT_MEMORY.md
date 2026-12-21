@@ -59,3 +59,7 @@ Use the [development roadmap](docs/Future%20Improvements.md) for scope and compl
 4. **Adaptive Scout.** Use optional local feedback on enjoyment, time and earnings. Allow undo and reset.
 
 Keep the roadmap current after each milestone and record delivered functionality in DEVLOG.md.
+
+## Next release · Currency icons
+
+Wallet and Exchange use the shared currency macro and official GW2 render URLs in wallet.css. Keep each name visible with the icon on its left. Update the CSS mapping when adding currencies. The closed comparison field shows the selected icon. Native option menus remain text-only. Check all eight icons in the Windows build before publishing.

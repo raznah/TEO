@@ -39,7 +39,8 @@ def private(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self'; "
+        "img-src 'self' https://render.guildwars2.com; connect-src 'self'; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     return response
 

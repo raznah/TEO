@@ -47,3 +47,23 @@ dd:last-child{color:#ffda80;font-weight:600}
 .checks label{display:flex;align-items:center;gap:.55rem;background:#1c1e21;padding:.68rem;border-radius:.4rem;cursor:pointer;color:#eee}
 .checks input{width:1.1rem;height:1.1rem;accent-color:#7fdac7;margin:0}
 .checks label:has(:disabled:not(:checked)){color:#adb3b8;cursor:default}
+
+/* Official artwork from https://api.guildwars2.com/v2/currencies?ids=all */
+[data-currency="Karma"]{--currency-art:url("https://render.guildwars2.com/file/94953FA23D3E0D23559624015DFEA4CFAA07F0E5/155026.png")}
+[data-currency="Laurels"]{--currency-art:url("https://render.guildwars2.com/file/A1BD345AD9192C3A585BE2F6CB0617C5A797A1E2/619317.png")}
+[data-currency="Spirit Shards"]{--currency-art:url("https://render.guildwars2.com/file/0AD608DE7FDEE0B909905C0AF9401321CF65CD94/1010701.png")}
+[data-currency="Geodes"]{--currency-art:url("https://render.guildwars2.com/file/11C6D8AB5FD04866BF3D751771F90C392739B5DF/1010699.png")}
+[data-currency="Bandit Crests"]{--currency-art:url("https://render.guildwars2.com/file/B8E963AF6D4C66237D44194A6570A1492D1F5EE4/1010697.png")}
+[data-currency="Unbound Magic"]{--currency-art:url("https://render.guildwars2.com/file/55CBF5154BC749F0BE7B01F9C75C04F2CD4BC561/1465799.png")}
+[data-currency="Trade Contracts"]{--currency-art:url("https://render.guildwars2.com/file/DEC2276FB1D5637BE563F618A012DEE63402170C/1767459.png")}
+[data-currency="Volatile Magic"]{--currency-art:url("https://render.guildwars2.com/file/57F51A1F62E3FBB7B5E02CBD7C9717371D1CC8F2/1894697.png")}
+.currency-name::before{
+    content:"";display:inline-block;width:1.2em;height:1.2em;
+    margin-right:.35em;vertical-align:-.23em;
+    background:var(--currency-art,none) center/contain no-repeat
+}
+.currency-name{white-space:nowrap}
+#focus[data-currency]:not([data-currency="all"]){
+    background-image:var(--currency-art);background-position:.7rem center;
+    background-repeat:no-repeat;background-size:1.2em;padding-left:2.25rem
+}

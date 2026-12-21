@@ -3,6 +3,10 @@
     const form = field('balances');
     const results = field('results');
     const status = field('status');
+    const focus = field('focus');
+    const syncIcon = () => { focus.dataset.currency = focus.value; };
+    focus.addEventListener('change', syncIcon);
+    window.addEventListener('pageshow', syncIcon);
     let active;
     const choices = [...document.querySelectorAll('.content-choice')];
     const storageKey = 'teo.wallet.content.v1';
@@ -132,6 +136,7 @@
     function clear() {
         reset();
         form.reset();
+        syncIcon();
         field('token').value = '';
         status.textContent = '';
     }
