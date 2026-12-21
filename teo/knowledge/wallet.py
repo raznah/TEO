@@ -1,0 +1,75 @@
+"""One-request wallet access. Only public prices are cached."""
+import json
+from datetime import datetime, timezone
+from http.client import HTTPException
+from threading import Lock
+from time import monotonic
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+
+from teo.knowledge.loader import load_json
+
+FIELDS = {1: "coin", 2: "karma", 45: "volatile", 32: "unbound"}
+YIELDS = load_json("wallet_yields.json")
+ITEMS = sorted({"77604"} | set(YIELDS["shipments"]["items"]) | set(YIELDS["bundles"]["items"]))
+BASE = "https://api.guildwars2.com/v2/"
+_lock = Lock()
+_until = 0
+_snapshot = ({}, None)
+
+
+class WalletError(Exception):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def read_wallet(key):
+    if not isinstance(key, str) or not 10 <= len(key) <= 1024 or not key.isascii() or not all(
+            c.isalnum() or c in '-._' for c in key):
+        raise WalletError("Check the API key format.")
+    try:
+        req = Request(BASE + "account/wallet", headers={"Authorization": "Bearer " + key})
+        with build_opener(NoRedirect()).open(req, timeout=9) as response:
+            rows = json.loads(response.read(256000))
+        if not isinstance(rows, list) or not rows:
+            raise ValueError()
+        result = dict.fromkeys(FIELDS.values(), 0)
+        seen = False
+        for row in rows:
+            if row["id"] in FIELDS:
+                value = row["value"]
+                if type(value) is not int or value < 0:
+                    raise ValueError()
+                result[FIELDS[row["id"]]] = value
+                seen = True
+        if not seen:
+            raise ValueError()
+        return result
+    except HTTPError as exc:
+        if exc.code in (400, 401, 403):
+            raise WalletError("Check that the key is valid and Wallet access is enabled.") from None
+        raise WalletError("GW2 wallet unavailable. Retry later or enter balances manually.") from None
+    except (OSError, HTTPException, ValueError, TypeError, KeyError):
+        raise WalletError("Could not read the wallet. Retry or use manual entry.") from None
+
+
+def prices():
+    global _until, _snapshot
+    with _lock:
+        if monotonic() < _until:
+            return _snapshot
+        try:
+            with urlopen(BASE + "commerce/prices?ids=" + ",".join(ITEMS), timeout=8) as response:
+                rows = json.loads(response.read(256000))
+            bids = {str(r["id"]): r["buys"]["unit_price"] for r in rows
+                    if r["buys"]["quantity"] > 0 and type(r["buys"]["unit_price"]) is int
+                    and r["buys"]["unit_price"] > 0}
+        except (OSError, HTTPException, ValueError, TypeError, KeyError):
+            bids = {}
+        _snapshot = bids, datetime.now(timezone.utc).strftime("%H:%M UTC") if bids else None
+        _until = monotonic() + (300 if bids else 30)
+        return _snapshot

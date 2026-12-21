@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{margin:0;background:#1c1e21;color:#f5f5f5;font:16px/1.5 "Segoe UI",sans-serif}
+nav{display:flex;gap:1.25rem;background:#141719;border-bottom:2px solid #94783c;padding:1rem max(4%,calc((100% - 1120px)/2));overflow:auto}
+nav a{text-decoration:none;color:#d9dce0}
+nav a:first-child,nav strong,a{color:#ffda80}
+main{width:min(92%,1120px);margin:2.5rem auto 5rem}
+header,.inline{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{font-weight:300;font-size:clamp(2rem,4vw,3rem);margin:.15rem 0}
+h2{font-size:1.24rem;margin:.35rem 0}
+p{margin:.65rem 0;color:#d4d8de}
+small{font-size:.77rem;letter-spacing:.1em;color:#94e2d4;font-weight:600;text-transform:uppercase}
+.hint{font-size:.89rem;color:#b9c3cf}
+section,form{padding:1.35rem;background:#282c31;border-radius:12px;border-top:3px solid #c9a24b}
+.connect,form,.lead{margin:1rem 0}
+.connect,.lead{border-color:#67c9b8}
+.lead{background:#193339}
+input,button,select{padding:.68rem .85rem;font:inherit;border:1px solid #606b75;border-radius:.45rem;background:#171b20;color:white}
+input,select{display:block;width:100%;margin-top:.35rem}
+.inline input{flex:1 1 270px;margin:0}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:#ffda80}
+button:disabled{opacity:.6}
+.primary,#load{background:#f8d36a;color:#202225}
+.grid,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem;align-items:end}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));align-items:stretch}
+.minor{margin-top:1rem}
+label,#status{color:#a7e8dc}
+dl{display:grid;grid-template-columns:1fr auto;gap:.45rem;border-top:1px solid #525b64;padding-top:.7rem;font-variant-numeric:tabular-nums}
+dd{text-align:right;margin:0}
+dd:last-child{color:#ffda80;font-weight:600}
+.coins{margin:0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:.32rem}
+.coins legend{color:#a7e8dc;padding:0}
+.denom{display:flex;align-items:center;margin-top:.35rem;background:#171b20;border:1px solid #606b75;border-radius:.45rem;min-width:0;padding-right:.45rem;font-weight:600}
+.denom:focus-within{outline:2px solid currentColor}
+.denom input{margin:0;min-width:0;border:0;background:transparent;color:inherit;padding:.68rem .14rem .68rem .2rem;text-align:right;font-variant-numeric:tabular-nums;outline:none;appearance:textfield}
+.denom input::-webkit-inner-spin-button,.denom input::-webkit-outer-spin-button{appearance:none;margin:0}
+.denom.g{color:#ffda80}
+.denom.s{color:#d5e0ed}
+.denom.c{color:#f6a777}

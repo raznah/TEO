@@ -70,7 +70,13 @@ Current manual entries override Wiki results per vendor. Clearing them restores 
 
 Build-TEO.ps1 uses a separate build venv. See desktop/README.md for signing, release tags, recovery and desktop settings. Treat the encrypted private key and password as secrets. Never publish without Daniel's approval. Desktop instances use Waitress on 127.0.0.1 and %LOCALAPPDATA%/TEO. The normal Flask development workflow remains available.
 
+## Wallet
+
+GET /wallet supports manual balances and one-time or saved Account + Wallet access. After verification, Save & import stores the key in Windows Credential Manager under TEO/GuildWars2/Wallet. Opening Wallet refreshes it. Forget key removes the credential. Never log the key. Balances are not persisted. Compare Karma, Volatile Magic or Unbound Magic. Public bids refresh every five minutes. Check wallet_yields.json against the linked community drop tables when updating. Ranking assumes separate budgets, 15% fees and no market depth. Access and daily purchases are manual.
+
 ## Last development session
+
+2026-12-21 — Added the wallet comparison to the development branch for local testing. Live authenticated import still needs a local check.
 
 2026-12-20 — Prepared v0.1.0-alpha.1 with browser-local greetings and a desktop version and updater footer. The original alpha is published. Test the upgrade using the original launcher after the second pre-release goes live.
 
@@ -88,5 +94,6 @@ Build-TEO.ps1 uses a separate build venv. See desktop/README.md for signing, rel
 
 ## Recommended next steps
 
-1. Extend the local guide to cover fish currently shown only in Wiki reports.
-2. Investigate reliable same-day update detection.
+1. Check expansion ownership before filtering activities. Track Living World unlocks separately.
+2. Extend the local guide to cover fish currently shown only in Wiki reports.
+3. Investigate reliable same-day update detection.

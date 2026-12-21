@@ -7,5 +7,7 @@ def create_app():
     from .routes import main
 
     app.register_blueprint(main)
+    from .wallet_routes import bp as wallet
+    app.register_blueprint(wallet)
 
     return app

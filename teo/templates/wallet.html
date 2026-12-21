@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet · TEO</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wallet.css') }}">
+<script defer src="{{ url_for('static', filename='js/wallet.js') }}"></script>
+</head>
+<body>
+<nav><a href="/">TEO</a><a href="/">Dashboard</a><a href="/fishing">Fishing</a><strong>Wallet</strong></nav>
+<main>
+<header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Wallet opportunities</h1></div>
+<button id="clear">Clear balances</button></header>
+<p>See what you could sell with the currencies you already own. TEO only reads balances.</p>
+<section class="connect">
+<h2>Guild Wars 2 account</h2>
+<p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with Account and Wallet access only. Or skip this step and enter amounts below.</p>
+<div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load">Save &amp; import</button><button id="once">Import once</button></div>
+<p class="hint">Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
+<div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget">Forget key</button></div>
+<div id="status" role="status"></div>
+</section>
+{% macro coins(id, title) %}
+<fieldset class="coins">
+<legend>{{ title }}</legend>
+{% for unit, name in [('g','gold'),('s','silver'),('c','copper')] %}
+<label class="denom {{ unit }}">
+<input type="number" id="{{ id }}-{{ unit }}" aria-label="{{ title }} {{ name }}" inputmode="numeric"
+       min="0" max="{{ 100000000 if unit == 'g' else 99 }}" step="1" value="0" required autocomplete="off">
+<span>{{ unit }}</span></label>
+{% endfor %}
+</fieldset>
+{% endmacro %}
+<form id="balances">
+<div class="grid">
+{% for id, name in [('karma','Karma'),('volatile','Volatile Magic'),('unbound','Unbound Magic')] %}
+<label>{{ name }}<input type="number" id="{{ id }}" min="0" step="1" value="0" required autocomplete="off"></label>
+ {% endfor %}
+{{ coins('coin', 'Wallet balance') }}
+</div>
+<div class="grid minor">
+<label>Compare<select id="focus"><option value="all">All currencies</option><option>Karma</option><option>Volatile Magic</option><option>Unbound Magic</option></select></label>
+{{ coins('reserve', 'Keep in reserve') }}
+{% if wintersday %}<label>Gifts bought today<input type="number" min="0" max="100" id="gifts" value="0" required></label>{% endif %}
+<label>Pact agents used today<input type="number" min="0" max="6" id="agents" value="0" required></label>
+<button class="primary">Compare options</button>
+</div>
+<p class="hint">Daily purchases and your preferred gold reserve are manual. Leave zero if none.</p>
+</form>
+<div id="results" aria-live="polite"></div>
+</main></body></html>
