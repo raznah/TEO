@@ -12,7 +12,7 @@
 <main>
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Wallet opportunities</h1></div>
 <button id="clear">Clear balances</button></header>
-<p>See what you could sell with the currencies you already own. TEO only reads balances.</p>
+<p>See what you could sell with the currencies you already own. TEO imports balances only.</p>
 <section class="connect">
 <h2>Guild Wars 2 account</h2>
 <p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with Account and Wallet access only. Or skip this step and enter amounts below.</p>
@@ -20,6 +20,23 @@
 <p class="hint">Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
 <div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget">Forget key</button></div>
 <div id="status" role="status"></div>
+</section>
+<section class="access">
+<div class="inline"><h2>Content access</h2><button type="button" id="restore">Reset selections</button></div>
+<p class="hint" id="selection">Choose the content you can access. These choices are saved in this browser and shared across wallet imports.</p>
+<fieldset><legend>Expansions</legend>
+<div class="checks">
+{% for flag, name in expansions.items() %}
+<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
+{% endfor %}
+</div></fieldset>
+<fieldset><legend>Living World</legend>
+<div class="checks">
+{% for flag, name in seasons.items() %}
+<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
+{% endfor %}
+</div></fieldset>
+<p class="hint">Scout assumes you have all episodes in a selected season. Season 3 vendors require Heart of Thorns. Season 4 vendors require Path of Fire.</p>
 </section>
 {% macro coins(id, title) %}
 <fieldset class="coins">

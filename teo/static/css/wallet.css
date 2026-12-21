@@ -37,3 +37,13 @@ dd:last-child{color:#ffda80;font-weight:600}
 .denom.g{color:#ffda80}
 .denom.s{color:#d5e0ed}
 .denom.c{color:#f6a777}
+
+.other summary{color:#8edaca;font-weight:600;line-height:1.6;margin-top:1rem}
+.other summary{cursor:pointer;padding:.75rem 0}
+.other{border-top:1px solid #485356;margin-top:1rem}
+.access fieldset{border:0;padding:0;margin:1rem 0 0;min-width:0}
+.access legend{color:#8edaca;font-weight:600;padding:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:.5rem;margin-top:.5rem}
+.checks label{display:flex;align-items:center;gap:.55rem;background:#1c1e21;padding:.68rem;border-radius:.4rem;cursor:pointer;color:#eee}
+.checks input{width:1.1rem;height:1.1rem;accent-color:#7fdac7;margin:0}
+.checks label:has(:disabled:not(:checked)){color:#adb3b8;cursor:default}

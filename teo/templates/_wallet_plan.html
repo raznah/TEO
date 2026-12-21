@@ -3,16 +3,16 @@
 {% if best %}
 <h2>{{ best.qty }} × {{ best.title }} · {{ money(best.net) }} estimated net</h2>
 <p>{{ best.vendor }} · Spend {{ "{:,}".format(best.spend) }} {{ best.currency }} and {{ money(best.cost) }}.</p>
-{% else %}<h2>No priced, profitable option available</h2>{% endif %}
+{% else %}<h2>No confirmed profitable option</h2>{% endif %}
 <p class="hint">Each option uses the same {{ money(spendable) }} budget. Compare alternatives separately. Confirm map and vendor access in game.</p>
 </section>
 <p>Instant-sell estimates after 15% fees and vendor coin costs. Currency value and time are excluded. {% if checked %}Bids checked at {{ checked }}.{% else %}Trading Post unavailable. Try again later.{% endif %}</p>
-<div class="cards">
-{% for row in options %}
+{% macro card(row, pending=False) %}
 <section>
-<small>{{ row.currency }} · {{ row.status }}</small>
+<small>{{ row.currency }} · {% if pending %}Content not selected{% else %}{{ row.status }}{% endif %}</small>
 <h2><a href="{{ row.link }}" target="_blank" rel="noopener noreferrer">{{ row.title }} ↗</a></h2>
 <p>{{ row.vendor }}</p>
+{% if row.requires %}<p class="hint">{{ row.requires }}</p>{% endif %}
 <p>{{ row.how }}</p>
 <dl>
 <dt>Affordable</dt><dd>{{ "{:,}".format(row.qty) }}</dd>
@@ -22,7 +22,9 @@
 <dt>Estimated net</dt><dd>{{ money(row.net) }}</dd>
 </dl>
 </section>
-{% endfor %}
+{% endmacro %}
+<div class="cards">
+{% for row in options %}{{ card(row) }}{% endfor %}
 {% if show_karma %}
 <section>
 <small>Karma · Variable rewards</small>
@@ -33,4 +35,11 @@
 </section>
 {% endif %}
 </div>
+{% if restricted %}
+<details class="other">
+<summary>Other opportunities ({{ restricted|length }}) · Missing selections</summary>
+<p>These estimates are excluded from Scout’s ranking. Use Content access above to select the required expansions and seasons.</p>
+<div class="cards">{% for row in restricted %}{{ card(row, True) }}{% endfor %}</div>
+</details>
+{% endif %}
 <p class="hint">Container yields use GW2 Wiki community averages. Actual drops vary. Account-bound drops have no sale value here. Large orders may fill at lower prices. Daily caps assume the counts you entered.</p>

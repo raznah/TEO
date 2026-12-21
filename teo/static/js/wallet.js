@@ -4,6 +4,22 @@
     const results = field('results');
     const status = field('status');
     let active;
+    const choices = [...document.querySelectorAll('.content-choice')];
+    const storageKey = 'teo.wallet.content.v1';
+    const selected = () => choices.filter(box => box.checked).map(box => box.value);
+    const storageWarning = () => {
+        field('selection').textContent = 'Browser storage unavailable. Your choices apply to this page only.';
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        for (const box of choices) box.checked = Array.isArray(saved) && saved.includes(box.value);
+    } catch { storageWarning(); }
+    function changed() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(selected()));
+        } catch { storageWarning(); }
+        calculate();
+    }
     const reset = () => {
         active?.abort();
         active = undefined;
@@ -35,6 +51,7 @@
             data[input.id] = input.valueAsNumber;
         }
         data.gifts ??= 0;
+        data.access = selected();
         data.focus = field('focus').value;
         results.textContent = 'Checking Trading Post bids…';
         try {
@@ -45,7 +62,8 @@
         }
     }
     function busy(value) {
-        for (const id of ['load', 'once', 'refresh', 'forget']) field(id).disabled = value;
+        for (const group of document.querySelectorAll('.access fieldset')) group.disabled = value;
+        for (const id of ['load', 'once', 'refresh', 'forget', 'restore']) field(id).disabled = value;
     }
     async function sync(action, automatic = false) {
         const token = field('token');
@@ -57,7 +75,7 @@
         reset();
         busy(true);
         status.textContent = action === 'forget' ? 'Removing key…' : 'Reading wallet…';
-        const pending = post(action, importing ? {key: token.value.trim()} : {});
+        const pending = post(action, {key: importing ? token.value.trim() : undefined});
         token.value = '';
         try {
             const response = await pending;
@@ -89,6 +107,11 @@
             busy(false);
         }
     }
+    for (const box of choices) box.onchange = changed;
+    field('restore').onclick = () => {
+        for (const box of choices) box.checked = false;
+        changed();
+    };
     field('load').onclick = () => sync('connect');
     field('once').onclick = () => sync('import');
     field('refresh').onclick = () => sync('refresh');

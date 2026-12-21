@@ -72,7 +72,7 @@ Build-TEO.ps1 uses a separate build venv. See desktop/README.md for signing, rel
 
 ## Wallet
 
-GET /wallet supports manual balances and one-time or saved Account + Wallet access. After verification, Save & import stores the key in Windows Credential Manager under TEO/GuildWars2/Wallet. Opening Wallet refreshes it. Forget key removes the credential. Never log the key. Balances are not persisted. Compare Karma, Volatile Magic or Unbound Magic. Public bids refresh every five minutes. Check wallet_yields.json against the linked community drop tables when updating. Ranking assumes separate budgets, 15% fees and no market depth. Access and daily purchases are manual.
+GET /wallet supports manual balances and one-time or saved Account + Wallet access. After verification, Save & import stores the key in Windows Credential Manager under TEO/GuildWars2/Wallet. Opening Wallet refreshes it. Forget key removes the credential. Never log the key. Balances are not persisted. Compare Karma, Volatile Magic or Unbound Magic. Public bids refresh every five minutes. Check wallet_yields.json against the linked community drop tables when updating. Ranking assumes separate budgets, 15% fees and no market depth. Daily purchases are manual. Phase 7 uses independent manual expansion and season selections saved in browser localStorage across imports. Never infer ownership from account flags or balances. Season checks assume all episodes.
 
 ## Last development session
 

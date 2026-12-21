@@ -37,14 +37,16 @@ def seasonal():
 
 @bp.get("")
 def index():
-    return render_template("wallet.html", wintersday=seasonal())
+    return render_template("wallet.html", wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
 
 
 @bp.post("/import")
 def balances():
     data = request.get_json()
     try:
-        return jsonify(wallet.read_wallet(data.get("key") if isinstance(data, dict) else None))
+        key = data.get("key") if isinstance(data, dict) else None
+        values = wallet.read_wallet(key)
+        return jsonify(values)
     except wallet.WalletError as exc:
         return jsonify(error=str(exc)), 400
 
@@ -85,6 +87,10 @@ def estimate():
     focus = data.get("focus", "all")
     if focus not in ("all", "Karma", "Volatile Magic", "Unbound Magic"):
         return "Invalid currency", 400
+    access = data.setdefault("access", [])
+    if not isinstance(access, list) or not all(isinstance(x, str) and
+            (x in wallet.EXPANSIONS or x in wallet.SEASONS) for x in access):
+        return "Invalid content selection", 400
     bids, checked = wallet.prices()
     summary = plan(data, bids, seasonal(), data["gifts"], data["agents"], data["reserve"], focus)
     return render_template("_wallet_plan.html", **summary, checked=checked, money=money)

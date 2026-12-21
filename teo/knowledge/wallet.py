@@ -73,3 +73,15 @@ def prices():
         _snapshot = bids, datetime.now(timezone.utc).strftime("%H:%M UTC") if bids else None
         _until = monotonic() + (300 if bids else 30)
         return _snapshot
+
+
+EXPANSIONS = {
+    "HeartOfThorns": "Heart of Thorns", "PathOfFire": "Path of Fire",
+    "EndOfDragons": "End of Dragons", "SecretsOfTheObscure": "Secrets of the Obscure",
+    "JanthirWilds": "Janthir Wilds", "VisionsOfEternity": "Visions of Eternity",
+}
+
+SEASONS = {
+    "S1": "Season 1", "S2": "Season 2", "S3": "Season 3",
+    "S4": "Season 4", "S5": "The Icebrood Saga (Season 5)",
+}
