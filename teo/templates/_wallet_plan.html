@@ -1,12 +1,23 @@
 <section class="lead">
+{% if trading %}
+<small>SCOUT · COMBINED PLAN</small>
+<h2>{{ money(total) }} estimated net</h2>
+{% for p in picks %}
+<p><strong>{{ p.qty }} × {{ p.row.title }}</strong> · {{ p.row.vendor }}<br>
+Spend {{ "{:,}".format(p.spend) }} {{ p.row.currency }}{% if p.row.key == 'contracts' %} + {{ p.qty * 630 }} Karma{% endif %} + {{ money(p.cost) }} → {{ money(p.net) }} net</p>
+{% else %}<p>No priced profitable route fits your content and budget. Check access, loot estimates and balances.</p>{% endfor %}
+<p>Upfront cost <strong>{{ money(cost) }}</strong> · Unspent above reserve <strong>{{ money(left) }}</strong></p>
+<p class="hint">One feasible plan, trying each starting trade then prioritizing net per coin spent. No reinvestment. Other combinations may earn more. Cards below rank independent alternatives by total net.</p>
+{% else %}
 <small>SCOUT &nbsp; / &nbsp; BEST SINGLE OPTION</small>
 {% if best %}
 <h2>{{ best.qty }} × {{ best.title }} · {{ money(best.net) }} estimated net</h2>
 <p>{{ best.vendor }} · Spend {{ "{:,}".format(best.spend) }} {{ best.currency }} and {{ money(best.cost) }}.</p>
 {% else %}<h2>No confirmed profitable option</h2>{% endif %}
 <p class="hint">Each option uses the same {{ money(spendable) }} budget. Compare alternatives separately. Confirm map and vendor access in game.</p>
+{% endif %}
 </section>
-<p>Instant-sell estimates after 15% fees and vendor coin costs. Currency value and time are excluded. {% if checked %}Bids checked at {{ checked }}.{% else %}Trading Post unavailable. Try again later.{% endif %}</p>
+<p>Net estimates deduct 15% selling fees and coin costs. Currency value and time are excluded. {% if checked %}Prices checked at {{ checked }}.{% else %}Trading Post unavailable. Try again later.{% endif %}</p>
 {% macro card(row, pending=False) %}
 <section>
 <small>{{ row.currency }} · {% if pending %}Content not selected{% else %}{{ row.status }}{% endif %}</small>
@@ -14,10 +25,13 @@
 <p>{{ row.vendor }}</p>
 {% if row.requires %}<p class="hint">{{ row.requires }}</p>{% endif %}
 <p>{{ row.how }}</p>
+{% if trading %}<p class="hint">Start at {{ row.start[0] }}<br><code>{{ row.start[1] }}</code> <button type="button" data-copy="{{ row.start[1] }}">Copy</button></p>{% endif %}
 <dl>
 <dt>Affordable</dt><dd>{{ "{:,}".format(row.qty) }}</dd>
 <dt>Currency cost</dt><dd>{{ "{:,}".format(row.spend) }}</dd>
 <dt>Coin cost</dt><dd>{{ money(row.cost) }}</dd>
+{% if trading %}{% if row.key == 'contracts' %}<dt>Additional Karma</dt><dd>{{ row.qty * 630 }}</dd>{% endif %}
+<dt>Net per 1,000 units</dt><dd>{{ money(row.rate) if row.rate is not none else '—' }}</dd>{% endif %}
 <dt>Net per item</dt><dd>{{ money(row.unit) }}</dd>
 <dt>Estimated net</dt><dd>{{ money(row.net) }}</dd>
 </dl>
@@ -42,4 +56,4 @@
 <div class="cards">{% for row in restricted %}{{ card(row, True) }}{% endfor %}</div>
 </details>
 {% endif %}
-<p class="hint">Container yields use GW2 Wiki community averages. Actual drops vary. Account-bound drops have no sale value here. Large orders may fill at lower prices. Daily caps assume the counts you entered.</p>
+<p class="hint">Trophy Shipment and Magic-Warped Bundle containers use community averages. Actual drops vary. Account-bound drops have no sale value here. Large orders may fill at lower prices. Daily caps assume the counts you entered.</p>

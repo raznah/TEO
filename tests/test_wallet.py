@@ -19,10 +19,13 @@ class WalletTests(unittest.TestCase):
         request = opener.return_value.open
         request.return_value.__enter__.return_value.read.return_value = json.dumps([
             {"id": 1, "value": 23456}, {"id": 45, "value": 1250},
-            {"id": 2, "value": 70}, {"id": 999, "value": 10}])
+            {"id": 2, "value": 70}, {"id": 999, "value": 10},
+            {"id": 3, "value": 7}, {"id": 23, "value": 8}, {"id": 34, "value": 9},
+            {"id": 25, "value": 10}, {"id": 27, "value": 11}])
         token = "test-token-only"
         response = self.client.post("/wallet/import", headers=self.headers, json={"key": token})
-        self.assertEqual(response.json, dict(coin=23456, karma=70, volatile=1250, unbound=0))
+        self.assertEqual(response.json, dict(coin=23456, karma=70, volatile=1250, unbound=0,
+                                             laurels=7, shards=8, contracts=9, geodes=10, crests=11))
         req = request.call_args.args[0]
         self.assertEqual(req.full_url, "https://api.guildwars2.com/v2/account/wallet")
         self.assertEqual(req.get_header("Authorization"), "Bearer " + token)

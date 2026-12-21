@@ -51,6 +51,8 @@
             data[input.id] = input.valueAsNumber;
         }
         data.gifts ??= 0;
+        data.exchange = form.dataset.mode === 'exchange';
+        if (data.exchange) data.lockprice = Number(field('lockprice').value);
         data.access = selected();
         data.focus = field('focus').value;
         results.textContent = 'Checking Trading Post bids…';
@@ -116,6 +118,15 @@
     field('once').onclick = () => sync('import');
     field('refresh').onclick = () => sync('refresh');
     field('forget').onclick = () => sync('forget');
+    results.addEventListener('click', async event => {
+        const button = event.target.closest('[data-copy]');
+        if (!button) return;
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            button.textContent = 'Copied';
+            setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+        } catch { button.textContent = 'Select the code to copy'; }
+    });
     form.onsubmit = event => { event.preventDefault(); calculate(); };
     form.oninput = () => { reset(); status.textContent = 'Balances edited. Compare again to refresh.'; };
     function clear() {

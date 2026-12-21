@@ -9,7 +9,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from teo.knowledge.loader import load_json
 
-FIELDS = {1: "coin", 2: "karma", 45: "volatile", 32: "unbound"}
+FIELDS = {1: "coin", 2: "karma", 45: "volatile", 32: "unbound",
+          3: "laurels", 23: "shards", 34: "contracts", 25: "geodes", 27: "crests"}
+CURRENCIES = {"karma":"Karma", "volatile":"Volatile Magic", "unbound":"Unbound Magic",
+              "laurels":"Laurels", "shards":"Spirit Shards", "contracts":"Trade Contracts",
+              "geodes":"Geodes", "crests":"Bandit Crests"}
 YIELDS = load_json("wallet_yields.json")
 ITEMS = sorted({"77604"} | set(YIELDS["shipments"]["items"]) | set(YIELDS["bundles"]["items"]))
 BASE = "https://api.guildwars2.com/v2/"
@@ -68,6 +72,9 @@ def prices():
             bids = {str(r["id"]): r["buys"]["unit_price"] for r in rows
                     if r["buys"]["quantity"] > 0 and type(r["buys"]["unit_price"]) is int
                     and r["buys"]["unit_price"] > 0}
+            bids.update({"ask"+str(r["id"]): r["sells"]["unit_price"] for r in rows
+                         if r.get("sells", {}).get("quantity", 0) > 0
+                         and type(r["sells"].get("unit_price")) is int and r["sells"]["unit_price"] > 0})
         except (OSError, HTTPException, ValueError, TypeError, KeyError):
             bids = {}
         _snapshot = bids, datetime.now(timezone.utc).strftime("%H:%M UTC") if bids else None

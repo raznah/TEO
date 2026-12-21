@@ -10,6 +10,18 @@ from teo.reasoning.wallet import money, plan
 bp = Blueprint("wallet", __name__, url_prefix="/wallet")
 
 
+from teo.reasoning.exchange import exchange
+
+exchange_bp = Blueprint("exchange", __name__)
+
+
+@exchange_bp.get("/exchange")
+def exchange_page():
+    return render_template("wallet.html", trading=True, currencies=wallet.CURRENCIES,
+                           wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
+
+
+@exchange_bp.before_request
 @bp.before_request
 def local_only():
     if request.remote_addr not in ("127.0.0.1", "::1") or request.host.split(":")[0] not in ("127.0.0.1", "localhost"):
@@ -21,6 +33,7 @@ def local_only():
             abort(403)
 
 
+@exchange_bp.after_request
 @bp.after_request
 def private(response):
     response.headers["Cache-Control"] = "no-store"
@@ -37,7 +50,7 @@ def seasonal():
 
 @bp.get("")
 def index():
-    return render_template("wallet.html", wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
+    return render_template("wallet.html", currencies=wallet.CURRENCIES, wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
 
 
 @bp.post("/import")
@@ -81,16 +94,27 @@ def saved_wallet():
 def estimate():
     data = request.get_json()
     limits = {**dict.fromkeys(wallet.FIELDS.values(), 10**12), "reserve": 10**12, "gifts": 100, "agents": 6}
+    if isinstance(data, dict):
+        for key in ("laurels", "shards", "contracts", "geodes", "crests"):
+            data.setdefault(key, 0)
+    trading = isinstance(data, dict) and data.get("exchange") is True
+    if trading:
+        limits.update(contractsloot=10**8, geodesloot=10**8, crestsloot=10**8)
+        if type(data.get("lockprice")) is not int or data["lockprice"] not in (26,23,20,17,13):
+            return "Invalid lockpick price", 400
     if not isinstance(data, dict) or any(type(data.get(k)) is not int or not 0 <= data[k] <= n
                                          for k, n in limits.items()):
         return "Invalid balances", 400
     focus = data.get("focus", "all")
-    if focus not in ("all", "Karma", "Volatile Magic", "Unbound Magic"):
+    if focus not in ("all", *wallet.CURRENCIES.values()):
         return "Invalid currency", 400
     access = data.setdefault("access", [])
     if not isinstance(access, list) or not all(isinstance(x, str) and
             (x in wallet.EXPANSIONS or x in wallet.SEASONS) for x in access):
         return "Invalid content selection", 400
     bids, checked = wallet.prices()
+    if trading:
+        return render_template("_wallet_plan.html", **exchange(data, bids, seasonal()),
+                               trading=True, money=money, checked=checked)
     summary = plan(data, bids, seasonal(), data["gifts"], data["agents"], data["reserve"], focus)
     return render_template("_wallet_plan.html", **summary, checked=checked, money=money)

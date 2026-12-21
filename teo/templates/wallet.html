@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wallet · TEO</title>
+<title>{{ "Exchange" if trading else "Wallet" }} · TEO</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/wallet.css') }}">
 <script defer src="{{ url_for('static', filename='js/wallet.js') }}"></script>
 </head>
 <body>
-<nav><a href="/">TEO</a><a href="/">Dashboard</a><a href="/fishing">Fishing</a><strong>Wallet</strong></nav>
+<nav><a href="/">TEO</a><a href="/">Dashboard</a><a href="/fishing">Fishing</a>{% if trading %}<a href="/wallet">Wallet</a><strong>Exchange</strong>{% else %}<strong>Wallet</strong><a href="/exchange">Exchange</a>{% endif %}</nav>
 <main>
-<header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Wallet opportunities</h1></div>
+<header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>{{ "Currency exchange" if trading else "Wallet opportunities" }}</h1></div>
 <button id="clear">Clear balances</button></header>
 <p>See what you could sell with the currencies you already own. TEO imports balances only.</p>
+{% if trading %}<p class="hint">Compare sales and build one spending plan. TEO never makes purchases. Manage your saved key in <a href="/wallet">Wallet</a>.</p>{% endif %}
 <section class="connect">
-<h2>Guild Wars 2 account</h2>
+{% if trading %}<details><summary>Import a different wallet once</summary>{% endif %}<div><h2>Guild Wars 2 account</h2>
 <p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with Account and Wallet access only. Or skip this step and enter amounts below.</p>
-<div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load">Save &amp; import</button><button id="once">Import once</button></div>
-<p class="hint">Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
-<div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget">Forget key</button></div>
+<div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load" {% if trading %}hidden{% endif %}>Save &amp; import</button><button id="once">Import once</button></div>
+<p class="hint" {% if trading %}hidden{% endif %}>Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
+</div>{% if trading %}</details>{% endif %}<div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget" {% if trading %}hidden{% endif %}>Forget key</button></div>
 <div id="status" role="status"></div>
 </section>
 <section class="access">
@@ -49,20 +50,29 @@
 {% endfor %}
 </fieldset>
 {% endmacro %}
-<form id="balances">
+<form id="balances" data-mode="{{ 'exchange' if trading else 'wallet' }}">
 <div class="grid">
-{% for id, name in [('karma','Karma'),('volatile','Volatile Magic'),('unbound','Unbound Magic')] %}
+{% for id, name in currencies.items() %}
 <label>{{ name }}<input type="number" id="{{ id }}" min="0" step="1" value="0" required autocomplete="off"></label>
  {% endfor %}
 {{ coins('coin', 'Wallet balance') }}
 </div>
 <div class="grid minor">
-<label>Compare<select id="focus"><option value="all">All currencies</option><option>Karma</option><option>Volatile Magic</option><option>Unbound Magic</option></select></label>
+<label>Compare<select id="focus"><option value="all">All currencies</option><option>Karma</option><option>Volatile Magic</option><option>Unbound Magic</option>{% if trading %}{% for name in (currencies.values()|list)[3:] %}<option>{{ name }}</option>{% endfor %}{% endif %}</select></label>
 {{ coins('reserve', 'Keep in reserve') }}
 {% if wintersday %}<label>Gifts bought today<input type="number" min="0" max="100" id="gifts" value="0" required></label>{% endif %}
 <label>Pact agents used today<input type="number" min="0" max="6" id="agents" value="0" required></label>
 <button class="primary">Compare options</button>
 </div>
+{% if trading %}
+<details class="other"><summary>Random loot estimates · optional</summary>
+<p>Enter the average instant-sell value before fees in copper per opening. Zero leaves the route unpriced. Use your own sample of tradable drops. 100 copper = 1 silver.</p>
+<div class="grid">{% for id,label in [('contracts','Cowrie trophy crate'),('crests','Lost Bandit Chest'),('geodes','Buried Locked Chest')] %}
+<label>{{ label }}<input type="number" id="{{ id }}loot" min="0" max="100000000" value="0" required></label>
+{% endfor %}
+<label>Lockpick price in geodes<select id="lockprice">{% for n in [26,23,20,17,13] %}<option>{{ n }}</option>{% endfor %}</select></label></div>
+</details>
+{% else %}<p><a href="/exchange">Compare all eight currencies in Exchange →</a></p>{% endif %}
 <p class="hint">Daily purchases and your preferred gold reserve are manual. Leave zero if none.</p>
 </form>
 <div id="results" aria-live="polite"></div>

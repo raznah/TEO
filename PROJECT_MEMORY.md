@@ -97,3 +97,6 @@ GET /wallet supports manual balances and one-time or saved Account + Wallet acce
 1. Check expansion ownership before filtering activities. Track Living World unlocks separately.
 2. Extend the local guide to cover fish currently shown only in Wiki reports.
 3. Investigate reliable same-day update detection.
+
+## Phase 8 · Currency exchange
+/exchange uses the Wallet blueprint protections, saved credentials and browser content selections. Prices include instant-buy costs for blood promotion. Heavy Crafting Bags assume three equally likely tier 6 drops. Trade Contracts, Geodes and Bandit Crests require manual gross loot estimates in copper. Zero means unknown. Never infer content from balances. Combined plans try each first trade, then fill by return on coin cost with a common gold reserve and currency balances. No reinvestment or optimality guarantee. Before publishing, verify vendor prices, trading volumes, access and desktop startup. Git pushes alone do not distribute signed builds.
