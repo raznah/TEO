@@ -49,6 +49,13 @@ GET /wallet supports manual balances and one-time or saved Account + Wallet acce
 
 /exchange uses the Wallet blueprint protections, saved credentials and browser content selections. Prices include instant-buy costs for blood promotion. Heavy Crafting Bags assume three equally likely tier 6 drops. Trade Contracts, Geodes and Bandit Crests require manual gross loot estimates in copper. Zero means unknown. Never infer content from balances. Combined plans try each first trade, then fill by return on coin cost with a common gold reserve and currency balances. No reinvestment or optimality guarantee.
 
-## Next work
+## Agreed roadmap · 2026-12-21
 
-See the [roadmap](docs/Future%20Improvements.md). Fix BUG-001 in the shared navigation, check browser preference persistence across desktop port changes and design separate opt-ins for bank and material storage. Preserve wallet-only use. Never infer ownership from currency balances.
+Use the [development roadmap](docs/Future%20Improvements.md) for scope and completion checks. Phases 9–12 are planned. The goal is to recommend one activity or a complete session based on available time, preferred activities and expected net gold.
+
+1. **Account Intelligence.** Start with BUG-001 and desktop preference persistence. Add separate, default-off Bank and Material Storage options. Preserve wallet-only use and distinguish sales of existing items from farming income.
+2. **Player Preferences.** Add a selectable activity catalogue, exclusions and fun suggestions. Keep enjoyment separate from manually selected content access.
+3. **Smart Session Planner.** Support custom hours and minutes, Profit, Fun, Balanced, Progression and Surprise me. Include setup and travel, schedules, limits and uncertainty.
+4. **Adaptive Scout.** Use optional local feedback on enjoyment, time and earnings. Allow undo and reset.
+
+Keep the roadmap current after each milestone and record delivered functionality in DEVLOG.md.

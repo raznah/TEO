@@ -42,9 +42,12 @@ python -m venv .venv
 
 Open [the local dashboard](http://127.0.0.1:5000/). The development server runs in debug mode. For the packaged Windows app, follow the [build and signing instructions](desktop/README.md).
 
+## Development roadmap
+
+Scout's next goal is to answer “What can I do with the time I have today?” The [Phase 9–12 roadmap](docs/Future%20Improvements.md) covers optional bank and material storage analysis, activity preferences, time-based session planning and player feedback. These features are planned for future releases.
+
 ## Project documentation
 
 - [Architecture and data flow](docs/Architecture.md)
 - [Development history](DEVLOG.md)
-- [Open issues and roadmap](docs/Future%20Improvements.md)
 - [Project memory](PROJECT_MEMORY.md)

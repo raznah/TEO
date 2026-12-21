@@ -1,25 +1,97 @@
-# Open issues and roadmap
+# TEO development roadmap
 
-Baseline for [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2). See [development history](../DEVLOG.md) for shipped features.
+> I have two hours to play Guild Wars 2. What can I do today to have fun and make some gold?
 
-## Next release
+Scout should answer with a playable plan that fits the player's time, goals, content access and preferences. A player who wants just one activity should see the strongest eligible choice first.
+
+## Release plan
+
+[Alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2) shipped through Phase 8. The phases below are planned. [Development history](../DEVLOG.md) covers released features.
+
+| Phase | Milestone | Status |
+| --- | --- | --- |
+| 9 | Account Intelligence and dashboard fixes | Next |
+| 10 | Player Preferences and fun recommendations | Planned |
+| 11 | Smart Session Planner | Planned |
+| 12 | Adaptive Scout | Planned |
+
+## Phase 9 · Account Intelligence
+
+Give players a way to find items they already own that are worth selling.
+
+- Add independent **Bank** and **Material Storage** switches, both off by default. Explain any extra API permissions before requesting them. Only read an enabled source.
+- Rank tradable holdings by estimated proceeds after fees. Show quantity, storage location, unit price, quote time and assumptions about available buyers. Flag missing prices and exclude bound items.
+- Keep selling optional and manual. Show proceeds from existing holdings separately from gold earned during play.
+- Preserve manual balances and wallet-only keys. If one source fails, explain the gap and keep other recommendations available.
+
+### Fixes for the next release
 
 - **BUG-001 · Dashboard navigation.** Exchange appears below Wallet on the home page. In `teo/templates/base.html`, give Exchange a separate navigation list item. Check that Dashboard, Fishing, Wallet, Exchange, Activities and Planner line up on desktop and that the collapsed menu still works.
 - Verify that manually selected expansions and seasons survive desktop restarts when the local server changes port. Preserve manual control and provide a clear reset.
 
-## Account and economy
+**Completion check.** Test neither source, each source alone and both together. Confirm disabled sources make no requests. Check a missing permission, an unavailable quote and the same item held in both locations. Count each unit once. Test the dashboard at desktop and mobile widths.
 
-- Offer separate opt-ins for bank and material storage, both off by default. Keep wallet-only access usable. Explain additional permissions before reading either source and recommend sellable holdings by estimated net proceeds. Never sell items automatically.
+## Phase 10 · Player Preferences
+
+Add a **Preferences** page and use **Activities** to answer “What would I enjoy today?” before the full planner is available.
+
+- Let players select multiple interests and explicitly exclude activities. Unselected activities remain neutral. Exclusions always take priority.
+- Offer solo or group play, difficulty and relaxed play as optional preferences. Keep content ownership separate from enjoyment.
+- Save preferences locally across restarts, including changes to the desktop port. Provide edit and reset controls. No API key is required.
+- Give each activity a stable ID, category, content requirements, group size, difficulty, typical duration and source. Explain why each suggestion matches.
+
+| Interests | Initial choices |
+| --- | --- |
+| PvE | Fractals, raids, strikes, meta events, world bosses, dungeons, farming, guild missions |
+| Competitive | WvW, roaming, PvP, ranked PvP |
+| Casual and exploration | Fishing, gathering, exploration, jumping puzzles, achievements, festivals, crafting |
+
+**Completion check.** A solo player who enjoys fishing and exploration and excludes raids receives accessible solo suggestions. A new player with no selections can browse the catalogue. If every match is excluded, explain why and offer to edit preferences.
+
+## Phase 11 · Smart Session Planner
+
+On the dashboard, ask **How much time do you have?** Offer 30 minutes, one hour, two hours and a custom duration in hours and minutes. Ask the player to choose a goal, then open the full plan in **Planner**.
+
+| Goal | How Scout chooses |
+| --- | --- |
+| Profit | Maximize estimated net gold within the time budget. Also show net gold per hour. |
+| Fun | Prioritize selected interests, preferred pace and variety, even when rewards are unpriced. |
+| Balanced | Combine enjoyment and estimated returns. Explain the trade-off. |
+| Progression | Favor activities that advance a goal the player selected. |
+| Surprise me | Vary eligible suggestions while respecting exclusions and access. |
+
+### Building a session
+
+1. Filter by manually selected expansions and Living World seasons, required unlocks, explicit exclusions, group constraints and available time. Flag unconfirmed access. Never infer ownership from balances.
+2. Check event start times and daily or weekly limits. Allow players to mark completed activities when account data is unavailable. Include travel, preparation, queueing and waiting in elapsed time.
+3. Compare a single activity with combinations that fit. Use current quotes where available and document the source, age and uncertainty of duration and reward estimates. Subtract costs and fees. Keep existing assets and currency conversions separate from farmed income. Do not spend a balance or count a reward twice.
+4. Show the top activity and an ordered itinerary with start times, durations, directions, expected net gold, gold per hour, remaining time and reasons. Let the player replace a step or shorten the session. Recalculate the rest.
+
+**Completion check.** Test 30, 60, 120 and 45 minutes. A 40-minute activity with 10 minutes of travel cannot fit a 45-minute session. Reject overlapping events and completed daily rewards. Switching from Profit to Fun should change the choice when a preferred activity earns less. With no reliable prices, offer unpriced activities and explain the missing profit estimate.
+
+## Phase 12 · Adaptive Scout
+
+Let players opt into local feedback after each activity. Ask whether they enjoyed it, whether to hide it, how long it took and how much they earned after costs.
+
+- Use feedback to adjust personal duration, earnings and enjoyment estimates. Keep community baselines separate and show when personal history changes a recommendation.
+- Apply “Don't recommend again” immediately and provide an undo control. A single slow run should not permanently exclude an activity.
+- Allow players to review, correct and delete feedback or disable personalization. Preserve explicit preferences when resetting learned estimates.
+
+**Completion check.** Record a longer run and lower earnings, then verify that the next plan reflects the change. Verify hide, undo and reset across restarts. With feedback disabled, planning still works from the catalogue and explicit preferences.
+
+## Continuing work
+
+### Economy
+
 - Improve estimates for Trade Contracts, Geodes and Bandit Crests with verified drop samples. Show sample sizes and retain manual estimates.
 - Evaluate market depth and fee rounding. Compare the combined spending heuristic with small exhaustive test cases.
-- Extend content-aware recommendations to future activities. Activities and Planner remain placeholders.
 
-## Fishing and festivals
+### Fishing and festivals
 
 - Expand species and pool coverage. Review reports after game updates and improve same-day change detection.
 - Verify festival schedules each year. Add official event descriptions and duration where supported.
 
-## Other ideas
+### Other ideas
 
 - Consider a discreet, optional donation link to an external payment page.
 - Evaluate a knowledge importer, richer festival recommendations, Scout artwork and route planning.
