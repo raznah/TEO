@@ -1,26 +1,50 @@
-# Tyrian Economic Optimizer
+# Tyrian Economic Optimizer (TEO)
 
-Current Release
+TEO is a Windows companion for Guild Wars 2. Scout helps you decide where to fish, which daily trades to make and how to turn spare currencies into gold. You make the trades in game.
 
-v0.1.0 Foundation
+## Run TEO on Windows
 
-## Vision
+1. Download **TEO.exe** from [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2), the current public pre-release.
+2. Run the executable. TEO opens a local dashboard in your default browser. Python is bundled.
+3. Use the system tray to reopen TEO, check for updates, restart or exit. Closing the browser tab leaves TEO running.
 
-TEO is a desktop application designed to answer one question:
+Keep the original launcher. It verifies signed releases and starts the newer version on restart. Only the executable is needed for a first download. See [all releases](https://github.com/raznah/TEO/releases) and the [desktop guide](desktop/README.md) for update and recovery details.
 
-> What is the most profitable thing I can do in Guild Wars 2 right now?
+## Choose a task
 
-The application will eventually include:
+| Page | What you can do |
+| --- | --- |
+| Dashboard | Check Daily Catch offers, fishing times, estimated sale proceeds and festivals. |
+| Fishing | Search the guide by species, map or bait. Check fishing holes, time windows and starting waypoints. |
+| Wallet | Enter balances, import them once or save a key for automatic refresh. Select expansions and Living World seasons manually. |
+| Exchange | Compare eight currencies, set a gold reserve and review a combined spending plan with vendor directions. |
 
-- Fishing
-- Trading Post
-- Crafting
-- Gathering
-- Currency conversion
-- Meta events
-- Route optimization
-- Achievement tracking
+Exchange covers Karma, Volatile Magic, Unbound Magic, Laurels, Spirit Shards, Trade Contracts, Geodes and Bandit Crests. Enter your own average gross loot in copper for crates and chests that need an estimate. A zero estimate leaves that route unpriced.
 
----
+Scout uses market quotes and estimated yields. The plan reserves gold and avoids spending the same balance twice. Actual proceeds depend on drops, prices and available orders. Other combinations can earn more.
 
-This project is currently under active development.
+## Account access and privacy
+
+No account key is required for manual entry. For automatic balances, create an [ArenaNet API key](https://account.arena.net/applications) with Account and Wallet access. **Import once** leaves the saved key unchanged. **Save & import** stores a validated key in Windows Credential Manager for the current Windows user.
+
+**Clear balances** clears the form. **Forget key** removes the local credential. To revoke the key, use ArenaNet's account page. TEO does not read bank or material storage. Content selections are saved for the browser origin and shared across imports. Check them after switching accounts or restarting the desktop app.
+
+## Run from source
+
+Use Python 3.13 and PowerShell from the repository root. Skip the first command if you already have a virtual environment.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe app.py
+```
+
+Open [the local dashboard](http://127.0.0.1:5000/). The development server runs in debug mode. For the packaged Windows app, follow the [build and signing instructions](desktop/README.md).
+
+## Project documentation
+
+- [Architecture and data flow](docs/Architecture.md)
+- [Development history](DEVLOG.md)
+- [Open issues and roadmap](docs/Future%20Improvements.md)
+- [Project memory](PROJECT_MEMORY.md)

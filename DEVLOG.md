@@ -167,28 +167,18 @@ Successfully verified:
 
 ---
 
-### Next Milestone
+## Fishing guide and Scout · Phases 1–4
 
-Commit #8
+The searchable guide connects species to example holes, bait, times and waypoints. The dashboard reads dated Daily Catch reports, groups shared vendor limits and shows regional fishing clocks and estimated proceeds.
 
-**Enrich Fishing Recommendations**
+## Windows desktop · Phase 5
 
-Goals:
+The launcher serves TEO locally, opens the default browser and adds system tray controls. Signed releases provide automatic updates. The alpha.1 release added version and update status indicators.
 
-- Complete fish knowledge database.
-- Resolve fishing pool references.
-- Display fishing location, bait, time of day and preparation.
-- Produce richer recommendation objects.
-- Improve dashboard presentation.
+## 2026-12-21 · Wallet and Exchange · Phases 6–8
 
-## Project Milestones
+- [Phase 6](https://github.com/raznah/TEO/commit/48a8c5d) added wallet imports, optional Windows credential storage, automatic refresh and gold, silver and copper fields.
+- [Phase 7](https://github.com/raznah/TEO/commit/ac6f11e) added manual expansion and Living World selections with access-aware filtering.
+- [Phase 8](https://github.com/raznah/TEO/commit/954fd1f) introduced Exchange, eight currencies, market estimates, shared spending limits and copyable waypoint links.
 
-- ✅ Project structure established
-- ✅ Flask application created
-- ✅ Knowledge layer introduced
-- ✅ Scout reasoning engine implemented
-- ⏳ Rich recommendation system
-- ⏳ Knowledge importer
-- ⏳ Trading engine
-- ⏳ Festival reasoning
-- ⏳ Market analysis
+[v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2) shipped with TEO.exe and TEO.sig. Daniel confirmed the previous executable updated successfully. The Windows application suite passed 49 tests. Remaining work is tracked in the [roadmap](docs/Future%20Improvements.md).
