@@ -84,6 +84,7 @@ def equipment():
     return '', 204
 
 
+@bp.get('/settings/session')
 @bp.route('/planner', methods=['GET', 'POST'])
 def planner():
     try:
@@ -95,7 +96,7 @@ def planner():
     if request.method == 'GET':
         return render_template('session_planner.html', winter=(festival or {}).get('id') == 'wintersday', confirm=CHECK, limits=LIMIT | dict.fromkeys(('catch', 'jade', 'zen', 'flax', 'tarir', 'gerent'), 'daily'),
                                saved=farms.remembered(), permanent=farms.REMEMBER,
-                               sampled=farms.SAMPLED, sale=farms.SALES, defaults=farms.DEFAULTS, currencies=farms.CURRENCY,
+                               references=farms.REFERENCES, sampled=farms.SAMPLED, sale=farms.SALES, defaults=farms.DEFAULTS, currencies=farms.CURRENCY,
                                cards=options(prefs, EXPANSIONS | SEASONS, festival), extra=EXTRA)
     data = request.get_json()
     if not isinstance(data, dict) or data.get('goal') not in GOALS:
@@ -172,12 +173,17 @@ def planner():
         quantity = (sale[1] or units) if sale else 0
         if net is None:
             confidence = 'Insufficient data'
+        elif gross is None and key == 'kourna':
+            confidence = 'Low confidence · one angler, variable yield'
+        elif gross is None and key in ('farm','dragon','keepers'):
+            confidence = 'Partial loot · assumes all chests opened'
         elif gross is not None or (sale and not sale[1] and units != farms.DEFAULTS.get(key)):
             confidence = 'Player estimate'
         else:
             confidence = 'Wiki-based estimate · assumes completion'
         rows.append(dict(card, source_page=card['source'], duration=duration, extra=extra, total=duration + extra,
                          net=net, source=source, cost=cost, repeats=repeats, kind=kind,
+                         reference=farms.REFERENCES.get(key) if sale else None,
                          confidence=confidence, currency=currency, amount=amount, earned=earned, consumed=consumed, override=gross is not None,
                          units=quantity, item=sale[0] if sale else None, label=sale[2] if sale else ''))
     prices = {}
@@ -245,8 +251,9 @@ def planner():
 def choose_with_demand(rows, bids, budget, minute, goal, target):
     # Shared bids can be exhausted by two different routes even when each fits alone.
     steps, fallback = choose([r.copy() for r in rows], budget, minute, goal, target)
-    for item in (96347, 96722, 68063):
-        sellers = [r for r in steps if r['item'] == item and r['net'] is not None]
+    for item in (96347, 96722, 68063, 84731):
+        sellers = [r for r in steps if r['item'] and r['net'] is not None
+                   and item in farms.GEAR.get(r['key'], (r['item'],))]
         if sellers and sum(r['units'] for r in sellers) > bids[item][1]:
             alternatives = (choose_with_demand([r for r in rows if r['key'] != seller['key']],
                                                bids, budget, minute, goal, target) for seller in sellers)

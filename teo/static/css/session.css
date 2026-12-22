@@ -7,7 +7,7 @@
 #session legend{color:#ffda80}
 #session input[type=checkbox]{display:inline;width:auto;accent-color:#72cab7}
 #session fieldset>label{display:block;margin-bottom:.6rem}
-#session [hidden]{display:none}
+#quick-heading[hidden],#advanced-heading[hidden],#itinerary[hidden],#session [hidden]{display:none}
 #progress{display:block;margin-top:1rem}
 .route-checks{display:flex;flex-wrap:wrap;gap:.45rem}
 .route-checks button{padding:.45rem .7rem;font-size:.95rem;color:#a6e6db;background:#152b30;border-color:#48776f}

@@ -10,10 +10,12 @@ from .wallet import WalletError
 
 # Parent interest, extra requirements, and an activity_catalogue row.
 # Only compare complete runs of the same route. A sample replaces other loot.
-SAMPLED = {'farm','riba','dragon','drizzle','doric','istan','sands','bitter','berry',
+SAMPLED = {'kourna','keepers','farm','riba','dragon','drizzle','doric','istan','sands','bitter','berry',
            'fish','amber','fractals','choir','boss','tarir','gerent'}
 
 ROUTES = [
+    ('fish', ('S4',), ('kourna', 'Kourna · Desert fishing', 'Fish Desert Fish holes in the Bay of Gandara with scorpions and process new legendary catches', 'Vundu', 'Solo', 'Easy', '25–30', True, 'PathOfFire')),
+    ('meta', ('S5',), ('keepers', 'Drizzlewood · Cache keepers', 'Follow the southern cache train after Battle Cry and open 30 Enemy Supply Caches', 'Enemy_Supply_Cache', 'Open group', 'Medium', '10–20', False, 'PathOfFire')),
     ('meta', (), ('tarir', 'Auric Basin · Octovine', 'Join Battle in Tarir and choose the Amalgamated Gemstone from the daily chest', 'Battle_in_Tarir', 'Open group', 'Medium', '15–20', False, 'HeartOfThorns')),
     ('meta', (), ('gerent', 'Tangled Depths · Chak Gerent', 'Join King of the Jungle and choose the Amalgamated Gemstone from the daily chest', 'King_of_the_Jungle', 'Open group', 'Medium', '15–20', False, 'HeartOfThorns')),
     ('farm', ('S3',), ('doric', 'Lake Doric · Leather', 'Join a centaur farm in Lake Doric and salvage newly earned hides', 'Bloodstone-Warped_Hide', 'Open group', 'Medium', '20–30', False, 'HeartOfThorns')),
@@ -35,6 +37,9 @@ ROUTES = [
 ]
 KEYS = {row[0] for _, _, row in ROUTES}
 REQUIRE = {
+    'kourna': 'Long Live the Lich, skiff, scorpions and about 875–925 fishing power available',
+    'keepers': 'Southern keeper train ready and 30 cache keys available',
+    'farm': 'Active Silverwastes chest train and 50 Bandit Skeleton Keys available',
     'tarir': 'Tarir fits this session and its daily chest is unclaimed. Allow time to reach an active map.',
     'gerent': 'Chak Gerent fits this session and its daily chest is unclaimed. Allow time to reach an active map.',
     'doric': 'The Head of the Snake unlocked and a public leather farm active',
@@ -59,7 +64,21 @@ CURRENCY = {'peaks': 'Volatile Magic', 'choir': 'Karma', 'istan': 'Volatile Magi
             'berry': 'Fresh Winterberries (keep or convert to Unbound Magic)', 'drizzle': 'War Supplies'}
 # Item, units per successful block, valuation basis.
 DEFAULTS = {'iron': 10, 'gather': 9}
+# Count only saleable components. Mixed gear uses the cheaper of both possible
+# qualities and requires sufficient demand in either outcome.
+GEAR = {'dragon': (85016, 84731), 'keepers': (84731, 83008)}
+REFERENCES = {
+    'kourna': ('https://www.reddit.com/r/Guildwars2/comments/1vqlwvx/', 'One 8-hour session, 61 legendary fish in 705 catches. Model uses 3 ambergris per 30 minutes. Enter bait and food costs. Short runs can yield zero.'),
+    'farm': ('https://hardstuck.gg/gw2/guides/events/the-silverwastes-guide-to-riba/', 'Scenario of 50 opened chests. Counts one raw ambrite per chest only. Enter key costs if purchased.'),
+    'riba': ('https://www.reddit.com/r/Guildwars2/comments/16joofd/', 'One 2023 report described about 8g in 30 minutes. Excluded from totals because prices and costs are unclear. Enter your own run to price RIBA.'),
+    'dragon': ('https://wiki.guildwars2.com/wiki/Mistborn_Coffer', '18 coffers × 3 pieces of common or masterwork unidentified gear. Excludes rare drops and map currency.'),
+    'keepers': ('https://wiki.guildwars2.com/wiki/Enemy_Supply_Cache', '30 caches × 2 pieces of masterwork or rare unidentified gear. This is the post-meta train only.'),
+}
 SALES = {
+    'kourna': (96347, 61 * 30 // (8 * 60), 'Ancient Ambergris', 'Single Kourna sample · 61 legendary fish over 8 hours, rounded down'),
+    'farm': (66670, 50, 'Lumps of Raw Ambrite', '50 chests · minimum ambrite only, excludes bags and other drops'),
+    'dragon': (85016, 54, 'unidentified gear', '18 coffers × 3 · lower common or masterwork bid only'),
+    'keepers': (84731, 60, 'unidentified gear', '30 caches × 2 · lower masterwork or rare bid only'),
     'tarir': (68063, 1, 'Amalgamated Gemstone', 'Daily choice only · excludes other loot'),
     'gerent': (68063, 1, 'Amalgamated Gemstone', 'Daily choice only · excludes other loot'),
     'jade': (96722, 1, 'Jade Runestone', 'Low end of 1–2 from one chest'),
@@ -76,7 +95,7 @@ SALES = {
 
 @lru_cache(maxsize=1)
 def _quotes(window):
-    ids = {v[0] for v in SALES.values()}
+    ids = {v[0] for v in SALES.values()} | {i for pair in GEAR.values() for i in pair}
     try:
         rows = get('commerce/prices?ids=' + ','.join(map(str, sorted(ids))))
     except (OSError, WalletError, ValueError):

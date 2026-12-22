@@ -11,24 +11,33 @@
 </head><body>
 {% include '_navigation.html' %}
 <main>
-<small>Scout / Planner</small>
-<h1>Plan your session</h1>
-<p>Using <a href="/settings#play">your preferences</a> and <a href="/settings#content-access">content access</a> from this browser. Check unlocks and current event availability in game.</p>
-<p class="hint">Review <a href="/settings#account">account capabilities</a> or confirm your unlocks below. Only newly earned loot counts. Each grouped card includes every run of that route. Replace skips all runs of that route and rebuilds the plan.</p>
-<p class="hint"><label><input id="auto-events" type="checkbox" autocomplete="off"> Automatically replan missed events</label><br>
-Mark an event joined before it starts. Otherwise, when enabled, Scout assumes you missed it at the scheduled start. Mark finished routes Done to keep them out of the remaining plan. This tab must stay open.</p>
+{% set advanced = request.path == '/settings/session' %}
+<header id="quick-heading" {% if advanced %}hidden{% endif %}>
+<h1>Plan your session</h1><a href="/settings/session" id="options-link">Session options →</a>
+</header>
+<div id="advanced-heading" {% if not advanced %}hidden{% endif %}>
+<a href="/settings">← Advanced Settings</a>
+<h1>Session options</h1>
+<p>Adjust this plan here. For future sessions, set <a href="/settings#defaults">Planner defaults</a>.</p>
+</div>
 <form id="session">
+<div id="quick" {% if advanced %}hidden{% endif %}>
 {% include '_session_controls.html' %}
 <label id="progress" hidden>Which activity do you want to advance?
 <select name="target">{% for c in cards if not c.blocked %}<option value="{{ c.key }}">{{ c.interest }}</option>{% endfor %}</select></label>
+</div>
+<div id="advanced" {% if not advanced %}hidden{% endif %}>
+<button class="primary">Apply and return to Planner</button>
+<p class="hint"><label><input id="auto-events" type="checkbox" autocomplete="off"> Automatically replan missed events</label><br>
+Mark an event joined before it starts. Otherwise, when enabled, Scout assumes you missed it at the scheduled start. Mark finished routes Done to keep them out of the remaining plan. This tab must stay open.</p>
 <p><label><input type="checkbox" name="repeat" checked> Allow repeat runs of Bell Choir and fractals for Profit or Balanced</label></p>
 <div class="inline"><button type="button" id="save-defaults">Save as default</button>
-<button type="button" id="use-defaults" hidden>Use saved defaults</button><span id="defaults-status" role="status"></span></div>
-<p class="hint">Save duration, goal and repeat runs for this browser. Plan my session keeps changes temporary.</p>
+<span id="current-choice"></span></div>
+<p class="hint">Save the current duration, goal and repeat choice for future sessions. Other adjustments apply to this plan.</p>
 {% include '_conversion_settings.html' %}
 <details class="other" id="settings">
 <summary>Confirm unlocks, mark completed activities or adjust estimates</summary>
-<p>Check each requirement that applies. Skip activities already completed for this reward period. Save equipment and unlocks marked ★ for this computer user. Other checks and estimates apply until you reload. Recheck map access in Wallet if you change browser or desktop port.</p>
+<p>Check each requirement that applies. Skip activities already completed for this reward period. Save equipment and unlocks marked ★ for this computer user. Kourna readiness is remembered in this tab. Other unstarred checks and estimates apply until you reload. Recheck map access in Advanced Settings if you change browser or desktop port.</p>
 <button type="button" id="remember">Save ★ selections</button>
 <span id="remembered" role="status"></span>
 <label>Copper Ore target for gathering (0 disables pricing)
@@ -38,6 +47,9 @@ Mark an event joined before it starts. Otherwise, when enabled, Scout assumes yo
 <fieldset data-key="{{ c.key }}">
 <legend>{{ c.interest }} · {{ c.minutes }} min</legend>
 <p class="hint">{{ c.title }} · {{ c.access }}{% if c.season %} · {{ c.season }}{% endif %}</p>
+{% if c.key in references %}
+<p class="hint">{{ references[c.key][1] }} <a href="{{ references[c.key][0] }}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>
+{% endif %}
 {% if c.key == 'dragon' %}<a href="https://fast.farming-community.eu/open-world/meta" target="_blank" rel="noopener">Compare community runs ↗</a>{% endif %}
 {% if c.key == 'catch' %}<a href="/" target="_blank" rel="noopener">Check today’s fish on Dashboard ↗</a>{% endif %}
 {% if c.key in sale and not sale[c.key][1] and c.key != 'gather' %}
@@ -66,7 +78,8 @@ Mark an event joined before it starts. Otherwise, when enabled, Scout assumes yo
 <label>Combined gross loot (c)<input type="number" class="lootObserved" min="0" max="100000000"></label>
 </div></details>
 {% endif %}
-{% if c.key in confirm %}<label><input type="checkbox" class="ready"{% if c.key in permanent %} data-save{% endif %}{% if c.key in saved %} checked{% endif %}> {% if c.key in permanent %}★{% endif %} {{ confirm[c.key] }}</label>{% endif %}
+{% if c.key in confirm %}<label><input type="checkbox" class="ready"{% if c.key == "kourna" %} autocomplete="off" data-tab-ready{% endif %}{% if c.key in permanent %} data-save{% endif %}{% if c.key in saved %} checked{% endif %}> {% if c.key in permanent %}★{% endif %} {{ confirm[c.key] }}</label>{% endif %}
+{% if c.key == 'kourna' %}<p class="hint" id="kourna-state" role="status">This tab remembers readiness automatically. Uncheck it when your setup changes.</p>{% endif %}
 <label><input type="checkbox" class="skip"> Done or skip{% if c.key in limits %} · check {{ limits[c.key] }} rewards{% endif %}</label>
 <div class="grid">
 <label>Setup (min)<input type="number" class="extra" min="0" max="480" placeholder="{{ extra.get(c.key,5) }}"></label>
@@ -77,9 +90,6 @@ Mark an event joined before it starts. Otherwise, when enabled, Scout assumes yo
 {% endfor %}
 <button class="primary">Recalculate</button>
 </details>
-</form>
-<p id="message" role="status"></p>
-<div id="itinerary"></div>
 <details class="other"><summary>How estimates work</summary>
 <p>Balanced tries different activities before filling leftover time with repeat runs. Profit can repeat the best paying route throughout. Scout budgets the high end of each activity range plus estimated setup and event waits. These are planning assumptions from December 2026. A slow group or queue may take longer.</p>
 <p>Octovine and Chak Gerent each count one daily Amalgamated Gemstone if selected. Scout schedules Chak Gerent at :30 past even UTC hours, Octovine on odd UTC hours and Shadow Behemoth at :45 past odd UTC hours. Setup covers travel and preparation. Waiting is added separately. Verify map capacity and event availability in game. Flexible activities are compared in two orders, so other combinations may earn more. Lake Doric needs a loot estimate and salvage costs.</p>
@@ -89,4 +99,10 @@ Mark an event joined before it starts. Otherwise, when enabled, Scout assumes yo
 <a href="https://wiki.guildwars2.com/wiki/Secrets_in_the_Swamp">Shadow Behemoth schedule ↗</a> ·
 <a href="https://api.guildwars2.com/v2/commerce/prices/19697">Copper Ore quote ↗</a>
 </details>
+</div>
+<button type="button" id="use-defaults" hidden>Use saved defaults</button>
+<span id="defaults-status" role="status"></span>
+</form>
+<p id="message" role="status"></p>
+<div id="itinerary" {% if advanced %}hidden{% endif %}></div>
 </main></body></html>

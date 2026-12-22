@@ -99,3 +99,22 @@ class PlannerTests(unittest.TestCase):
         html = create_app().test_client().get('/planner').get_data(as_text=True)
         self.assertIn('type="button" id="save-defaults">Save as default', html)
         self.assertIn('type="button" id="use-defaults"', html)
+
+    def test_quick_planner_separates_advanced_controls(self):
+        html = create_app().test_client().get('/planner').get_data(as_text=True)
+        quick, advanced = html.split('<div id="advanced" hidden>')
+        self.assertIn('Plan my session', quick)
+        self.assertIn('href="/settings/session"', quick)
+        for marker in ('id="conversion"', 'id="auto-events"', 'name="repeat"', 'id="settings"'):
+            self.assertNotIn(marker, quick)
+            self.assertIn(marker, advanced)
+
+    def test_session_options_entry_and_navigation(self):
+        client = create_app().test_client()
+        self.assertIn(b'href="/settings/session"', client.get('/settings').data)
+        page = client.get('/settings/session')
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'href="/settings" aria-current="page">Advanced Settings', page.data)
+        self.assertIn(b'id="quick" hidden', page.data)
+        self.assertIn(b'Apply and return to Planner', page.data)
+        self.assertEqual(client.get('/settings/session', base_url='http://elsewhere.test').status_code, 403)

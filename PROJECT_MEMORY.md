@@ -131,3 +131,12 @@ Three UTC schedules now constrain Planner. Add preparation separately from waiti
 ## Phase 13.1.2 · Shared Planner defaults
 
 Settings and Planner explicitly save duration, goal and repeat runs to the same browser origin using teo.session.defaults.v1. Planning alone never saves. The Dashboard follows duration and goal. Untouched tabs follow storage events. Edited controls, explicit session links, timed plans and manually started sessions offer Use saved defaults instead. Applying saved defaults in Planner starts a new plan. Explicit save or apply clears stale duration and goal query parameters. API keys, readiness, samples and completed routes stay outside this setting. Community farming yields follow in 13.1.3.
+
+## Phase 13.1.3 · Community yields
+
+Planner has two new conditional routes, Kourna fishing and the southern Drizzlewood keeper train. Silverwastes chest farming and Dragonfall now count selected loot components. Full RIBA stays unpriced without player data. See docs/Farming estimates.md for sources, assumptions and demand limits. Manual gross and personal samples supersede defaults. Next simplify Planner and move detailed controls to Advanced Settings before alpha.4.
+
+Kourna fishing readiness is remembered in the current browser tab through navigation and reloads. Unchecking clears it. It remains separate from permanent equipment defaults.
+
+## Phase 13.2 · Quick Planner and Advanced Settings
+Planner starts with duration and goal. Progression also asks for a target. Advanced Settings links to /settings/session for temporary options, route checks, conversion and estimate details. Use Session options from a running plan to preserve its form and timers. Apply returns to Planner. Review opens the matching route. Old Planner fragment links remain supported. Kourna readiness keeps its tab lifetime.

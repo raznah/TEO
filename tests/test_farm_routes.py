@@ -104,9 +104,9 @@ class FarmTests(unittest.TestCase):
         from teo.knowledge.wallet import EXPANSIONS, SEASONS
         with patch('teo.session_routes.read', return_value={'play':'Solo','difficulty':'Easy'}):
             page = self.plan({}, access=list(EXPANSIONS | SEASONS))
-        self.assertIn('Party size · 18', page)
+        self.assertIn('Party size · 19', page)
         self.assertIn('Difficulty · 3', page)
-        self.assertIn('Needs confirmation · 12', page)
+        self.assertIn('Needs confirmation · 13', page)
         self.assertIn('4 eligible routes · 0 priced', page)
 
     def test_gate_daily(self):
@@ -173,3 +173,66 @@ class FarmTests(unittest.TestCase):
         for access in [[],['S3'],['HeartOfThorns'],['S3','HeartOfThorns']]:
             html = self.plan({},event=None,access=access,ready=['doric'],estimates=sample)
             self.assertEqual('data-run="doric"' in html,len(access)==2)
+
+    def test_kourna_uses_whole_fish_and_costs(self):
+        bids = {96347:(10000, 3, 'now')}
+        page = self.plan(bids, event=None, ready=['kourna'],
+                         access=['EndOfDragons','PathOfFire','S4'],
+                         estimates={'kourna':{'cost':100}})
+        self.assertIn('Low confidence',page)
+        self.assertIn('2g 54s 00c',page)
+        self.assertIn('3 × Ancient Ambergris',page)
+
+    def test_kourna_access_and_readiness(self):
+        all_access = {'EndOfDragons','PathOfFire','S4'}
+        for missing in all_access:
+            cards = options({}, all_access - {missing}, None)
+            self.assertTrue(next(c for c in cards if c['key']=='kourna')['blocked'])
+        self.assertNotIn('data-run="kourna"', self.plan({96347:(1000,3,'now')},access=list(all_access)))
+
+    def test_easy_public_and_strict_solo(self):
+        with patch('teo.session_routes.read', return_value={'play':'Solo + public events','difficulty':'Easy'}):
+            page = self.plan({66670:(100,50,'now')},event=None,ready=['farm','keepers','dragon'])
+            self.assertIn('0g 42s 50c',page)
+            self.assertIn('Partial loot',page)
+        with patch('teo.session_routes.read', return_value={'play':'Solo'}):
+            self.assertNotIn('data-run="farm"',self.plan({66670:(100,50,'now')},ready=['farm']))
+
+    def test_unidentified_gear_bids(self):
+        bids = {85016:(200,54,'now'),84731:(100,54,'now')}
+        self.assertEqual(value('dragon',None,0,0,bids)[0],4590)
+        self.assertIsNone(value('keepers',None,0,0,bids)[0])
+        bids[85016] = (200,53,'now')
+        self.assertIsNone(value('dragon',None,0,0,bids)[0])
+
+    def test_gear_shared_demand(self):
+        for depth in (60,114):
+            bids = {85016:(100,54,'now'),84731:(200,depth,'now'),83008:(300,60,'now')}
+            page = self.plan(bids,event=None,ready=['dragon','keepers'],access=['PathOfFire','S4','S5'])
+            self.assertIn('data-run="keepers"',page)
+            self.assertEqual('data-run="dragon"' in page, depth==114)
+
+    def test_measured_loot_replaces_defaults(self):
+        page = self.plan({66670:(100,50,'now')}, event=None,ready=['farm'],
+                         estimates={'farm':dict(runsObserved=2,lootObserved=20000)})
+        self.assertIn('0g 85s 00c',page)
+        self.assertNotIn('Partial loot',page)
+        self.assertIn('Personal sample',page)
+
+    def test_no_historical_riba_price(self):
+        self.assertNotIn('data-run="riba"',self.plan({},event=None,ready=['riba']))
+
+    def test_all_gear_variants_requested(self):
+        with patch.object(farms,'get',return_value=[]) as fetch:
+            farms._quotes(-200)
+        for item in (85016,84731,83008,66670):
+            self.assertIn(str(item),fetch.call_args.args[0])
+
+    def test_kourna_is_tab_only(self):
+        with patch('teo.session_routes.read', return_value={'play':'Solo','difficulty':'Easy'}):
+            html = self.client.get('/planner').get_data(as_text=True)
+        self.assertEqual(html.count('data-tab-ready'),1)
+        section = html.split('data-key="kourna"')[1].split('</fieldset>')[0]
+        self.assertIn('data-tab-ready',section)
+        self.assertNotIn('data-save',section)
+        self.assertNotIn('kourna',farms.REMEMBER)

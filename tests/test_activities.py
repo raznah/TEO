@@ -77,7 +77,7 @@ class ActivityTests(unittest.TestCase):
             html = self.client.get(path).get_data(as_text=True)
             menu = html.split('<nav class="teo-menu"')[1].split('</nav>')[0]
             self.assertIn('href="' + path + '" aria-current="page"', menu)
-            labels = ['Dashboard', 'Fishing', 'Wallet', 'Exchange', 'Activities', 'Planner', 'Inventory', 'Settings']
+            labels = ['Dashboard', 'Fishing', 'Wallet', 'Exchange', 'Activities', 'Planner', 'Inventory', 'Advanced Settings']
             self.assertNotIn('href="/preferences"', menu)
             self.assertEqual(menu.count('aria-current="page"'), 1)
             order = [menu.index('>' + label + '<') for label in labels]

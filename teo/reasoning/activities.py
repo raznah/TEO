@@ -4,6 +4,7 @@ from teo.knowledge.wallet import EXPANSIONS
 
 # Only routes reviewed for walk-in participation qualify. Zen Daijun needs a group.
 PUBLIC_EVENTS = {
+    'keepers': 'Find an active southern keeper train',
     'tarir': 'Check the Octovine start and an active map',
     'gerent': 'Check the Chak Gerent start and choose a lane',
     'doric': 'Find an active centaur farm',

@@ -32,7 +32,11 @@
             if (result) {
                 clearSessionQuery();
                 customized = true;
-                plan();
+                if (options.hidden) plan();
+                else {
+                    invalidate();
+                    current.textContent = duration() + ' min · ' + f.goal.value;
+                }
             } else customized = false;
         }
     }, () => customized || Boolean(result && (joined.size ||
@@ -43,9 +47,6 @@
             !Number.isInteger(minutes) || minutes < 1 || minutes > 480) return null;
         return {minutes, goal:f.goal.value, repeat:f.repeat.checked};
     } : null, clearSessionQuery);
-    if (result && ['#settings','#conversion'].includes(location.hash)) {
-        document.querySelector(location.hash).open = true;
-    }
     if (result) {
         for (const key of names) {
             const value = params.get(key);
@@ -64,7 +65,76 @@
     sync();
     if (!result) return;
     let active;
+    // Share one form so switching views preserves unsaved choices and running timers.
+    const options = document.getElementById('advanced');
+    const current = document.getElementById('current-choice');
+    function showOptions(open) {
+        options.hidden = !open;
+        document.getElementById('advanced-heading').hidden = !open;
+        document.getElementById('quick-heading').hidden = open;
+        document.getElementById('quick').hidden = open;
+        result.hidden = open;
+        current.textContent = duration() + ' min · ' + f.goal.value;
+        document.title = open ? 'Session options · Advanced Settings · TEO' : 'Planner · TEO';
+        for (const link of document.querySelectorAll('#sections a')) {
+            if (link.pathname === (open ? '/settings' : '/planner')) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        }
+    }
+    function switchView(open) {
+        const alreadyOpen = !options.hidden;
+        if (alreadyOpen === open) return;
+        const path = open ? '/settings/session' : '/planner';
+        history.pushState(null, '', path + location.search);
+        showOptions(open);
+        window.scrollTo(0, 0);
+    }
+    function restoreView() {
+        const panel = ['#settings','#conversion'].includes(location.hash);
+        showOptions(panel || location.pathname === '/settings/session');
+        if (panel) {
+            const section = document.querySelector(location.hash);
+            section.open = true;
+            section.scrollIntoView();
+        }
+    }
+    restoreView();
+    window.addEventListener('popstate', () => {
+        restoreView();
+        if (options.hidden && !result.children.length && form.checkValidity()) plan();
+    });
+    document.getElementById('options-link').onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        if (form.reportValidity() && duration() >= 1 && duration() <= 480) switchView(true);
+        else message.textContent = 'Choose 1–480 minutes first.';
+    };
+    form.addEventListener('invalid', event => {
+        switchView(options.contains(event.target));
+        for (let node = event.target.parentElement; node; node = node.parentElement) {
+            if (node.tagName === 'DETAILS') node.open = true;
+        }
+    }, true);
     const blocks = [...form.querySelectorAll('fieldset')];
+    // Keep temporary Kourna readiness through navigation without changing the saved equipment profile.
+    const kourna = form.querySelector('[data-tab-ready]');
+    if (kourna) {
+        const key = 'teo.planner.kourna.ready.v1';
+        const hint = document.getElementById('kourna-state');
+        const warn = () => { hint.textContent = 'Tab storage unavailable. Recheck readiness after navigation.'; };
+        try {
+            kourna.checked = sessionStorage.getItem(key) === 'yes';
+            if (kourna.checked) hint.textContent = 'Restored for this tab. Uncheck when your setup changes.';
+        } catch { warn(); }
+        kourna.addEventListener('change', () => {
+            try {
+                if (kourna.checked) sessionStorage.setItem(key, 'yes');
+                else sessionStorage.removeItem(key);
+                hint.textContent = kourna.checked ? 'Remembered in this tab. Uncheck when your setup changes.' :
+                    'Kourna readiness cleared for this tab.';
+            } catch { warn(); }
+        });
+    }
     document.getElementById('remember').onclick = async () => {
         const visible = blocks.filter(b => b.querySelector('[data-save]')).map(b => b.dataset.key);
         const keys = blocks.filter(b => b.querySelector('[data-save]:checked')).map(b => b.dataset.key);
@@ -124,7 +194,9 @@
         result.replaceChildren();
         message.textContent = 'Settings changed. Recalculate to update your plan.';
     }
-    form.oninput = invalidate;
+    form.oninput = event => {
+        if (event.target !== auto) invalidate();
+    };
     async function plan(deadline, note = "") {
         invalidate();
         const minutes = duration();
@@ -155,6 +227,7 @@
                 if (value !== '') values[field] = Number(value);
             }
             if (values.gross === undefined && ((values.runsObserved === undefined) !== (values.lootObserved === undefined))) {
+                switchView(true);
                 document.getElementById('settings').open = true;
                 const missing = block.querySelector(values.runsObserved === undefined ? '.runsObserved' : '.lootObserved');
                 missing.closest('details').open = true;
@@ -164,6 +237,7 @@
             }
             if (Object.keys(values).length) data.estimates[key] = values;
         }
+        switchView(false);
         active = new AbortController();
         const signal = active.signal;
         message.textContent = 'Comparing activities…';
@@ -194,8 +268,15 @@
         event.preventDefault();
         document.getElementById('settings').open = false;
         document.getElementById('conversion').open = false;
-        plan();
+        if (!options.hidden && result.children.length) switchView(false);
+        else plan();
     };
+    document.querySelector('#sections a[href="/planner"]').addEventListener('click', event => {
+        if (options.hidden || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        document.querySelector('.teo-menu button').setAttribute('aria-expanded', 'false');
+        form.requestSubmit();
+    });
     result.onclick = event => {
         customized = true;
         const join = event.target.dataset.join;
@@ -224,6 +305,7 @@
         if (edit) {
             const block = blocks.find(b => b.dataset.key === edit);
             if (!block) return;
+            switchView(true);
             document.getElementById('settings').open = true;
             (block.querySelector('.ready:not(:checked)') || block.querySelector('.gross')).focus({preventScroll:true});
             block.scrollIntoView({block:'center'});
@@ -234,5 +316,5 @@
         blocks.find(b => b.dataset.key === key).querySelector('.skip').checked = true;
         plan();
     };
-    plan();
+    if (options.hidden) plan();
 })();

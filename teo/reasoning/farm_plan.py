@@ -19,6 +19,8 @@ def options(prefs, access, festival):
         if parent in prefs:
             settings[key] = prefs[parent]
         card, = catalogue(settings, access, festival, {'Farm': [row]})
+        if key == 'kourna' and not card['blocked'] and 'EndOfDragons' not in access:
+            card['blocked'] = 'Requires End of Dragons'
         if seasons:
             card['season'] = seasons[0]
         if not card['blocked'] and not set(seasons).issubset(access):
@@ -35,7 +37,13 @@ def value(key, gross, cost, units, bids):
     count = fixed or units
     if not count:
         return None, f'Enter your expected {label} per block', 1
-    bid = bids.get(item)
+    if key in farms.GEAR:
+        options = [bids.get(i) for i in farms.GEAR[key]]
+        if any(not quote or quote[1] < count for quote in options):
+            return None, 'Insufficient bids for both gear qualities', 1
+        bid = min(options, key=lambda quote: quote[0])
+    else:
+        bid = bids.get(item)
     if not bid or bid[1] < count:
         return None, f'{count} × {label} · bid unavailable or insufficient demand', 1
     price, depth, stamp = bid

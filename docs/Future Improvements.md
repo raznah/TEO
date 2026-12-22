@@ -115,9 +115,9 @@ Let players opt into local feedback after each activity. Ask whether they enjoye
 ## Phase 13 · Farming intelligence
 
 - 13.1 started with daily gemstone choices and measured loot inputs. Continue verifying representative yields and event scheduling, especially for Easy solo and public farms.
-- 13.2 will refine costs, currency conversion, limits and repeatability.
+- 13.2 will simplify Planner to time, goal and plan. Move detailed configuration to Advanced Settings before alpha.4.
 - 13.3 will distinguish verified rewards, community samples, sparse data and personal records.
 - 13.4 will add optional local farming history with review and deletion.
 - 13.1.1 schedules Chak Gerent, Octovine and Shadow Behemoth, with optional missed-event replanning.
 - 13.1.2 adds synchronized browser defaults and an explicit Planner save action.
-- 13.1.3 will research representative community farming yields, prioritizing easy public and solo routes.
+- 13.1.3 adds a Kourna sample and partial loot models for Silverwastes, Dragonfall and Drizzlewood. Full RIBA, southern push and Volatile Magic route yields still need comparable samples.

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Settings · TEO</title>
+<title>Advanced Settings · TEO</title>
 <link rel="stylesheet" href="/static/css/wallet.css">
 <link rel="stylesheet" href="/static/css/navigation.css">
 <link rel="stylesheet" href="/static/css/account_capabilities.css">
@@ -12,8 +12,8 @@
 {% include '_navigation.html' %}
 <main>
 <small>TEO / Configuration</small>
-<header><h1>Settings</h1><a href="/planner">Open Planner →</a></header>
-<p>Choose your usual setup here. Change individual sessions in <a href="/planner">Planner</a>.</p>
+<header><h1>Advanced Settings</h1><a href="/planner">Open Planner →</a></header>
+<p><a href="/settings/session">Session options →</a> · Adjust farming estimates, completed routes, event replanning and currency conversion.</p>
 <details id="account"{% if request.path == '/wallet/capabilities' %} open{% endif %}><summary>Account · API key, mounts, masteries and characters</summary>
 <section class="connect">
 <h2>Saved API key</h2>
@@ -101,7 +101,7 @@
 <button id="save-defaults" class="primary">Save defaults</button>
 <button type="button" id="use-defaults" hidden>Use saved defaults</button>
 <span id="defaults-status" role="status"></span>
-<p class="hint">Manage <a href="/planner#conversion">currency conversion</a> and <a href="/planner#settings">daily progress and farming estimates</a> for each session in Planner.</p>
+<p class="hint">Manage <a href="/settings/session#conversion">currency conversion</a> and <a href="/settings/session#settings">daily progress and farming estimates</a> in Session options.</p>
 </section>
 </details>
 <details id="sources"><summary>Inventory · Bank, material storage and protection</summary>

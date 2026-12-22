@@ -14,6 +14,9 @@
 <p>{{ 'Priced steps only' if partial and total is not none else 'Estimated net' }} · <strong>{{ money(total) }}</strong>
 {% if total is not none and not partial %} · {{ money(total * 60 // elapsed) }} per hour{% endif %}</p>
 {% for kind, amount in breakdown.items() %}<p>{{ kind }}{% if kind != 'Farm costs' %} after costs{% endif %} · {{ money(amount) }}</p>{% endfor %}
+{% if steps|selectattr('reference')|list %}
+<p class="hint">Includes sample-based or partial loot estimates. Check route assumptions and enter any key, bait and food costs. Actual returns vary.</p>
+{% endif %}
 {% if trades %}<p class="hint">Estimated net includes optional conversion proceeds. Container contents vary. Quotes use public bids, and your sale price may differ.</p>{% endif %}
 {% if partial %}<p>A full hourly estimate is unavailable. Unpriced steps and their costs are excluded from any subtotal.</p>{% endif %}
 {% else %}
@@ -71,6 +74,7 @@
 {% if s.pooled and s.key == 'berry' %}<p>{{ s.earned }} Unbound Magic · {{ s.consumed }} newly gathered berries consumed</p>{% endif %}
 {% if s.currency %}<p>{{ s.currency }} · {{ (s.amount * count) or 'Amount unknown' }}{% if s.pooled %} · see Exchange stops above{% else %} · kept separate{% endif %}</p>{% endif %}
 <p>{{ s.confidence }} · {% if count > 1 %}Per run · {% endif %}{{ s.source }}</p>
+{% if s.reference %}<p class="hint">{{ s.reference[1] }} <a href="{{ s.reference[0] }}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>{% endif %}
 <p class="hint">Total costs · {{ money(b.costs) }}</p>
 <div class="inline"><strong>{% if s.kind == 'Farm costs' %}See combined return above{% else %}{% if s.pooled %}Before conversion · {% endif %}{{ money(b.net) }}{% if b.net is not none %} net · {{ money(b.net * 60 // b.minutes) }}/h{% endif %}{% endif %}</strong>
 <button type="button" data-done="{{ s.key }}">Done{% if count > 1 %} with all runs{% endif %}</button>
@@ -83,7 +87,7 @@
 </section>
 {% endfor %}
 {% if review %}
-<h2>Why other routes weren’t chosen</h2>
+<details class="other"><summary>Why other routes weren’t chosen</summary>
 <p class="hint">Each route appears once, under the first condition that applies. Check <a href="/settings#play">preferences</a> and <a href="/settings#content-access">content access</a> if a route is missing.</p>
 {% for heading, items in review.items() %}
 <details class="other"><summary>{{ heading }} · {{ items|length }}</summary>
@@ -95,4 +99,5 @@
 {% endfor %}
 </details>
 {% endfor %}
+</details>
 {% endif %}
