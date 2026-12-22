@@ -16,7 +16,7 @@ ROUTES = [
     ('farm', (), ('zen', 'Zen Daijun maze', 'Defeat the three champions with a group and loot all three final chests in Seitung Province', 'Magnificent_Chest_(Cantha_Darkness)', 'Open group', 'Medium', '20–35', False, 'EndOfDragons')),
     ('fish', (), ('amber', 'Ambergris fishing', 'Fish offshore for legendary catches and process only new fish', 'Chunk_of_Ancient_Ambergris', 'Solo', 'Easy', '20–30', True, 'EndOfDragons')),
     ('fish', (), ('catch', 'Daily Catch', 'Catch today’s rare fish and visit Taro Everclaw in Arborstone', 'Daily_Catch', 'Solo', 'Easy', '15–30', True, 'EndOfDragons')),
-    ('farm', (), ('riba', 'Silverwastes RIBA', 'Join a squad at Red Rock and rotate through Indigo, Blue and Amber', 'RIBA', 'Open group', 'Easy', '30–45', False, '')),
+    ('farm', (), ('riba', 'Silverwastes RIBA', 'Follow a public RIBA train at Red Rock and rotate through Indigo, Blue and Amber', 'RIBA', 'Open group', 'Easy', '30–45', False, '')),
     ('meta', ('S4',), ('dragon', 'Dragonfall', 'Join the post-meta champion train and open Mistborn Coffers', 'Mistborn_Coffer', 'Open group', 'Medium', '12–20', False, 'PathOfFire')),
     ('meta', ('S5',), ('drizzle', 'Drizzlewood Coast', 'Start at Umbral Grotto and help capture southern bases', 'Drizzlewood_Coast', 'Open group', 'Medium', '30–50', False, 'PathOfFire')),
     ('farm', ('S4',), ('istan', 'Domain of Istan', 'Start at Chalon Docks and gather floating Volatile Magic', 'Volatile_Magic_(object)', 'Solo', 'Easy', '15–20', True, 'PathOfFire')),
@@ -41,7 +41,7 @@ REQUIRE = {
     'bitter': 'A Crack in the Ice unlocked and Unbound Magic collecting available',
     'berry': 'A Crack in the Ice unlocked and sickle ready',
     'iron': 'Suitable mining pick and node access',
-    'riba': 'RIBA squad ready',
+    'riba': 'Public RIBA train active on this map',
 }
 REMEMBER = {'flax', 'fish', 'gather', 'iron', 'berry', 'amber', 'istan', 'sands', 'bitter',
             'fractals', 'dungeons', 'roam'}

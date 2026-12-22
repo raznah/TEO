@@ -115,3 +115,7 @@ Manual equipment selections use the existing /planner/equipment settings shared 
 ## Phase 12.1.1 · Unified Settings
 
 Settings replaces the Preferences navigation entry. GET /preferences redirects to /settings#play. POST /preferences still saves both play style and interests together. Seven expandable sections share existing account, content, equipment, Planner and inventory storage. The new key field uses Wallet validation and Windows Credential Manager. The separate one-time field never replaces credentials. Bank and Material Storage remain independent per-tab choices. Settings never scans inventory. Use Inventory to review items and edit protection rules after an explicit scan.
+
+## Phase 12.2 · Solo + public events
+
+Settings → Play style → Party adds an optional mixed mode. Activities and Planner use the same reviewed public routes alongside solo options. Solo remains strict. Group and Either keep their existing filters. Easy admits Shadow Behemoth, a Silverwastes chest train and the Planner RIBA route. Medium also allows fort defence, Dragonfall and Drizzlewood with the relevant access. Zen Daijun still requires a group. Never assume a live train, available keys or successful completion. Existing readiness, schedule and pricing checks still apply.

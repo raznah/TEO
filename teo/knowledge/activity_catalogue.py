@@ -34,7 +34,7 @@ def validate(data):
     if not isinstance(data, dict):
         raise ValueError
     result = {}
-    for key, options in [('play', ('Solo', 'Group')), ('difficulty', ('Easy', 'Medium', 'Hard')),
+    for key, options in [('play', ('Solo', 'Solo + public events', 'Group')), ('difficulty', ('Easy', 'Medium', 'Hard')),
                          ('pace', ('Relaxed',))] + [(i, ('Enjoy', 'Exclude')) for i in sorted(IDS)]:
         value = data.get(key, '')
         if value not in ('', *options):

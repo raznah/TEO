@@ -109,3 +109,39 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(html.count('data-pick'), 1)
         self.assertNotIn('id="another"', html)
         self.assertIn('<details class="other"><summary>', html)
+
+
+class PublicEventsTests(unittest.TestCase):
+    def routes(self, difficulty='Easy', access=(), **override):
+        from teo.reasoning.farm_plan import options
+        prefs = dict(play='Solo + public events', difficulty=difficulty)
+        prefs.update(override)
+        return {c['key']: c for c in options(prefs, access, None) if not c['blocked']}
+
+    def test_easy_includes_solo_and_public(self):
+        rows = self.routes()
+        self.assertTrue({'boss', 'farm', 'riba', 'gather'} <= rows.keys())
+        self.assertFalse({'meta', 'dragon', 'drizzle'} & rows.keys())
+        self.assertIn('Join solo', rows['boss']['why'])
+
+    def test_strict_solo_stays_strict(self):
+        self.assertFalse({'boss','farm','riba'} & self.routes(play='Solo').keys())
+
+    def test_access_and_organized_groups(self):
+        self.assertNotIn('dragon', self.routes('Medium', ['PathOfFire']))
+        rows = self.routes('Hard', ['S4','S5','PathOfFire','EndOfDragons','HeartOfThorns'])
+        self.assertTrue({'meta','dragon','drizzle'} <= rows.keys())
+        self.assertFalse({'zen','raids','fractals','dungeons','strikes','guild','pvp','wvw'} & rows.keys())
+
+    def test_parent_exclusions_apply(self):
+        rows = self.routes('Medium', ['S4','S5','PathOfFire'], farm='Exclude', meta='Exclude')
+        self.assertFalse({'farm','riba','meta','dragon','drizzle'} & rows.keys())
+
+    def test_setting_round_trip(self):
+        prefs = dict(play='Solo + public events', difficulty='Easy')
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, LOCALAPPDATA=folder):
+            client = create_app().test_client()
+            headers = {'Origin':'http://localhost', 'X-TEO':'wallet'}
+            self.assertEqual(client.post('/preferences',json=prefs,headers=headers).status_code,200)
+            self.assertEqual(data.read(), prefs)
+            self.assertIn(b'Join solo', client.post('/activities',json=[],headers=headers).data)

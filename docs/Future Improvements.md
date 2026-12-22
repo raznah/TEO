@@ -13,7 +13,7 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 | 9 | Account Intelligence and dashboard fixes | In development |
 | 10 | Player Preferences and fun recommendations | Implemented on development branch |
 | 11 | Smart Session Planner | Initial implementation |
-| 12 | Account capabilities and personalized planning | 12.1 implemented |
+| 12 | Account capabilities and personalized planning | 12.2 implemented |
 
 ## Phase 9 · Account Intelligence
 
@@ -79,7 +79,7 @@ The first planner uses manual readiness and completion checks, one block per act
 ## Phase 12 · Account capabilities and personalized planning
 
 - 12.1 adds optional account checks from Wallet and Planner. Players choose which sections to read and can save equipment choices manually. Keep expansion and Living World access manual.
-- 12.2 is planned to cover public events that solo players can join.
+- 12.2 adds Solo + public events to Play style. Check event availability in game. Existing Solo and Group profiles keep their filters.
 - 12.3 is planned to improve how Scout personalizes recommendations.
 
 ## Future work · Adaptive Scout
