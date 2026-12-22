@@ -146,3 +146,8 @@ Scout highlights the first scheduled activity and shows the top pick separately 
 
 ## Alpha.4 pre-release audit · Planner pricing
 Direct farming sales and Wintersday Gift conversions use available quantity at the highest buy price. Avoid treating lower-priced orders as demand at the best price. Container values remain estimates.
+
+## Next release after alpha.4 · BUG-003
+Open request to retain the Inventory list and displayed sale suggestions across TEO navigation without rescanning. Inventory currently calls clear on pagehide. See the roadmap for session scope, privacy safeguards and acceptance checks.
+
+Next release · Add optional character bag scans alongside Bank and Material Storage. Keep each source independently opt-in and respect item protection rules.

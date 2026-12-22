@@ -16,6 +16,20 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 | 12 | Account capabilities and public events | Alpha.4 candidate |
 | 13 | Scheduled routes, pricing and compact Planner | Alpha.4 candidate |
 
+## Next release after alpha.4
+
+### BUG-003 · Keep the Inventory review when switching TEO pages
+
+Open. After a successful scan, keep the generated item list and any displayed sale suggestions when the player visits another TEO page and returns in the same browser tab. Show the original scan time so the player knows when quantities and prices were checked. Returning must not trigger another scan.
+
+- Keep Bank and Material Storage independently opt-in. Never include an unselected source.
+- Limit the review to the current session and account. Discard it on Clear review, account or source changes, or session end. Keep saved protection rules. Never cache the API key with results.
+- Acceptance check — scan each source separately and then both together. Open sale suggestions, visit Planner and Wallet, then return to Inventory. Confirm the same items, quantities and suggestions appear without another inventory request. Verify Clear review prevents restoration and a fresh scan replaces the previous results.
+
+### Feature · Character bag inventories
+
+Add Character bags as a separate, default-off Inventory source alongside Bank and Material Storage. Let players choose which characters to scan. Show item quantities by character, exclude bound items from sale suggestions and apply existing protection rules once across selected sources. Verify that selecting Bank or Material Storage alone never reads character bags.
+
 ## Phase 9 · Account Intelligence
 
 Give players a way to find items they already own that are worth selling.
