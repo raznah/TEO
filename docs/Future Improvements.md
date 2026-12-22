@@ -111,3 +111,12 @@ Let players opt into local feedback after each activity. Ask whether they enjoye
 - Consider a discreet, optional donation link to an external payment page.
 - Evaluate a knowledge importer, richer festival recommendations, Scout artwork and route planning.
 - Replace diagnostic prints with logging that excludes credentials. Extend type hints and test coverage.
+
+## Phase 13 · Farming intelligence
+
+- 13.1 started with daily gemstone choices and measured loot inputs. Continue verifying representative yields and event scheduling, especially for Easy solo and public farms.
+- 13.2 will refine costs, currency conversion, limits and repeatability.
+- 13.3 will distinguish verified rewards, community samples, sparse data and personal records.
+- 13.4 will add optional local farming history with review and deletion.
+- 13.1.1 schedules Chak Gerent, Octovine and Shadow Behemoth, with optional missed-event replanning.
+- 13.1.2 will research representative community farming yields, prioritizing easy public and solo routes.

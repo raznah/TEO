@@ -1,4 +1,4 @@
-<section class="lead">
+<section class="lead" data-deadline="{{ deadline }}">
 <small>Scout / {{ goal }} · {{ elapsed }} min planned · {{ remaining }} min free</small>
 <p class="hint">{{ eligible }} eligible routes · {{ priced }} priced · {{ unavailable|length }} unavailable</p>
 {% if priced == 1 %}<p>Only one route has a price. Check the alternatives below before committing your session.</p>{% endif %}
@@ -44,8 +44,17 @@
 {% if steps %}<h2>Itinerary · Local time / UTC</h2>{% endif %}
 {% macro clock(t) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime('%H:%M') }} UTC</time>{% endmacro %}
 {% macro timing(i, s) %}
-<p data-run="{{ s.key }}">Step {{ i }} · {{ clock(s.begin) }} · {{ s.extra }} min setup{% if s.get('wait') %} · {{ s.wait }} min wait{% endif %}<br>Play from {{ clock(s.play) }} for {{ s.duration }} min</p>
+<p data-run="{{ s.key }}">Step {{ i }} · {{ clock(s.begin) }} · {% if s.get('wait') %}{{ s.wait }} min wait · {% endif %}{{ s.extra }} min setup<br>Play from {{ clock(s.play) }} for {{ s.duration }} min</p>
 {% endmacro %}
+{% if steps|selectattr('departure','defined')|list %}
+<section class="connect"><h3>Session timeline</h3>
+{% for s in steps %}
+<p>{{ loop.index }} · {{ s.interest }} · {% if s.departure is defined %}Leave by {{ clock(s.departure) }} · Event {{ clock(s.play) }}
+<br><span class="event-timer" data-start="{{ s.play.isoformat() }}" data-leave="{{ s.departure.isoformat() }}" data-event="{{ s.key }}"></span>
+<button type="button" data-join="{{ s.key }}">Joined</button>
+{% else %}Setup {{ clock(s.begin) }} · Play {{ clock(s.play) }}{% endif %}</p>
+{% endfor %}</section>
+{% endif %}
 {% for b in blocks %}
 {% set s = b.first %}
 {% set count = b.runs|length %}
@@ -64,6 +73,7 @@
 <p>{{ s.confidence }} · {% if count > 1 %}Per run · {% endif %}{{ s.source }}</p>
 <p class="hint">Total costs · {{ money(b.costs) }}</p>
 <div class="inline"><strong>{% if s.kind == 'Farm costs' %}See combined return above{% else %}{% if s.pooled %}Before conversion · {% endif %}{{ money(b.net) }}{% if b.net is not none %} net · {{ money(b.net * 60 // b.minutes) }}/h{% endif %}{% endif %}</strong>
+<button type="button" data-done="{{ s.key }}">Done{% if count > 1 %} with all runs{% endif %}</button>
 <button data-replace="{{ s.key }}">Replace {{ 'all runs' if count > 1 else s.interest }}</button></div>
 {% if count > 1 %}
 <details class="other"><summary>Run schedule · {{ count }} starts</summary>

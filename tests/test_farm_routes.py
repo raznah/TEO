@@ -104,7 +104,7 @@ class FarmTests(unittest.TestCase):
         from teo.knowledge.wallet import EXPANSIONS, SEASONS
         with patch('teo.session_routes.read', return_value={'play':'Solo','difficulty':'Easy'}):
             page = self.plan({}, access=list(EXPANSIONS | SEASONS))
-        self.assertIn('Party size · 15', page)
+        self.assertIn('Party size · 18', page)
         self.assertIn('Difficulty · 3', page)
         self.assertIn('Needs confirmation · 12', page)
         self.assertIn('4 eligible routes · 0 priced', page)
@@ -138,3 +138,38 @@ class FarmTests(unittest.TestCase):
         self.assertIn('Insufficient data', page)
         self.assertIn('bid unavailable', page)
         self.assertIn('0 priced',page)
+
+    def test_choice_chest_limits_and_demand(self):
+        params = dict(minutes=180, access=['HeartOfThorns'], ready=['tarir','gerent'], event=None)
+        for depth in (1, 2):
+            html = self.plan({68063:(10000, depth, 'now')}, **params)
+            self.assertEqual(html.count('Daily choice only'), depth)
+            self.assertEqual(html.count('data-run="tarir"') + html.count('data-run="gerent"'), depth)
+        self.assertNotIn('Daily choice only', self.plan({}, **params))
+        self.assertNotIn('Daily choice only', self.plan({68063:(100, 2, 'now')}, access=['HeartOfThorns']))
+
+    def test_sample_net_and_override(self):
+        sample = dict(runsObserved=3, lootObserved=30002, cost=100)
+        html = self.plan({}, event=None, ready=['riba'], estimates={'riba':sample})
+        self.assertIn('10000c gross per run', html)
+        self.assertIn('0g 84s 00c', html)
+        sample['gross'] = 20000
+        html = self.plan({}, event=None, ready=['riba'], estimates={'riba':sample})
+        self.assertNotIn('Personal sample', html)
+        self.assertIn('1g 69s 00c', html)
+
+    def test_sample_replaces_repeated_gifts(self):
+        page = self.plan({77604:(100,100,'now')}, estimates={'choir':dict(runsObserved=1,lootObserved=10000)})
+        self.assertEqual(page.count('data-run="choir"'),1)
+        self.assertIn('0g 85s 00c',page)
+
+    def test_sample_validation(self):
+        for bad in [dict(runsObserved=1),dict(lootObserved=0),dict(runsObserved=True,lootObserved=100)]:
+            data = dict(minutes=120, goal='Profit', ready=['farm'], access=[], skip=[], estimates={'farm':bad})
+            self.assertEqual(self.client.post('/planner',json=data,headers=HEADERS).status_code,400)
+
+    def test_doric_requires_season_and_expansion(self):
+        sample = {'doric':dict(runsObserved=2,lootObserved=10000)}
+        for access in [[],['S3'],['HeartOfThorns'],['S3','HeartOfThorns']]:
+            html = self.plan({},event=None,access=access,ready=['doric'],estimates=sample)
+            self.assertEqual('data-run="doric"' in html,len(access)==2)

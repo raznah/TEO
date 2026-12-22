@@ -49,13 +49,56 @@
             status.textContent = 'Saved. Recalculate to update your plan.';
         } catch { status.textContent = 'Could not save selections.'; }
     };
+    const auto = document.getElementById('auto-events');
+    const joined = new Set();
+    function skip(key) {
+        const box = blocks.find(b => b.dataset.key === key)?.querySelector('.skip');
+        if (box) box.checked = true;
+    }
+    function remaining() {
+        return Number(result.querySelector('[data-deadline]')?.dataset.deadline);
+    }
+    function tick() {
+        const now = Date.now();
+        const missed = [];
+        for (const timer of result.querySelectorAll('.event-timer')) {
+            const key = timer.dataset.event;
+            const start = Date.parse(timer.dataset.start);
+            const leave = Date.parse(timer.dataset.leave);
+            const button = timer.nextElementSibling;
+            if (joined.has(key)) {
+                timer.textContent = 'Joined · mark Done after completion';
+                button.textContent = 'Undo';
+                continue;
+            }
+            if (now >= start) {
+                timer.textContent = 'Scheduled start passed';
+                missed.push(key);
+                continue;
+            }
+            const countdown = time => {
+                const seconds = Math.ceil((time - now) / 1000);
+                return Math.floor(seconds / 60) + 'm ' + String(seconds % 60).padStart(2, '0') + 's';
+            };
+            timer.textContent = (now < leave ? 'Leave in ' + countdown(leave) : 'Leave now') +
+                ' · Starts in ' + countdown(start);
+        }
+        if (auto.checked && missed.length && !joined.size) {
+            for (const key of missed) skip(key);
+            plan(remaining(), 'Missed event skipped. ');
+        }
+    }
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    auto.onchange = tick;
     function invalidate() {
+        joined.clear();
         active?.abort();
         result.replaceChildren();
         message.textContent = 'Settings changed. Recalculate to update your plan.';
     }
     form.oninput = invalidate;
-    async function plan() {
+    async function plan(deadline, note = "") {
         invalidate();
         const minutes = f.time.value === 'custom' ? Number(f.hours.value)*60 + Number(f.minutes.value) : Number(f.time.value);
         if (!form.reportValidity() || minutes < 1 || minutes > 480) {
@@ -69,6 +112,7 @@
         } catch { /* Treat unconfirmed expansions as unavailable. */ }
         const data = {minutes, goal:f.goal.value, target:f.target.value, access, ore:Number(f.ore.value),
             repeat:f.repeat.checked,ready:[],skip:[],estimates:{}};
+        if (deadline) data.deadline = deadline;
         data.conversion = {
             vendors:[...form.querySelectorAll('.vendor:checked')].map(box => box.value),
             minutes:Number(f.visit.value), orbs:Number(f.orbs.value),
@@ -79,9 +123,17 @@
             const key = block.dataset.key;
             for (const flag of ['ready','skip']) if (block.querySelector('.'+flag)?.checked) data[flag].push(key);
             const values = {};
-            for (const field of ['gross','cost','extra','units','currency','bushes','sampleMinutes','sampleCount']) {
+            for (const field of ['gross','cost','extra','units','currency','bushes','sampleMinutes','sampleCount','runsObserved','lootObserved']) {
                 const value = block.querySelector('.'+field)?.value ?? '';
                 if (value !== '') values[field] = Number(value);
+            }
+            if (values.gross === undefined && ((values.runsObserved === undefined) !== (values.lootObserved === undefined))) {
+                document.getElementById('settings').open = true;
+                const missing = block.querySelector(values.runsObserved === undefined ? '.runsObserved' : '.lootObserved');
+                missing.closest('details').open = true;
+                missing.focus();
+                message.textContent = 'Enter both sample fields or leave both blank.';
+                return;
             }
             if (Object.keys(values).length) data.estimates[key] = values;
         }
@@ -91,16 +143,22 @@
         try {
             const response = await fetch('/planner', {method:'POST', signal,
                 headers:{'Content-Type':'application/json','X-TEO':'wallet'},body:JSON.stringify(data)});
+            if (signal.aborted) return;
+            if (response.status === 409) {
+                message.textContent = 'Session ended. Plan a new session to continue.';
+                return;
+            }
             if (!response.ok) throw new Error();
             const html = await response.text();
             if (signal.aborted) return;
             result.innerHTML = html;
             for (const t of result.querySelectorAll('time[datetime]')) {
                 const local = new Date(t.dateTime).toLocaleTimeString([], {
-                    hour:'2-digit', minute:'2-digit', timeZoneName:'short'});
+                    weekday:'short', hour:'2-digit', minute:'2-digit', timeZoneName:'short'});
                 t.textContent = local + ' / ' + t.textContent;
             }
-            message.textContent = '';
+            message.textContent = note + (deadline ? 'Replanned to the original end time.' : '');
+            tick();
         } catch {
             if (!signal.aborted) message.textContent = 'Could not build a plan. Check settings and try again.';
         }
@@ -112,12 +170,34 @@
         plan();
     };
     result.onclick = event => {
+        const join = event.target.dataset.join;
+        if (join) {
+            if (joined.has(join)) {
+                joined.delete(join);
+                event.target.textContent = 'Joined';
+            } else joined.add(join);
+            tick();
+            return;
+        }
+        const done = event.target.dataset.done;
+        if (done) {
+            skip(done);
+            joined.delete(done);
+            if (joined.size) {
+                event.target.disabled = true;
+                event.target.textContent = 'Completed';
+                message.textContent = 'Saved for this plan. Finish joined events to replan.';
+                return;
+            }
+            plan(remaining(), 'Completed route excluded. ');
+            return;
+        }
         const edit = event.target.dataset.edit;
         if (edit) {
             const block = blocks.find(b => b.dataset.key === edit);
             if (!block) return;
             document.getElementById('settings').open = true;
-            (block.querySelector('.ready:not(:checked)') || block.querySelector('input')).focus({preventScroll:true});
+            (block.querySelector('.ready:not(:checked)') || block.querySelector('.gross')).focus({preventScroll:true});
             block.scrollIntoView({block:'center'});
             return;
         }

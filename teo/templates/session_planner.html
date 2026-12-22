@@ -14,6 +14,8 @@
 <h1>Plan your session</h1>
 <p>Using <a href="/settings#play">your preferences</a> and <a href="/settings#content-access">content access</a> from this browser. Check unlocks and current event availability in game.</p>
 <p class="hint">Review <a href="/settings#account">account capabilities</a> or confirm your unlocks below. Only newly earned loot counts. Each grouped card includes every run of that route. Replace skips all runs of that route and rebuilds the plan.</p>
+<p class="hint"><label><input id="auto-events" type="checkbox" autocomplete="off"> Automatically replan missed events</label><br>
+Mark an event joined before it starts. Otherwise, when enabled, Scout assumes you missed it at the scheduled start. Mark finished routes Done to keep them out of the remaining plan. This tab must stay open.</p>
 <form id="session">
 {% include '_session_controls.html' %}
 <label id="progress" hidden>Which activity do you want to advance?
@@ -52,6 +54,14 @@
 {% if c.key in currencies %}
 <label>Estimated {{ currencies[c.key] }} per run<input class="currency" value="{{ {'choir':2000, 'peaks':296, 'bitter':40}.get(c.key, '') }}" type="number" min="0" max="1000000"></label>
 {% endif %}
+{% if c.key in sampled %}
+<details><summary>Use measured loot from previous runs</summary>
+<p class="hint">Use complete runs of this length. Include new sellable loot before fees only. Exclude stored items, direct coin and conversions. Enter costs per run below. A sample replaces built-in rewards and disables conversions and repeats for this route. Gross loot below takes priority. Samples last until reload.</p>
+<div class="grid">
+<label>Runs measured<input type="number" class="runsObserved" min="1" max="1000"></label>
+<label>Combined gross loot (c)<input type="number" class="lootObserved" min="0" max="100000000"></label>
+</div></details>
+{% endif %}
 {% if c.key in confirm %}<label><input type="checkbox" class="ready"{% if c.key in permanent %} data-save{% endif %}{% if c.key in saved %} checked{% endif %}> {% if c.key in permanent %}★{% endif %} {{ confirm[c.key] }}</label>{% endif %}
 <label><input type="checkbox" class="skip"> Done or skip{% if c.key in limits %} · check {{ limits[c.key] }} rewards{% endif %}</label>
 <div class="grid">
@@ -68,6 +78,7 @@
 <div id="itinerary"></div>
 <details class="other"><summary>How estimates work</summary>
 <p>Balanced tries different activities before filling leftover time with repeat runs. Profit can repeat the best paying route throughout. Scout budgets the high end of each activity range plus estimated setup and event waits. These are planning assumptions from December 2026. A slow group or queue may take longer.</p>
+<p>Octovine and Chak Gerent each count one daily Amalgamated Gemstone if selected. Scout schedules Chak Gerent at :30 past even UTC hours, Octovine on odd UTC hours and Shadow Behemoth at :45 past odd UTC hours. Setup covers travel and preparation. Waiting is added separately. Verify map capacity and event availability in game. Flexible activities are compared in two orders, so other combinations may earn more. Lake Doric needs a loot estimate and salvage costs.</p>
 <p>Jade Gate and Zen Daijun use the low end of the documented chest rewards. Jaka Itzel assumes one pile per flax node. Confirm that daily chests and nodes are fresh. Only newly earned loot counts. Each grouped card includes every run of that route. Scout values eligible items at public GW2 bids (cached up to five minutes), or uses your gross estimate. It deducts estimated 5% listing and 10% exchange fees plus entered costs. Story dungeon income assumes 13s plus the first daily 50s bonus. Check eligibility before playing. Estimates assume successful runs. Bids and available demand can change.</p>
 <p>Bell Choir assumes both easy songs succeed in each run, including time to rejoin. Fractals count only unopened encryptions. Daily Catch assumes a fresh catch and a successful trade. Each repeat includes setup. If demand is too low or the price service is unavailable, the route remains unpriced. No rare drops are assumed. Other rewards stay unpriced unless you enter an estimate. Scout does not check your account for completions or spend your wallet. Check daily and weekly resets yourself, especially across midnight UTC.</p>
 <a href="https://wiki.guildwars2.com/wiki/Dungeon">Dungeon rewards ↗</a> ·

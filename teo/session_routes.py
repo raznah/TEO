@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, jsonify, render_template, request
 from .wallet_routes import local_only, private
 from .knowledge.activity_catalogue import read, IDS
 from .knowledge.festivals import get_current_festival
@@ -7,7 +7,7 @@ from .knowledge.session_inputs import GOALS, CONFIRM, LIMIT, EXTRA
 from .knowledge.wallet import EXPANSIONS, SEASONS
 from .knowledge import farm_routes as farms
 from .reasoning.farm_plan import options, value
-from .reasoning.session_plan import choose
+from .reasoning.session_plan import choose, EVENTS, event_wait
 from .reasoning.wallet import money
 from .reasoning.session_exchange import variants, expand
 from .knowledge.wallet import prices as exchange_prices
@@ -93,9 +93,9 @@ def planner():
     now = datetime.now(timezone.utc)
     festival = get_current_festival(now.date())
     if request.method == 'GET':
-        return render_template('session_planner.html', winter=(festival or {}).get('id') == 'wintersday', confirm=CHECK, limits=LIMIT | dict.fromkeys(('catch', 'jade', 'zen', 'flax'), 'daily'),
+        return render_template('session_planner.html', winter=(festival or {}).get('id') == 'wintersday', confirm=CHECK, limits=LIMIT | dict.fromkeys(('catch', 'jade', 'zen', 'flax', 'tarir', 'gerent'), 'daily'),
                                saved=farms.remembered(), permanent=farms.REMEMBER,
-                               sale=farms.SALES, defaults=farms.DEFAULTS, currencies=farms.CURRENCY,
+                               sampled=farms.SAMPLED, sale=farms.SALES, defaults=farms.DEFAULTS, currencies=farms.CURRENCY,
                                cards=options(prefs, EXPANSIONS | SEASONS, festival), extra=EXTRA)
     data = request.get_json()
     if not isinstance(data, dict) or data.get('goal') not in GOALS:
@@ -134,6 +134,14 @@ def planner():
         duration = int(card['minutes'].split('–')[-1])
         units = number(estimate.get('units'), 10000, ore if key == 'gather' else farms.DEFAULTS.get(key, 0))
         sample = None
+        if key in farms.SAMPLED and gross is None:
+            runs = number(estimate.get('runsObserved'), 1000)
+            loot = number(estimate.get('lootObserved'), 100000000, None)
+            if bool(runs) != (loot is not None):
+                return jsonify(error='Enter both sample fields or leave both blank.'), 400
+            if runs:
+                gross = loot // runs
+                sample = f'Personal sample · {loot}c across {runs} runs · {gross}c gross per run'
         if key == 'amber' and 'units' not in estimate and gross is None:
             minutes = number(estimate.get('sampleMinutes'), 10000)
             caught = number(estimate.get('sampleCount'), 10000)
@@ -147,7 +155,7 @@ def planner():
             bids = farms.quotes()
         net, source, depth = value(key, gross, cost, units, bids or {})
         if sample:
-            source = sample + ' · ' + (source if units else 'Less than one projected unit')
+            source = sample + ' · ' + (source if units or gross is not None else 'Less than one projected unit')
         repeats = 1
         if (key in ('choir', 'fractals') and data.get('repeat') is True and
                 gross is None and net and net > 0):
@@ -181,11 +189,17 @@ def planner():
     else:
         prices.pop('77604', None)
     start = datetime.now(timezone.utc).replace(second=0, microsecond=0) + timedelta(minutes=1)
+    if 'deadline' in data:
+        cutoff = number(data['deadline'], 10**11)
+        budget = min(budget, (cutoff - int(start.timestamp())) // 60)
+        if budget < 1:
+            return jsonify(error='Session ended'), 409
+    deadline = int(start.timestamp()) + budget * 60
     minute = start.hour * 60 + start.minute
     # Account for the event wait before counting routes that fit.
     for row in rows.copy():
-        if row['key'] == 'boss' and (105 - minute - row['extra']) % 120 + row['total'] > budget:
-            unavailable.append(('boss', row['interest'], 'Event outside session'))
+        if row['key'] in EVENTS and event_wait(row, minute) + row['total'] > budget:
+            unavailable.append((row['key'], row['interest'], 'Event outside session'))
             rows.remove(row)
     candidates = variants(rows, budget, goal, cfg, access, prices, (bids or {}).get(77604))
     steps, fallback = choose_with_demand(candidates, bids or {}, budget, minute, goal, target)
@@ -197,6 +211,8 @@ def planner():
     for step in steps:
         step['begin'] = start + timedelta(minutes=elapsed)
         elapsed += step['extra'] + step.get('wait', 0)
+        if step['key'] in EVENTS:
+            step['departure'] = step['begin'] + timedelta(minutes=step.get('wait', 0))
         step['play'] = start + timedelta(minutes=elapsed)
         elapsed += step['duration']
         if 'trade' in step:
@@ -217,7 +233,7 @@ def planner():
     checks = [(key, label) for key, label, _ in review.get('Needs confirmation', [])
               if key == 'dungeons' or (key in farms.SALES and
                                        (farms.SALES[key][1] or key in farms.DEFAULTS))]
-    return render_template('_session_result.html', checks=checks, steps=steps, goal=goal, fallback=fallback,
+    return render_template('_session_result.html', deadline=deadline, checks=checks, steps=steps, goal=goal, fallback=fallback,
                            trades=trades, vendor_time=cfg["minutes"], blocks=itinerary(steps), review=review, requirements=CHECK,
                            eligible=len(rows), priced=sum(r['net'] is not None or r['key'] in convertible for r in rows),
                            top=max(steps, key=lambda x: x['value'], default=None),
@@ -229,7 +245,7 @@ def planner():
 def choose_with_demand(rows, bids, budget, minute, goal, target):
     # Shared bids can be exhausted by two different routes even when each fits alone.
     steps, fallback = choose([r.copy() for r in rows], budget, minute, goal, target)
-    for item in (96347, 96722):
+    for item in (96347, 96722, 68063):
         sellers = [r for r in steps if r['item'] == item and r['net'] is not None]
         if sellers and sum(r['units'] for r in sellers) > bids[item][1]:
             alternatives = (choose_with_demand([r for r in rows if r['key'] != seller['key']],

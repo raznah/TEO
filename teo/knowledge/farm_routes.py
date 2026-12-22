@@ -9,7 +9,14 @@ from .inventory import get
 from .wallet import WalletError
 
 # Parent interest, extra requirements, and an activity_catalogue row.
+# Only compare complete runs of the same route. A sample replaces other loot.
+SAMPLED = {'farm','riba','dragon','drizzle','doric','istan','sands','bitter','berry',
+           'fish','amber','fractals','choir','boss','tarir','gerent'}
+
 ROUTES = [
+    ('meta', (), ('tarir', 'Auric Basin · Octovine', 'Join Battle in Tarir and choose the Amalgamated Gemstone from the daily chest', 'Battle_in_Tarir', 'Open group', 'Medium', '15–20', False, 'HeartOfThorns')),
+    ('meta', (), ('gerent', 'Tangled Depths · Chak Gerent', 'Join King of the Jungle and choose the Amalgamated Gemstone from the daily chest', 'King_of_the_Jungle', 'Open group', 'Medium', '15–20', False, 'HeartOfThorns')),
+    ('farm', ('S3',), ('doric', 'Lake Doric · Leather', 'Join a centaur farm in Lake Doric and salvage newly earned hides', 'Bloodstone-Warped_Hide', 'Open group', 'Medium', '20–30', False, 'HeartOfThorns')),
     ('farm', ('S4',), ('peaks', 'Thunderhead orb circuit', 'Collect in Deldrimor Cellars, Grand Lyceum, the Moorage valley and The Weeping Crest', 'Volatile_Magic_(object)', 'Solo', 'Easy', '30–45', False, 'PathOfFire')),
     ('explore', (), ('jade', 'Jade Gate chest', 'Reach the treetop Grand Chest just east of Jade Gate Waypoint in Echovald', 'Grand_Chest_(The_Echovald_Wilds)', 'Solo', 'Easy', '5–10', True, 'EndOfDragons')),
     ('gather', (), ('flax', 'Jaka Itzel flax', 'Descend northeast of Jaka Itzel Waypoint in Verdant Brink and harvest eight flax nodes', 'Node_farm', 'Solo', 'Easy', '5–10', True, 'HeartOfThorns')),
@@ -28,6 +35,9 @@ ROUTES = [
 ]
 KEYS = {row[0] for _, _, row in ROUTES}
 REQUIRE = {
+    'tarir': 'Tarir fits this session and its daily chest is unclaimed. Allow time to reach an active map.',
+    'gerent': 'Chak Gerent fits this session and its daily chest is unclaimed. Allow time to reach an active map.',
+    'doric': 'The Head of the Snake unlocked and a public leather farm active',
     'peaks': 'All or Nothing unlocked, Volatile Magic Resonance, flight and fresh orbs available',
     'jade': 'Can reach the Jade Gate treetop chest and have not opened it today',
     'flax': 'Can reach Jaka Itzel and have an Orichalcum sickle or equivalent',
@@ -50,6 +60,8 @@ CURRENCY = {'peaks': 'Volatile Magic', 'choir': 'Karma', 'istan': 'Volatile Magi
 # Item, units per successful block, valuation basis.
 DEFAULTS = {'iron': 10, 'gather': 9}
 SALES = {
+    'tarir': (68063, 1, 'Amalgamated Gemstone', 'Daily choice only · excludes other loot'),
+    'gerent': (68063, 1, 'Amalgamated Gemstone', 'Daily choice only · excludes other loot'),
     'jade': (96722, 1, 'Jade Runestone', 'Low end of 1–2 from one chest'),
     'zen': (96722, 3, 'Jade Runestones', 'Low end of 1–3 from each of three chests'),
     'flax': (74090, 8, 'Piles of Flax Seeds', 'Eight nodes at one pile per node'),

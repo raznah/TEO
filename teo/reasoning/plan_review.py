@@ -29,7 +29,7 @@ def explain(rows, blocked, steps, goal, convertible=()):
             group = 'Content access'
         elif reason == 'Confirm readiness':
             group = 'Needs confirmation'
-        elif reason == 'Excluded in Preferences':
+        elif reason == 'Excluded in Settings':
             group = 'Excluded interests'
         else:
             group = reason

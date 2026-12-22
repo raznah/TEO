@@ -4,6 +4,9 @@ from teo.knowledge.wallet import EXPANSIONS
 
 # Only routes reviewed for walk-in participation qualify. Zen Daijun needs a group.
 PUBLIC_EVENTS = {
+    'tarir': 'Check the Octovine start and an active map',
+    'gerent': 'Check the Chak Gerent start and choose a lane',
+    'doric': 'Find an active centaur farm',
     'boss': 'Check the boss timer and join players at the event',
     'meta': 'Join defenders at an active fort',
     'farm': 'Find an active chest train and bring keys',
@@ -26,7 +29,7 @@ def catalogue(prefs, access, festival, groups=GROUPS):
             reasons = []
             blocked = ''
             if prefs.get(key) == 'Exclude':
-                blocked = 'Excluded in Preferences'
+                blocked = 'Excluded in Settings'
             elif requirement and requirement not in access:
                 blocked = 'Requires ' + EXPANSIONS[requirement]
             elif key == 'festival' and not festival:

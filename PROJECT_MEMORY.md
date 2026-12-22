@@ -119,3 +119,11 @@ Settings replaces the Preferences navigation entry. GET /preferences redirects t
 ## Phase 12.2 · Solo + public events
 
 Settings → Play style → Party adds an optional mixed mode. Activities and Planner use the same reviewed public routes alongside solo options. Solo remains strict. Group and Either keep their existing filters. Easy admits Shadow Behemoth, a Silverwastes chest train and the Planner RIBA route. Medium also allows fort defence, Dragonfall and Drizzlewood with the relevant access. Zen Daijun still requires a group. Never assume a live train, available keys or successful completion. Existing readiness, schedule and pricing checks still apply.
+
+## Phase 13.1 · Farming estimates, first increment
+
+Planner adds three Medium public routes. Auric Basin and Tangled Depths price only the daily gemstone choice and share demand. Lake Doric needs measured loot or a manual gross estimate. Players confirm event availability and include waits. Measured runs are session-only. See docs/Farming estimates.md for sources, sample precedence and limitations. Exclusions now refer to Settings. Release alpha.4 remains on hold.
+
+## Phase 13.1.1 · Scheduled events
+
+Three UTC schedules now constrain Planner. Add preparation separately from waiting. The timeline includes local and UTC times, leave and start countdowns, and manual Joined and Done controls. Automatic replanning is opt-in and keeps the original deadline. Missed and finished routes remain checked as skipped until changed or reloaded. Test the 22:22 UTC two-hour case and shared gemstone demand. Community yield research remains pending.
