@@ -76,6 +76,8 @@ Inventory review and suggestions rank sellable surplus by estimated net stack va
 
 Development shutdown: python app.py runs Werkzeug without the automatic code reloader. Restart manually after Python edits. Ctrl+C and desktop tray exit stop new inventory work and cancel queued batches. In-flight network calls may take time to finish.
 
-## Next release · BUG-002
+## Phase 10 · Player preferences and BUG-002
 
-Keep Activities and Planner visible across Wallet, Exchange and Inventory. See the [roadmap](docs/Future%20Improvements.md) for reproduction and desktop and mobile checks. Both tabs remain placeholders until their respective phases.
+Activities and Preferences share navigation with Dashboard, Fishing, Wallet, Exchange and Inventory. Planner remains a placeholder. The 19 activity examples use editorial duration estimates, not measured earnings. Exclusions, party size and maximum difficulty filter picks. Enjoyed interests rank first, then relaxed pace. Ties follow catalogue order. Suggest another activity cycles through eligible picks without saving changes. Ineligible activities are collapsed by default.
+
+Preferences are local to the OS user in %LOCALAPPDATA%/TEO/preferences.json on Windows and survive port changes. Wallet content selections remain separate and browser-origin specific. A new port may require selecting expansions again. No API key is needed for either new page.

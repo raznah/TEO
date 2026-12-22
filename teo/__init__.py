@@ -11,4 +11,6 @@ def create_app():
     app.register_blueprint(wallet)
     app.register_blueprint(exchange_bp)
 
+    from .activity_routes import bp as activities
+    app.register_blueprint(activities)
     return app

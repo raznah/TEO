@@ -1,0 +1,44 @@
+{% if matches %}
+<section class="lead">
+<div aria-live="polite" aria-atomic="true">
+{% for pick in matches %}
+<div data-pick{% if not loop.first %} hidden{% endif %}>
+<small>Scout / {{ 'Top pick' if loop.first else 'Another pick' }} · {{ pick.interest }} · {{ loop.index }} of {{ matches|length }}</small>
+<h2>{{ pick.title }}</h2>
+<p>{{ pick.minutes }} min · {{ pick.party }} · {{ pick.level }}</p>
+<p><strong>Why this fits</strong> · {{ pick.why or 'Available with your content and exclusions' }}</p>
+<a href="#{{ pick.key }}">See details ↓</a>
+</div>
+{% endfor %}
+</div>
+{% if matches|length > 1 %}
+<p><button type="button" class="primary" id="another">Suggest another activity</button></p>
+{% endif %}
+</section>
+{% elif prefs %}
+<section class="lead">No matching picks. Check exclusions, party size, difficulty and content access, or <a href="/preferences">edit preferences</a>.</section>
+{% else %}
+<section class="lead">Browse all activities or <a href="/preferences">pick your interests</a> for personal suggestions.</section>
+{% endif %}
+{% for blocked in [false, true] %}
+{% set items = cards|selectattr('blocked')|list if blocked else cards|rejectattr('blocked')|list %}
+{% if items %}
+{% if blocked %}
+<details class="other"><summary>Outside your suggestions · {{ items|length }}</summary>
+{% else %}
+<h2>Activity catalogue · {{ items|length }}</h2>
+{% endif %}
+<div class="cards">
+{% for c in items %}
+<section id="{{ c.key }}">
+<small>{{ c.group }} / {{ c.interest }}</small>
+<h2>{{ c.title }}</h2>
+<p>{{ c.party }} · {{ c.level }} · {{ c.minutes }} min</p>
+<p class="hint">{{ c.access }} · <a href="https://wiki.guildwars2.com/wiki/{{ c.source }}" target="_blank" rel="noopener noreferrer">GW2 Wiki ↗</a></p>
+{% if c.blocked or c.why %}<p>{{ c.blocked or c.why }}</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% if blocked %}</details>{% endif %}
+{% endif %}
+{% endfor %}

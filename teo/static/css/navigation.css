@@ -1,0 +1,11 @@
+.teo-menu,.teo-menu #sections{display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap}
+.teo-menu{background:#141719;border-bottom:2px solid #94783c;padding:1rem max(4%,calc((100% - 1120px)/2));font:16px/1.5 "Segoe UI",sans-serif}
+.teo-menu #sections a{color:#d9dce0;text-decoration:none}
+.teo-menu .brand,.teo-menu #sections a[aria-current],.teo-menu #sections a:hover{color:#ffda80;font-weight:700;text-decoration:none}
+.teo-menu span{color:#a7aeb7}
+.teo-menu button{display:none;border:1px solid #68737d;border-radius:.4rem;padding:.4rem .8rem;background:#202529;color:white}
+@media(max-width:1050px){
+  .teo-menu button{display:block;margin-left:auto}
+  .teo-menu #sections{flex-basis:100%;display:grid;grid-template-columns:repeat(2,1fr)}
+  .teo-menu button[aria-expanded=false]+#sections{display:none}
+}

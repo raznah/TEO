@@ -6,9 +6,11 @@
 <title>{{ "Exchange" if trading else "Wallet" }} · TEO</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/wallet.css') }}">
 <script defer src="{{ url_for('static', filename='js/wallet.js') }}"></script>
+<link rel="stylesheet" href="/static/css/navigation.css">
+<script defer src="/static/js/navigation.js"></script>
 </head>
 <body>
-<nav><a href="/">TEO</a><a href="/">Dashboard</a><a href="/fishing">Fishing</a>{% if trading %}<a href="/wallet">Wallet</a><strong>Exchange</strong>{% else %}<strong>Wallet</strong><a href="/exchange">Exchange</a>{% endif %}</nav>
+{% include '_navigation.html' %}
 <main>
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>{{ "Currency exchange" if trading else "Wallet opportunities" }}</h1></div>
 <button id="clear">Clear balances</button></header>

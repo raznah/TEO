@@ -5,8 +5,10 @@
 <link rel="stylesheet" href="/static/css/wallet.css">
 <link rel="stylesheet" href="/static/css/inventory.css">
 <script defer src="/static/js/inventory.js"></script>
+<link rel="stylesheet" href="/static/css/navigation.css">
+<script defer src="/static/js/navigation.js"></script>
 </head><body>
-<nav><a href="/">TEO</a><a href="/">Dashboard</a><a href="/fishing">Fishing</a><a href="/wallet">Wallet</a><a href="/exchange">Exchange</a><strong>Inventory</strong></nav>
+{% include '_navigation.html' %}
 <main>
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Inventory review</h1></div>
 <button id="clear">Clear review</button></header>

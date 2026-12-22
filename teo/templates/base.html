@@ -20,74 +20,13 @@
           href="{{ url_for('static', filename='css/style.css') }}">
 
     {% block styles %}{% endblock %}
+<link rel="stylesheet" href="/static/css/navigation.css">
+<script defer src="/static/js/navigation.js"></script>
 </head>
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-
-    <div class="container">
-
-        <a class="navbar-brand fw-bold" href="/">
-
-            TEO
-            {% if config.DESKTOP_VERSION %}<small class="fs-6">{{ config.DESKTOP_VERSION }}</small>{% endif %}
-
-        </a>
-
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-        <div class="collapse navbar-collapse"
-             id="navbarNav">
-
-            <ul class="navbar-nav">
-
-                <li class="nav-item">
-
-                    <a class="nav-link{% if request.endpoint == 'main.index' %} active{% endif %}"
-                       href="{{ url_for('main.index') }}">Dashboard</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link{% if request.endpoint == 'main.fishing' %} active{% endif %}"
-                       href="{{ url_for('main.fishing') }}">Fishing</a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a class="nav-link" href="{{ url_for('wallet.index') }}">Wallet</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('exchange.exchange_page') }}">Exchange</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="#">Activities</a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a class="nav-link"
-                       href="#">Planner</a>
-
-                </li>
-
-            </ul>
-
-        </div>
-
-    </div>
-
-</nav>
+{% include '_navigation.html' %}
 
 <div class="container mt-5">
 
