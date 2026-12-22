@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/static/css/navigation.css">
 <link rel="stylesheet" href="/static/css/account_capabilities.css">
 <script defer src="/static/js/navigation.js"></script>
+<script defer src="/static/js/session_defaults.js"></script>
 <script defer src="/static/js/account_capabilities.js"></script>
 </head><body>
 {% include '_navigation.html' %}
@@ -98,6 +99,7 @@
 <label class="repeat-choice"><input id="default-repeat" type="checkbox" checked> Allow repeat runs for Profit or Balanced</label>
 </div>
 <button id="save-defaults" class="primary">Save defaults</button>
+<button type="button" id="use-defaults" hidden>Use saved defaults</button>
 <span id="defaults-status" role="status"></span>
 <p class="hint">Manage <a href="/planner#conversion">currency conversion</a> and <a href="/planner#settings">daily progress and farming estimates</a> for each session in Planner.</p>
 </section>

@@ -127,3 +127,7 @@ Planner adds three Medium public routes. Auric Basin and Tangled Depths price on
 ## Phase 13.1.1 · Scheduled events
 
 Three UTC schedules now constrain Planner. Add preparation separately from waiting. The timeline includes local and UTC times, leave and start countdowns, and manual Joined and Done controls. Automatic replanning is opt-in and keeps the original deadline. Missed and finished routes remain checked as skipped until changed or reloaded. Test the 22:22 UTC two-hour case and shared gemstone demand. Community yield research remains pending.
+
+## Phase 13.1.2 · Shared Planner defaults
+
+Settings and Planner explicitly save duration, goal and repeat runs to the same browser origin using teo.session.defaults.v1. Planning alone never saves. The Dashboard follows duration and goal. Untouched tabs follow storage events. Edited controls, explicit session links, timed plans and manually started sessions offer Use saved defaults instead. Applying saved defaults in Planner starts a new plan. Explicit save or apply clears stale duration and goal query parameters. API keys, readiness, samples and completed routes stay outside this setting. Community farming yields follow in 13.1.3.

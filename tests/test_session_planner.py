@@ -84,3 +84,18 @@ class PlannerTests(unittest.TestCase):
             self.assertIn(b'data-replace="fish"', response().data)
             data['ready'] = []
             self.assertNotIn(b'data-replace="fish"', response().data)
+
+    def test_default_controls(self):
+        client = create_app().test_client()
+        for path in ('/settings', '/planner', '/'):
+            html = client.get(path).get_data(as_text=True)
+            self.assertEqual(html.count('/static/js/session_defaults.js'), 1)
+            self.assertEqual(html.count('id="use-defaults"'), 1)
+            self.assertEqual(html.count('id="save-defaults"'), int(path != '/'))
+            if path != '/settings':
+                self.assertLess(html.index('session_defaults.js'), html.index('/static/js/session.js'))
+
+    def test_save_does_not_submit_planner(self):
+        html = create_app().test_client().get('/planner').get_data(as_text=True)
+        self.assertIn('type="button" id="save-defaults">Save as default', html)
+        self.assertIn('type="button" id="use-defaults"', html)

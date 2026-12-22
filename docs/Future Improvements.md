@@ -119,4 +119,5 @@ Let players opt into local feedback after each activity. Ask whether they enjoye
 - 13.3 will distinguish verified rewards, community samples, sparse data and personal records.
 - 13.4 will add optional local farming history with review and deletion.
 - 13.1.1 schedules Chak Gerent, Octovine and Shadow Behemoth, with optional missed-event replanning.
-- 13.1.2 will research representative community farming yields, prioritizing easy public and solo routes.
+- 13.1.2 adds synchronized browser defaults and an explicit Planner save action.
+- 13.1.3 will research representative community farming yields, prioritizing easy public and solo routes.

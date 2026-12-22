@@ -4,23 +4,50 @@
     const f = form.elements;
     const message = document.getElementById('message');
     const params = new URLSearchParams(location.search);
-    try {
-        const saved = JSON.parse(localStorage.getItem('teo.session.defaults.v1'));
-        if (saved && Number.isInteger(saved.minutes) && saved.minutes >= 1 && saved.minutes <= 480) {
-            if (!params.has('time')) {
-                f.time.value = [30,60,120].includes(saved.minutes) ? String(saved.minutes) : 'custom';
-                f.hours.value = Math.floor(saved.minutes / 60);
-                f.minutes.value = saved.minutes % 60;
-            }
-            if ([...f.goal.options].some(o => o.value === saved.goal)) f.goal.value = saved.goal;
-            if (result && typeof saved.repeat === 'boolean') f.repeat.checked = saved.repeat;
+    const names = ['time','hours','minutes','goal'];
+    let customized = Boolean(result && names.some(name => params.has(name)));
+    function clearSessionQuery() {
+        if (!result || !names.some(name => params.has(name))) return;
+        const url = new URL(location.href);
+        for (const name of names) url.searchParams.delete(name);
+        history.replaceState(history.state, '', url);
+    }
+    const duration = () => f.time.value === 'custom' ?
+        Number(f.hours.value)*60 + Number(f.minutes.value) : Number(f.time.value);
+    form.addEventListener('input', () => {
+        customized = true;
+        if (document.getElementById('use-defaults').hidden) {
+            document.getElementById('defaults-status').textContent = '';
         }
-    } catch { /* Storage is optional. */ }
+    });
+    form.addEventListener('submit', () => { customized = true; });
+    window.connectSessionDefaults((value, initial) => {
+        f.time.value = [30,60,120].includes(value.minutes) ? String(value.minutes) : 'custom';
+        f.hours.value = Math.floor(value.minutes / 60);
+        f.minutes.value = value.minutes % 60;
+        f.goal.value = value.goal;
+        if (result) f.repeat.checked = value.repeat;
+        if (!initial) {
+            sync();
+            if (result) {
+                clearSessionQuery();
+                customized = true;
+                plan();
+            } else customized = false;
+        }
+    }, () => customized || Boolean(result && (joined.size ||
+        document.getElementById('auto-events').checked || result.querySelector('.event-timer'))),
+    result ? () => {
+        const minutes = duration();
+        if (!f.hours.reportValidity() || !f.minutes.reportValidity() ||
+            !Number.isInteger(minutes) || minutes < 1 || minutes > 480) return null;
+        return {minutes, goal:f.goal.value, repeat:f.repeat.checked};
+    } : null, clearSessionQuery);
     if (result && ['#settings','#conversion'].includes(location.hash)) {
         document.querySelector(location.hash).open = true;
     }
     if (result) {
-        for (const key of ['time','hours','minutes','goal']) {
+        for (const key of names) {
             const value = params.get(key);
             if (value && f[key].options && [...f[key].options].some(o => o.value === value)) f[key].value = value;
             if (value && f[key].type === 'number' && /^\d{1,2}$/.test(value)) f[key].value = value;
@@ -100,7 +127,7 @@
     form.oninput = invalidate;
     async function plan(deadline, note = "") {
         invalidate();
-        const minutes = f.time.value === 'custom' ? Number(f.hours.value)*60 + Number(f.minutes.value) : Number(f.time.value);
+        const minutes = duration();
         if (!form.reportValidity() || minutes < 1 || minutes > 480) {
             message.textContent = 'Choose 1–480 minutes and check the values in settings.';
             return;
@@ -170,6 +197,7 @@
         plan();
     };
     result.onclick = event => {
+        customized = true;
         const join = event.target.dataset.join;
         if (join) {
             if (joined.has(join)) {

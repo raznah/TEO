@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/static/css/navigation.css">
 <link rel="stylesheet" href="/static/css/session.css">
 <script defer src="/static/js/navigation.js"></script>
+<script defer src="/static/js/session_defaults.js"></script>
 <script defer src="/static/js/session.js"></script>
 </head><body>
 {% include '_navigation.html' %}
@@ -21,6 +22,9 @@ Mark an event joined before it starts. Otherwise, when enabled, Scout assumes yo
 <label id="progress" hidden>Which activity do you want to advance?
 <select name="target">{% for c in cards if not c.blocked %}<option value="{{ c.key }}">{{ c.interest }}</option>{% endfor %}</select></label>
 <p><label><input type="checkbox" name="repeat" checked> Allow repeat runs of Bell Choir and fractals for Profit or Balanced</label></p>
+<div class="inline"><button type="button" id="save-defaults">Save as default</button>
+<button type="button" id="use-defaults" hidden>Use saved defaults</button><span id="defaults-status" role="status"></span></div>
+<p class="hint">Save duration, goal and repeat runs for this browser. Plan my session keeps changes temporary.</p>
 {% include '_conversion_settings.html' %}
 <details class="other" id="settings">
 <summary>Confirm unlocks, mark completed activities or adjust estimates</summary>

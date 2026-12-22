@@ -14,7 +14,8 @@ Dashboard
 
 <script defer src="{{ url_for('static', filename='js/dashboard-status.js') }}"></script>
 <h1 class="display-5" id="greeting">Tyrian dashboard</h1>
-<form class="session-start" action="/planner" id="session">{% include "_session_controls.html" %}</form>
+<form class="session-start" action="/planner" id="session">{% include "_session_controls.html" %}<button type="button" id="use-defaults" hidden>Use saved defaults</button><span id="defaults-status" role="status"></span></form>
+<script defer src="/static/js/session_defaults.js"></script>
 <script defer src="/static/js/session.js"></script>
 
 

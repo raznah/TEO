@@ -179,29 +179,3 @@
         }
     };
 })();
-
-(() => {
-    const key = 'teo.session.defaults.v1';
-    const duration = document.getElementById('duration');
-    const goal = document.getElementById('default-goal');
-    const repeat = document.getElementById('default-repeat');
-    const status = document.getElementById('defaults-status');
-    try {
-        const saved = JSON.parse(localStorage.getItem(key));
-        if (saved && Number.isInteger(saved.minutes) && saved.minutes >= 1 && saved.minutes <= 480) {
-            duration.value = saved.minutes;
-            if ([...goal.options].some(o => o.value === saved.goal)) goal.value = saved.goal;
-            if (typeof saved.repeat === 'boolean') repeat.checked = saved.repeat;
-        }
-    } catch { status.textContent = 'Could not load browser defaults.'; }
-    document.getElementById('defaults').oninput = () => { status.textContent = 'Unsaved changes'; };
-    document.getElementById('save-defaults').onclick = () => {
-        if (!duration.reportValidity()) return;
-        try {
-            localStorage.setItem(key, JSON.stringify({
-                minutes:duration.valueAsNumber, goal:goal.value, repeat:repeat.checked
-            }));
-            status.textContent = 'Saved. Reload any open Planner tab.';
-        } catch { status.textContent = 'Unable to save. Check browser storage permissions.'; }
-    };
-})();
