@@ -1,18 +1,23 @@
 <section class="lead" data-deadline="{{ deadline }}">
-<small>Scout / {{ goal }} · {{ elapsed }} min planned · {{ remaining }} min free</small>
+<small>Scout / {{ goal }}</small>
+<div class="session-metrics">
+<div><strong>{{ elapsed }} min planned</strong> · {{ remaining }} min free</div>
+{% if top %}<div class="session-net">{{ 'Priced steps only' if partial and total is not none else 'Estimated net' }} · <strong>{{ money(total) }}</strong>
+{% if total is not none and not partial %} · {{ money(total * 60 // elapsed) }} per hour{% endif %}</div>
+{% endif %}
+</div>
+{% if steps %}<h2>Start with {{ steps[0].interest }}</h2>
+<p>{{ steps[0].title }}</p>{% endif %}
 <p class="hint">{{ eligible }} eligible routes · {{ priced }} priced · {{ unavailable|length }} unavailable</p>
 {% if priced == 1 %}<p>Only one route has a price. Check the alternatives below before committing your session.</p>{% endif %}
 {% if top %}
-<h2>Top pick · {{ top.interest }}</h2>
-<p>{{ top.title }}</p>
+{% if not steps or top.key != steps[0].key %}<p>Top pick · {{ top.interest }} · {{ top.title }}</p>{% endif %}
 {% if fallback %}<p>No reliable prices fit. Showing activities by preference instead.</p>
 {% elif goal == 'Profit' %}<p>Scout compared priced routes that fit your schedule. Estimates assume successful runs and sufficient demand at the quoted price.</p>
 {% elif goal == 'Balanced' %}<p>Scout favors your interests and a variety of activities, then uses spare time for profitable repeats.</p>
 {% elif goal == 'Fun' %}<p>Prioritizing favorites, relaxed pace when selected and variety.</p>
 {% elif goal == 'Surprise me' %}<p>Randomized priorities. Plan again for another mix.</p>
 {% else %}<p>Prioritizing your selected activity, then other interests.</p>{% endif %}
-<p>{{ 'Priced steps only' if partial and total is not none else 'Estimated net' }} · <strong>{{ money(total) }}</strong>
-{% if total is not none and not partial %} · {{ money(total * 60 // elapsed) }} per hour{% endif %}</p>
 {% for kind, amount in breakdown.items() %}<p>{{ kind }}{% if kind != 'Farm costs' %} after costs{% endif %} · {{ money(amount) }}</p>{% endfor %}
 {% if steps|selectattr('reference')|list %}
 <p class="hint">Includes sample-based or partial loot estimates. Check route assumptions and enter any key, bait and food costs. Actual returns vary.</p>
@@ -20,7 +25,7 @@
 {% if trades %}<p class="hint">Estimated net includes optional conversion proceeds. Container contents vary. Quotes use public bids, and your sale price may differ.</p>{% endif %}
 {% if partial %}<p>A full hourly estimate is unavailable. Unpriced steps and their costs are excluded from any subtotal.</p>{% endif %}
 {% else %}
-<h2>No suitable plan fits</h2><p>Confirm unlocks above, check completed activities and costs, try another goal or add time.</p>
+<h2>No suitable plan fits</h2><p>Confirm unlocks in Session options, check completed activities and costs, try another goal or add time.</p>
 {% endif %}
 {% if checks and priced < 2 %}
 <p>Check access to more routes with built-in estimates</p>
@@ -73,9 +78,11 @@
 <p>{{ s.why or s.interest }} · <a target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/{{ s.source_page }}">Route and rewards ↗</a></p>
 {% if s.pooled and s.key == 'berry' %}<p>{{ s.earned }} Unbound Magic · {{ s.consumed }} newly gathered berries consumed</p>{% endif %}
 {% if s.currency %}<p>{{ s.currency }} · {{ (s.amount * count) or 'Amount unknown' }}{% if s.pooled %} · see Exchange stops above{% else %} · kept separate{% endif %}</p>{% endif %}
-<p>{{ s.confidence }} · {% if count > 1 %}Per run · {% endif %}{{ s.source }}</p>
+<details class="reward-details"><summary>Reward details · {{ s.confidence }}</summary>
+<p>{% if count > 1 %}Per run · {% endif %}{{ s.source }}</p>
 {% if s.reference %}<p class="hint">{{ s.reference[1] }} <a href="{{ s.reference[0] }}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>{% endif %}
 <p class="hint">Total costs · {{ money(b.costs) }}</p>
+</details>
 <div class="inline"><strong>{% if s.kind == 'Farm costs' %}See combined return above{% else %}{% if s.pooled %}Before conversion · {% endif %}{{ money(b.net) }}{% if b.net is not none %} net · {{ money(b.net * 60 // b.minutes) }}/h{% endif %}{% endif %}</strong>
 <button type="button" data-done="{{ s.key }}">Done{% if count > 1 %} with all runs{% endif %}</button>
 <button data-replace="{{ s.key }}">Replace {{ 'all runs' if count > 1 else s.interest }}</button></div>

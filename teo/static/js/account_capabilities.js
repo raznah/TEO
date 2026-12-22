@@ -16,6 +16,22 @@
         if (!response.ok) throw new Error(body.error || 'Request failed. Please retry.');
         return body;
     }
+    // Remember layout only. Deep links reveal the requested panel.
+    for (const panel of document.querySelectorAll('main details[id]')) {
+        const key = 'teo.settings.panel.v1.' + panel.id;
+        try {
+            if (localStorage.getItem(key) === 'open') panel.open = true;
+        } catch { /* Panels still work with browser storage disabled. */ }
+        let previous = panel.open;
+        panel.addEventListener('toggle', () => {
+            if (panel.open === previous) return;
+            previous = panel.open;
+            try {
+                if (panel.open) localStorage.setItem(key, 'open');
+                else localStorage.removeItem(key);
+            } catch { /* Layout persistence is optional. */ }
+        });
+    }
     function reveal() {
         const panel = document.getElementById(location.hash.slice(1));
         if (panel?.tagName === 'DETAILS') {

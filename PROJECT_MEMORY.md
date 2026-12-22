@@ -140,3 +140,6 @@ Kourna fishing readiness is remembered in the current browser tab through naviga
 
 ## Phase 13.2 · Quick Planner and Advanced Settings
 Planner starts with duration and goal. Progression also asks for a target. Advanced Settings links to /settings/session for temporary options, route checks, conversion and estimate details. Use Session options from a running plan to preserve its form and timers. Apply returns to Planner. Review opens the matching route. Old Planner fragment links remain supported. Kourna readiness keeps its tab lifetime.
+
+## Phase 13.3 · Planner and settings layout
+Scout highlights the first scheduled activity and shows the top pick separately when it differs. Reward details expand per route. Advanced Settings remembers open panels in this browser independently of saved choices.

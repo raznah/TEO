@@ -17,3 +17,16 @@
 .session-start .session-controls input,.session-start .session-controls select{box-sizing:border-box;min-width:0}
 .session-start #defaults-status{display:block;color:#a7e8dc;margin-top:.5rem}
 .session-start #defaults-status:empty{display:none}
+
+.session-metrics{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;border-bottom:1px solid #416165;padding:.3rem 0 .75rem;margin-bottom:.75rem;font-variant-numeric:tabular-nums}
+.session-metrics strong{font-size:1.2rem;color:#a6e6db}
+.session-net strong{color:#ffda80;font-size:1.45rem}
+#itinerary [data-route]{padding:1rem 1.2rem}
+[data-route] p{margin:.28rem 0}
+[data-route] .inline{gap:.5rem;margin-top:.5rem}
+[data-route] .inline strong{color:#ffda80;margin-right:auto;font-variant-numeric:tabular-nums}
+[data-route] button{padding:.44rem .75rem}
+.reward-details summary{cursor:pointer;color:#a6e6db;padding:.4rem 0}
+.reward-details summary:hover,.reward-details summary:focus-visible{color:#ffda80}
+.reward-details[open]{border-bottom:1px solid #49545a;padding-bottom:.5rem}
+@media(max-width:600px){[data-route] .inline strong{flex-basis:100%}}

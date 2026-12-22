@@ -236,3 +236,13 @@ class FarmTests(unittest.TestCase):
         self.assertIn('data-tab-ready',section)
         self.assertNotIn('data-save',section)
         self.assertNotIn('kourna',farms.REMEMBER)
+
+    def test_compact_session_keeps_profit_and_confidence_visible(self):
+        page = self.plan({96347:(10000,3,'now')}, event=None, ready=['kourna'],
+                         access=['EndOfDragons','PathOfFire','S4'])
+        before, details = page.split('<details class="reward-details">', 1)
+        self.assertIn('Start with', before)
+        self.assertIn('2g 55s 00c', before)
+        self.assertIn('Low confidence', details.split('</summary>')[0])
+        self.assertIn('3 × Ancient Ambergris', details.split('</details>')[0])
+        self.assertIn('data-done="kourna"', details.split('</details>', 1)[1])
