@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · TEO</title>
+<link rel="stylesheet" href="/static/css/wallet.css">
+<link rel="stylesheet" href="/static/css/navigation.css">
+<link rel="stylesheet" href="/static/css/account_capabilities.css">
+<script defer src="/static/js/navigation.js"></script>
+<script defer src="/static/js/account_capabilities.js"></script>
+</head><body>
+{% include '_navigation.html' %}
+<main>
+<small>TEO / Configuration</small>
+<header><h1>Settings</h1><a href="/planner">Open Planner →</a></header>
+<p>Choose your usual setup here. Change individual sessions in <a href="/planner">Planner</a>.</p>
+<details id="account"{% if request.path == '/wallet/capabilities' %} open{% endif %}><summary>Account · API key, mounts, masteries and characters</summary>
+<section class="connect">
+<h2>Saved API key</h2>
+<p class="hint"><a href="https://account.arena.net/applications" rel="noopener noreferrer" target="_blank">Create an ArenaNet key ↗</a>. Use Account, Wallet and Inventories to save a key in Windows Credential Manager. Unlocks, Progression and Characters are optional. Saving replaces the previous key after validation.</p>
+<div class="inline"><input id="new-key" type="password" autocomplete="off" spellcheck="false" aria-label="New API key" placeholder="Paste a new API key">
+<button id="connect-key" class="primary">Save key</button><button id="forget-key">Forget saved key</button></div>
+<p role="status" id="key-state"></p></section>
+<section class="connect">
+<header><h2>Account capabilities</h2><button id="clear-scan">Clear results</button></header>
+<p class="hint">Select what to read. A blank field uses your saved Wallet key. For a one-time check, create an <a href="https://account.arena.net/applications" rel="noopener noreferrer" target="_blank">ArenaNet key ↗</a> with Account and the permissions shown below.</p>
+<div class="cards">
+<label><input type="checkbox" class="scope" value="mounts" checked> Mounts · Unlocks</label>
+<label><input type="checkbox" class="scope" value="masteries" checked> Masteries · Progression</label>
+<label><input type="checkbox" class="scope" value="characters"> Roster · Characters</label>
+</div>
+<div class="inline minor"><input id="temporary" aria-label="Optional one-time key" type="password" autocomplete="off" spellcheck="false" placeholder="Optional one-time key"><button class="primary" id="check">Check selected</button></div>
+<p class="hint">TEO keeps scan results on this page only. A one-time key never replaces your saved key. No bank, bags or material storage are scanned.</p>
+<div id="scan-message" role="status"></div>
+</section>
+<div id="report" hidden>
+<section class="lead">
+<small>Scout / Fishing and skiff</small>
+<h2 id="fishing"></h2>
+<p class="hint">Trained skills do not confirm current fishing power, bait or available equipment. Keep those checks manual.</p>
+</section>
+<div class="cards" id="results"></div>
+</div>
+</details>
+<details id="content-access"><summary>Content access · Expansions and Living World</summary>
+{% include '_content_access.html' %}
+</details>
+{% if prefs is not none %}
+{% macro option(key, label, default, values) %}
+<label>{{ label }}<select name="{{ key }}">
+<option value="">{{ default }}</option>
+{% for value in values %}<option{% if prefs.get(key) == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+<form id="interests">
+<details id="play"><summary>Play style</summary>
+<p class="hint">Choose the hardest activity you want to try. Medium includes Easy. Hard allows all levels. Scout prioritizes activities you enjoy, then your preferred pace.</p>
+<div class="grid">
+{{ option('play','Party','Either',['Solo','Group']) }}
+{{ option('difficulty','Maximum difficulty','Any',['Easy','Medium','Hard']) }}
+{{ option('pace','Pace','Any',['Relaxed']) }}
+</div>
+</details>
+<details id="interests-list"><summary>Activity preferences</summary>
+<p>Scout skips excluded activities and can still suggest neutral ones.</p>
+{% for group, rows in groups.items() %}
+<h3>{{ group }}</h3>
+<div class="grid">{% for row in rows %}{{ option(row[0], row[1], 'Neutral', ['Enjoy','Exclude']) }}{% endfor %}</div>
+{% endfor %}
+</details>
+<p class="inline"><button class="primary">Save play style and interests</button>
+<button type="button" id="neutral">Reset both</button></p>
+<p class="hint">Saved for this computer user. Save to apply a reset. <a href="/activities">View activities →</a></p>
+<p id="notice" role="status"></p></form>
+{% else %}<p role="alert" id="play">Could not read preferences.json. Check the file before editing play style and interests.</p>{% endif %}
+<details id="equipment"><summary>Farming · Equipment and access</summary>
+<section class="connect">
+<small>Planner / Manual</small>
+<h2>Equipment and access</h2>
+<p>Choose what you usually have available. These are the same starred selections as in Planner. Account checks never change them.</p>
+<p class="hint">Saved for this computer user across all keys. Leave temporary conditions and daily completions in Planner. Reload any Planner tab already open after saving.</p>
+<div class="cards">
+{% for key, label in equipment %}
+<label><input class="manual" type="checkbox" value="{{ key }}" autocomplete="off"{% if key in saved %} checked{% endif %}> {{ label }}</label>
+{% endfor %}
+</div>
+<div class="inline minor"><button class="primary" id="save-manual">Save for Planner</button><button id="reset-manual">Uncheck all</button></div>
+<p id="manual-message" role="status"></p>
+</section>
+</details>
+<details id="defaults"><summary>Planner · Session defaults and repeat runs</summary>
+<section class="connect">
+<h2>Planner defaults</h2>
+<p class="hint">Start Dashboard and Planner with these choices in this browser. You can still change individual sessions.</p>
+<div class="defaults-row">
+<label>Session length in minutes<input id="duration" type="number" min="1" max="480" required value="60"></label>
+<label>Goal<select id="default-goal">{% for g in ['Balanced','Profit','Fun','Progression','Surprise me'] %}<option>{{ g }}</option>{% endfor %}</select></label>
+<label class="repeat-choice"><input id="default-repeat" type="checkbox" checked> Allow repeat runs for Profit or Balanced</label>
+</div>
+<button id="save-defaults" class="primary">Save defaults</button>
+<span id="defaults-status" role="status"></span>
+<p class="hint">Manage <a href="/planner#conversion">currency conversion</a> and <a href="/planner#settings">daily progress and farming estimates</a> for each session in Planner.</p>
+</section>
+</details>
+<details id="sources"><summary>Inventory · Bank, material storage and protection</summary>
+<section class="connect"><p>Choose sources for this tab. Changing a selection never starts a scan.</p>
+<div class="checks"><label><input class="source" type="checkbox" autocomplete="off" value="bank"> Bank</label>
+<label><input class="source" type="checkbox" autocomplete="off" value="materials"> Material Storage</label></div>
+<p id="source-state" role="status"></p>
+<p><a href="/wallet/inventory">Review inventory and protect items →</a></p>
+<p class="hint">Scan selected sources there to protect entire stacks or set minimum quantities before reviewing sales. Clearing a review keeps protection rules.</p></section>
+</details>
+<p><a href="/exchange">Compare currency exchanges →</a></p>
+</main></body></html>

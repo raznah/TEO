@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{% set title = 'Preferences' if editing else 'Activities' %}
+{% set title = 'Activities' %}
 <title>{{ title }} · TEO</title>
 <link rel="stylesheet" href="/static/css/wallet.css">
 <link rel="stylesheet" href="/static/css/navigation.css">
@@ -11,36 +11,11 @@
 {% include '_navigation.html' %}
 <main>
 <small>Scout / {{ title }}</small>
-{% if editing %}
-<header><h1>What do you enjoy?</h1><a href="/activities">View activities →</a></header>
-<p>Choose as many interests as you like. Scout skips excluded activities and can still suggest neutral ones.</p>
-<p class="hint">Saved for this computer user across restarts. No API key needed. Manage expansion access separately in <a href="/wallet">Wallet</a>.</p>
-{% macro option(key, label, default, values) %}
-<label>{{ label }}<select name="{{ key }}">
-<option value="">{{ default }}</option>
-{% for value in values %}<option{% if prefs.get(key) == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
-</select></label>
-{% endmacro %}
-<form id="interests">
-<h2>Play style</h2>
-<p class="hint">Choose the hardest activity you want to try. Medium includes Easy. Hard allows all levels. Scout prioritizes activities you enjoy, then your preferred pace.</p>
-<div class="grid">
-{{ option('play','Party','Either',['Solo','Group']) }}
-{{ option('difficulty','Maximum difficulty','Any',['Easy','Medium','Hard']) }}
-{{ option('pace','Pace','Any',['Relaxed']) }}
-</div>
-{% for group, rows in groups.items() %}
-<h3>{{ group }}</h3>
-<div class="grid">{% for row in rows %}{{ option(row[0], row[1], 'Neutral', ['Enjoy','Exclude']) }}{% endfor %}</div>
-{% endfor %}
-<p class="inline"><button class="primary">Save and see activities</button><button type="button" id="neutral">Reset selections</button></p>
-<div class="hint">Save to apply a reset. Leaving without saving discards changes.</div>
-</form>
-{% else %}
-<header><h1>What would I enjoy today?</h1><a href="/preferences">Edit preferences →</a></header>
-<p>Scout checks your <a href="/wallet">Wallet content settings</a> in this browser. Check unlocks, event times and group availability in game.</p>
+
+<header><h1>What would I enjoy today?</h1><a href="/settings#play">Edit preferences →</a></header>
+<p>Scout checks your <a href="/settings#content-access">content settings</a> in this browser. Check unlocks, event times and group availability in game.</p>
 <p class="hint">Times are rough estimates for a short session. Travel and queue times vary. Wiki links explain each activity.</p>
 <div id="catalogue"></div>
-{% endif %}
+
 <p id="notice" role="status"></p>
 </main></body></html>

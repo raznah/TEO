@@ -4,8 +4,8 @@
   <div id="sections">
     {% for path, label in [('/', 'Dashboard'), ('/fishing', 'Fishing'), ('/wallet', 'Wallet'),
         ('/exchange', 'Exchange'), ('/activities', 'Activities'), ('/planner', 'Planner'),
-        ('/wallet/inventory', 'Inventory'), ('/preferences', 'Preferences')] %}
-      <a href="{{ path }}"{% if path == request.path %} aria-current="page"{% endif %}>{{ label }}</a>
+        ('/wallet/inventory', 'Inventory'), ('/settings', 'Settings')] %}
+      <a href="{{ path }}"{% if path == request.path or (path == '/settings' and request.path == '/wallet/capabilities') %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </div>
 </nav>

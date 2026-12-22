@@ -35,9 +35,22 @@ class ActivityTests(unittest.TestCase):
         page = self.client.post('/activities', json=[], headers=self.headers)
         self.assertIn(b'Browse all activities', page.data)
 
+    def test_old_preferences_link_opens_settings(self):
+        response = self.client.get('/preferences')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/settings#play')
+
+    def test_unified_settings_panels(self):
+        html = self.client.get('/settings').get_data(as_text=True)
+        for panel in ['account', 'content-access', 'play', 'interests-list',
+                      'equipment', 'defaults', 'sources']:
+            self.assertEqual(html.count('<details id="' + panel + '"'), 1)
+        self.assertEqual(html.count('class="source"'), 2)
+        self.assertIn('href="/wallet/inventory"', html)
+
     def test_persistence_and_reset(self):
         self.assertEqual(self.save({'fish': 'Enjoy', 'key': 'discard'}).status_code, 200)
-        page = create_app().test_client().get('/preferences', base_url='http://localhost:6701')
+        page = create_app().test_client().get('/settings', base_url='http://localhost:6701')
         self.assertIn(b'option selected>Enjoy', page.data)
         self.assertEqual(data.read(), {'fish': 'Enjoy'})
         self.assertEqual(self.save({}).status_code, 200)
@@ -60,11 +73,13 @@ class ActivityTests(unittest.TestCase):
         self.assertTrue(all(c['blocked'] or c['party'] != 'Solo' for c in cards))
 
     def test_shared_menu(self):
-        for path in ['/', '/wallet', '/exchange', '/wallet/inventory', '/fishing', '/preferences', '/activities']:
+        for path in ['/', '/wallet', '/exchange', '/wallet/inventory', '/fishing', '/settings', '/activities', '/planner']:
             html = self.client.get(path).get_data(as_text=True)
             menu = html.split('<nav class="teo-menu"')[1].split('</nav>')[0]
             self.assertIn('href="' + path + '" aria-current="page"', menu)
-            labels = ['Dashboard', 'Fishing', 'Wallet', 'Exchange', 'Activities', 'Planner', 'Inventory', 'Preferences']
+            labels = ['Dashboard', 'Fishing', 'Wallet', 'Exchange', 'Activities', 'Planner', 'Inventory', 'Settings']
+            self.assertNotIn('href="/preferences"', menu)
+            self.assertEqual(menu.count('aria-current="page"'), 1)
             order = [menu.index('>' + label + '<') for label in labels]
             self.assertEqual(order, sorted(order))
 

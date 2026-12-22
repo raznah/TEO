@@ -4,6 +4,21 @@
     const f = form.elements;
     const message = document.getElementById('message');
     const params = new URLSearchParams(location.search);
+    try {
+        const saved = JSON.parse(localStorage.getItem('teo.session.defaults.v1'));
+        if (saved && Number.isInteger(saved.minutes) && saved.minutes >= 1 && saved.minutes <= 480) {
+            if (!params.has('time')) {
+                f.time.value = [30,60,120].includes(saved.minutes) ? String(saved.minutes) : 'custom';
+                f.hours.value = Math.floor(saved.minutes / 60);
+                f.minutes.value = saved.minutes % 60;
+            }
+            if ([...f.goal.options].some(o => o.value === saved.goal)) f.goal.value = saved.goal;
+            if (result && typeof saved.repeat === 'boolean') f.repeat.checked = saved.repeat;
+        }
+    } catch { /* Storage is optional. */ }
+    if (result && ['#settings','#conversion'].includes(location.hash)) {
+        document.querySelector(location.hash).open = true;
+    }
     if (result) {
         for (const key of ['time','hours','minutes','goal']) {
             const value = params.get(key);

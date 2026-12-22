@@ -1,0 +1,17 @@
+<section class="access" {% if request.path in ["/wallet", "/exchange"] %}id="content-access"{% endif %}>
+<div class="inline"><h2>Content access</h2><button type="button" id="restore">Reset selections</button></div>
+<p class="hint" id="selection">Choose the content you can access. These choices are saved in this browser and shared across wallet imports.</p>
+<fieldset><legend>Expansions</legend>
+<div class="checks">
+{% for flag, name in expansions.items() %}
+<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
+{% endfor %}
+</div></fieldset>
+<fieldset><legend>Living World</legend>
+<div class="checks">
+{% for flag, name in seasons.items() %}
+<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
+{% endfor %}
+</div></fieldset>
+<p class="hint">Scout assumes you have all episodes in a selected season. Season 3 vendors require Heart of Thorns. Season 4 vendors require Path of Fire.</p>
+</section>

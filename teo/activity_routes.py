@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, render_template, request
+from flask import redirect, Blueprint, jsonify, render_template, request
 from .knowledge import activity_catalogue as activities
 from .knowledge.festivals import get_current_festival
 from .knowledge.wallet import EXPANSIONS, SEASONS
@@ -14,6 +14,8 @@ bp.after_request(private)
 @bp.route('/activities', methods=['GET', 'POST'])
 def page():
     editing = request.path == '/preferences'
+    if editing and request.method == 'GET':
+        return redirect('/settings#play')
     if request.method == 'POST' and editing:
         try:
             activities.save(activities.validate(request.get_json()))
@@ -27,7 +29,7 @@ def page():
     except (OSError, ValueError):
         return 'Could not read TEO preferences.json. Check the file or move it aside and reload.', 503
     if request.method == 'GET':
-        return render_template('activities.html', editing=editing, prefs=prefs, groups=activities.GROUPS)
+        return render_template('activities.html')
     access = request.get_json()
     if not isinstance(access, list) or not all(isinstance(x, str) and x in EXPANSIONS | SEASONS for x in access):
         return jsonify(error='Invalid access list.'), 400

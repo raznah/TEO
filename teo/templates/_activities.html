@@ -16,9 +16,9 @@
 {% endif %}
 </section>
 {% elif prefs %}
-<section class="lead">No matching picks. Check exclusions, party size, difficulty and content access, or <a href="/preferences">edit preferences</a>.</section>
+<section class="lead">No matching picks. Check exclusions, party size, difficulty and content access, or <a href="/settings#play">edit preferences</a>.</section>
 {% else %}
-<section class="lead">Browse all activities or <a href="/preferences">pick your interests</a> for personal suggestions.</section>
+<section class="lead">Browse all activities or <a href="/settings#play">pick your interests</a> for personal suggestions.</section>
 {% endif %}
 {% for blocked in [false, true] %}
 {% set items = cards|selectattr('blocked')|list if blocked else cards|rejectattr('blocked')|list %}

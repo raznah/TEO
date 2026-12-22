@@ -13,7 +13,7 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 | 9 | Account Intelligence and dashboard fixes | In development |
 | 10 | Player Preferences and fun recommendations | Implemented on development branch |
 | 11 | Smart Session Planner | Initial implementation |
-| 12 | Adaptive Scout | Planned |
+| 12 | Account capabilities and personalized planning | 12.1 implemented |
 
 ## Phase 9 · Account Intelligence
 
@@ -76,7 +76,13 @@ On the dashboard, ask **How much time do you have?** Offer 30 minutes, one hour,
 
 The first planner uses manual readiness and completion checks, one block per activity and a single timed world boss. Optional estimates cover activities without built-in valuations. Next steps include measured farming samples, more event schedules and finer-grained reward resets. Keep the planner separate from stored wealth.
 
-## Phase 12 · Adaptive Scout
+## Phase 12 · Account capabilities and personalized planning
+
+- 12.1 adds optional account checks from Wallet and Planner. Players choose which sections to read and can save equipment choices manually. Keep expansion and Living World access manual.
+- 12.2 is planned to cover public events that solo players can join.
+- 12.3 is planned to improve how Scout personalizes recommendations.
+
+## Future work · Adaptive Scout
 
 Let players opt into local feedback after each activity. Ask whether they enjoyed it, whether to hide it, how long it took and how much they earned after costs.
 

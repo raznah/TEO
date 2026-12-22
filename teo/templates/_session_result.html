@@ -74,7 +74,7 @@
 {% endfor %}
 {% if review %}
 <h2>Why other routes weren’t chosen</h2>
-<p class="hint">Each route appears once, under the first condition that applies. Check <a href="/preferences">preferences</a> and <a href="/wallet">content access</a> if a route is missing.</p>
+<p class="hint">Each route appears once, under the first condition that applies. Check <a href="/settings#play">preferences</a> and <a href="/settings#content-access">content access</a> if a route is missing.</p>
 {% for heading, items in review.items() %}
 <details class="other"><summary>{{ heading }} · {{ items|length }}</summary>
 {% for key, label, reason in items %}

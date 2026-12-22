@@ -16,7 +16,7 @@
 <button id="clear">Clear balances</button></header>
 <p>See what you could sell with the currencies you already own. Wallet refresh reads balances only.</p>
 {% if trading %}<p class="hint">Compare sales and build one spending plan. TEO never makes purchases. Manage your saved key in <a href="/wallet">Wallet</a>.</p>{% endif %}
-<section class="connect">
+<section class="connect" id="api-key">
 {% if trading %}<details><summary>Import a different wallet once</summary>{% endif %}<div><h2>Guild Wars 2 account</h2>
 <p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with <strong>Account, Wallet and Inventories</strong> to save it. Wallet-only keys still work for Import once and existing balance refreshes. Or skip this step and enter amounts below.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load" {% if trading %}hidden{% endif %}>Save &amp; import</button><button id="once">Import once</button></div>
@@ -25,27 +25,16 @@
 <div id="status" role="status"></div>
 </section>
 <section class="inventory-link">
+<small>Scout · Optional</small>
+<h2><a href="/settings#account">Account capabilities →</a></h2>
+<p class="hint">Add Unlocks for mounts, Progression for masteries or Characters for your roster. These extra permissions are optional. Manage your saved equipment even without a key.</p>
+</section>
+<section class="inventory-link">
 <small>SCOUT · OPTIONAL</small>
 <h2><a href="/wallet/inventory">Review Bank and Material Storage →</a></h2>
 <p class="hint">Both sources start off. Saving a key never starts a scan. Protect crafting materials before reviewing sales.</p>
 </section>
-<section class="access">
-<div class="inline"><h2>Content access</h2><button type="button" id="restore">Reset selections</button></div>
-<p class="hint" id="selection">Choose the content you can access. These choices are saved in this browser and shared across wallet imports.</p>
-<fieldset><legend>Expansions</legend>
-<div class="checks">
-{% for flag, name in expansions.items() %}
-<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
-{% endfor %}
-</div></fieldset>
-<fieldset><legend>Living World</legend>
-<div class="checks">
-{% for flag, name in seasons.items() %}
-<label><input type="checkbox" value="{{ flag }}" class="content-choice" autocomplete="off"> {{ name }}</label>
-{% endfor %}
-</div></fieldset>
-<p class="hint">Scout assumes you have all episodes in a selected season. Season 3 vendors require Heart of Thorns. Season 4 vendors require Path of Fire.</p>
-</section>
+{% include '_content_access.html' %}
 {% macro coins(id, title) %}
 <fieldset class="coins">
 <legend>{{ title }}</legend>

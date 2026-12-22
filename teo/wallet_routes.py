@@ -158,3 +158,45 @@ def inventory_action():
         return jsonify(error=str(exc)), 400
     except (OSError, UnicodeError):
         return jsonify(error="Saved key unavailable. Try a one-time inventory key."), 503
+
+
+@exchange_bp.get('/settings')
+@bp.get('/capabilities')
+def capabilities_page():
+    from .knowledge import farm_routes
+    from .knowledge.session_inputs import CONFIRM
+    from .knowledge import activity_catalogue
+    try:
+        prefs = activity_catalogue.read()
+    except (OSError, ValueError):
+        prefs = None
+    labels = CONFIRM | farm_routes.REQUIRE
+    return render_template('account_capabilities.html', saved=farm_routes.remembered(),
+                           prefs=prefs, groups=activity_catalogue.GROUPS,
+                           expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS,
+                           equipment=sorted((key, labels[key]) for key in farm_routes.REMEMBER))
+
+
+@bp.post('/capabilities')
+def read_capabilities():
+    from .knowledge import account_capabilities as account
+    from .reasoning.account_capabilities import fishing_summary
+    data = request.get_json()
+    requested = data.get('sections') if isinstance(data, dict) else None
+    if (not isinstance(requested, list) or not requested or
+            not all(isinstance(s, str) and s in account.SCOPES for s in requested)):
+        return jsonify(error='Choose one or more sections.'), 400
+    try:
+        if 'key' in data:
+            key = data['key']
+        else:
+            with _key_lock:
+                key = wallet_key.read()
+        if not isinstance(key, str) or not key:
+            return jsonify(error='Save a key in Wallet or enter a one-time key.'), 400
+        sections = account.scan(key, requested)
+        return jsonify(sections=sections, fishing=fishing_summary(sections))
+    except (wallet.WalletError, ValueError):
+        return jsonify(error='Could not verify the key. Check it or try again later.'), 400
+    except OSError:
+        return jsonify(error='Saved key unavailable. Try a one-time key.'), 503

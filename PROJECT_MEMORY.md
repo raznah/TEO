@@ -101,3 +101,17 @@ Group repeated runs by route only after scheduling. Retain the original step num
 ## Phase 11.3 · Currency farming
 
 Optional Planner conversions reuse Wallet exchange pricing with empty balances and public quotes only. Pool new magic or Karma once per scheduled group, reserve a vendor visit, deduct coin costs and show conversion net separately. Budgets, completion counts and consent reset on reload. Never consume existing berries. Thunderhead Peaks adds a conditional orb route. Fishing samples are personal and optional. See docs/Farming estimates.md for assumptions and tests/test_session_exchange.py for regression coverage.
+
+## Phase 12.1 · Account capabilities
+
+Wallet and Planner link to /wallet/capabilities. GET renders manual equipment choices. POST checks the saved Wallet key or a one-time key on demand. Mounts require unlocks, mastery tracks require progression and the optional character roster requires characters. Each section reports missing permissions or unavailable data independently. Fishing and skiff progress come from masteries. Scan results are informational and stay in the page until cleared or replaced. No new key storage or inventory scan.
+
+Manual equipment selections use the existing /planner/equipment settings shared across keys for the local user. Keep expansion and Living World access, daily completion, bait and current readiness under player control. Check partial permissions, clear results and verify saved equipment in Planner.
+
+## Phase 12.1 · Settings
+
+/settings and /wallet/capabilities share one page. Account checks stay opt-in. Planner defaults (minutes, goal, repeats) use browser storage per origin. Explicit session links override defaults. Equipment keeps the existing local user storage. Settings links to the original controls for API keys, access, play style, inventory protection, currency conversion and daily estimates.
+
+## Phase 12.1.1 · Unified Settings
+
+Settings replaces the Preferences navigation entry. GET /preferences redirects to /settings#play. POST /preferences still saves both play style and interests together. Seven expandable sections share existing account, content, equipment, Planner and inventory storage. The new key field uses Wallet validation and Windows Credential Manager. The separate one-time field never replaces credentials. Bank and Material Storage remain independent per-tab choices. Settings never scans inventory. Use Inventory to review items and edit protection rules after an explicit scan.
