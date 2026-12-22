@@ -75,3 +75,7 @@ Inventory labels come from the public GW2 items endpoint independently of Tradin
 Inventory review and suggestions rank sellable surplus by estimated net stack value by default, with a per-item bid sort option. Recalculate after protection edits. Keep priced reserves, unavailable quotes and bound items out of sale suggestions.
 
 Development shutdown: python app.py runs Werkzeug without the automatic code reloader. Restart manually after Python edits. Ctrl+C and desktop tray exit stop new inventory work and cancel queued batches. In-flight network calls may take time to finish.
+
+## Next release · BUG-002
+
+Keep Activities and Planner visible across Wallet, Exchange and Inventory. See the [roadmap](docs/Future%20Improvements.md) for reproduction and desktop and mobile checks. Both tabs remain placeholders until their respective phases.
