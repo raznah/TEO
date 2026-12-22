@@ -1,6 +1,6 @@
 # TEO architecture
 
-This describes the application shipped in [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2). The Flask app serves both the development server and the packaged Windows launcher.
+This describes the alpha.4 candidate. The Flask app serves both the development server and the packaged Windows launcher.
 
 ## Entry points
 
@@ -17,6 +17,10 @@ This describes the application shipped in [v0.1.0-alpha.2](https://github.com/ra
 | `GET /market/fishing` | Return fishing reward quotes. |
 | `GET /fishing` | Render the species, fishing pool and waypoint guide. |
 | `GET /wallet`, `GET /exchange` | Render two views of the shared wallet form. |
+| `/settings` | Account checks, preferences, content access and session defaults. |
+| `/activities` | Personalized activity catalogue. |
+| `/planner`, `/settings/session` | Shared form. POST to Planner evaluates routes, event windows and optional conversions. |
+| `/wallet/inventory` | Explicit scans and item protection rules. |
 | `POST /wallet/import`, `POST /wallet/connect` | Read balances once or validate and save a key. |
 | `POST /wallet/refresh`, `POST /wallet/forget` | Reuse or remove the saved credential. |
 | `POST /wallet/plan` | Validate input and return an HTML comparison or combined Exchange plan. |

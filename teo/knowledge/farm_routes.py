@@ -97,7 +97,7 @@ SALES = {
 def _quotes(window):
     ids = {v[0] for v in SALES.values()} | {i for pair in GEAR.values() for i in pair}
     try:
-        rows = get('commerce/prices?ids=' + ','.join(map(str, sorted(ids))))
+        rows = get('commerce/listings?ids=' + ','.join(map(str, sorted(ids))))
     except (OSError, WalletError, ValueError):
         return {}
     stamp = datetime.now(timezone.utc).strftime('%H:%M UTC')
@@ -105,10 +105,17 @@ def _quotes(window):
     for row in rows if isinstance(rows, list) else []:
         if not isinstance(row, dict) or type(row.get('id')) is not int or row['id'] not in ids:
             continue
-        bid = row.get('buys')
-        if isinstance(bid, dict) and all(type(bid.get(k)) is int and bid[k] > 0
-                                         for k in ('quantity', 'unit_price')):
-            quotes[row['id']] = (bid['unit_price'], bid['quantity'], stamp)
+        # The prices summary counts demand at lower prices too. Only use
+        # the highest valid level, regardless of the order of the response.
+        levels = row.get('buys')
+        if not isinstance(levels, list):
+            continue
+        best = max(((bid['unit_price'], bid['quantity']) for bid in levels
+                    if isinstance(bid, dict) and all(type(bid.get(k)) is int and bid[k] > 0
+                                                     for k in ('quantity', 'unit_price'))),
+                   default=None)
+        if best:
+            quotes[row['id']] = (*best, stamp)
     return quotes
 
 

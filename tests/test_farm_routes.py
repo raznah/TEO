@@ -85,7 +85,7 @@ class FarmTests(unittest.TestCase):
         self.assertFalse(farms.remembered())
 
     def test_partial_quote(self):
-        with patch.object(farms,'get',return_value=[{},None,{'id':77604,'buys':{'quantity':5,'unit_price':80}}]):
+        with patch.object(farms,'get',return_value=[{},None,{'id':77604,'buys':[{'quantity':5,'unit_price':80}]}]):
             self.assertEqual(set(farms._quotes(-3)),{77604})
         with patch.object(farms,'get',side_effect=OSError):
             self.assertEqual(farms._quotes(-4),{})
@@ -246,3 +246,24 @@ class FarmTests(unittest.TestCase):
         self.assertIn('Low confidence', details.split('</summary>')[0])
         self.assertIn('3 × Ancient Ambergris', details.split('</details>')[0])
         self.assertIn('data-done="kourna"', details.split('</details>', 1)[1])
+
+    def test_best_bid_limits_repeats(self):
+        levels = [{'quantity':500,'unit_price':90}, {'quantity':9,'unit_price':100},
+                  {'quantity':800,'unit_price':50}]
+        with patch.object(farms, 'get', return_value=[{'id':77604,'buys':levels}]) as fetch:
+            quotes = farms._quotes(-401)
+        self.assertTrue(fetch.call_args.args[0].startswith('commerce/listings?ids='))
+        self.assertEqual(quotes[77604][:2], (100, 9))
+        self.assertEqual(value('choir', None, 0, 0, quotes)[2], 2)
+
+    def test_insufficient_top_bid_leaves_fishing_unpriced(self):
+        levels = [{'quantity':2,'unit_price':10000}, {'quantity':200,'unit_price':9000}]
+        with patch.object(farms, 'get', return_value=[{'id':96347,'buys':levels}]):
+            quotes = farms._quotes(-402)
+        self.assertIsNone(value('kourna', None, 0, 0, quotes)[0])
+
+    def test_invalid_or_aggregate_bids_are_not_counted(self):
+        rows = [{'id':77604,'buys':{'quantity':99,'unit_price':90}},
+                {'id':96347,'buys':[None, {}, {'quantity':True,'unit_price':100}]}]
+        with patch.object(farms, 'get', return_value=rows):
+            self.assertEqual(farms._quotes(-403), {})

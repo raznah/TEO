@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-Daniel's Tyrian Economic Optimizer is a Windows companion for Guild Wars 2. Scout recommends activities and currency conversions. The [public pre-release](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2) includes Phases 1–8. The desktop app runs Flask through Waitress on loopback and opens the default browser. Source development uses Flask debug mode.
+Daniel's Tyrian Economic Optimizer is a Windows companion for Guild Wars 2. Scout recommends activities and currency conversions. Alpha.3 added inventory review. Alpha.4 is in preparation through Phase 13.3 with the highest-bid quantity correction. Daniel reported 160 application and 8 desktop tests passing on Windows. The packaged build and upgrade from alpha.3 still need verification. The desktop app runs Flask through Waitress on loopback and opens the default browser. Source development uses Flask debug mode.
 
 On 2026-12-21 Daniel confirmed a successful update from the previous executable. He also confirmed wallet import, saved credentials and refresh. The Windows application suite passed 49 tests. Git pushes alone do not distribute signed builds.
 
@@ -66,7 +66,7 @@ Wallet and Exchange use the shared currency macro and official GW2 render URLs i
 
 ## Phase 9 development · Inventory review
 
-The released baseline above remains alpha.2. In development, new saved keys must pass wallet validation and /v2/tokeninfo checks for account, wallet and inventories. Old wallet refresh and one-time wallet imports still work. Never automatically scan storage. GET /wallet/inventory defaults both sources off. This tab remembers source selections across refreshes via sessionStorage. Clear review resets both. Never store one-time keys or scan results. POST /wallet/inventory accepts explicit scans, protection updates and rule reads using the existing loopback and origin checks. A one-time key never changes the saved key. Preserve these distinctions.
+At Phase 9, new saved keys must pass wallet validation and /v2/tokeninfo checks for account, wallet and inventories. Old wallet refresh and one-time wallet imports still work. Never automatically scan storage. GET /wallet/inventory defaults both sources off. This tab remembers source selections across refreshes via sessionStorage. Clear review resets both. Never store one-time keys or scan results. POST /wallet/inventory accepts explicit scans, protection updates and rule reads using the existing loopback and origin checks. A one-time key never changes the saved key. Preserve these distinctions.
 
 Only protection settings persist in %LOCALAPPDATA%/TEO/inventory-rules.json (shared by item ID across keys for the Windows user). Never store holdings. Aggregate unbound quantities across enabled sources, reserve once, exclude missing bids, limit estimates to buy orders and deduct estimated fees. Keep sale proceeds outside farming income. Never trade for the player. The shared menu now gives Exchange a separate list item (BUG-001). Verify real inventory imports and desktop startup before release.
 
@@ -143,3 +143,6 @@ Planner starts with duration and goal. Progression also asks for a target. Advan
 
 ## Phase 13.3 · Planner and settings layout
 Scout highlights the first scheduled activity and shows the top pick separately when it differs. Reward details expand per route. Advanced Settings remembers open panels in this browser independently of saved choices.
+
+## Alpha.4 pre-release audit · Planner pricing
+Direct farming sales and Wintersday Gift conversions use available quantity at the highest buy price. Avoid treating lower-priced orders as demand at the best price. Container values remain estimates.

@@ -182,3 +182,7 @@ The launcher serves TEO locally, opens the default browser and adds system tray 
 - [Phase 8](https://github.com/raznah/TEO/commit/954fd1f) introduced Exchange, eight currencies, market estimates, shared spending limits and copyable waypoint links.
 
 [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2) shipped with TEO.exe and TEO.sig. Daniel confirmed the previous executable updated successfully. The Windows application suite passed 49 tests. Remaining work is tracked in the [roadmap](docs/Future%20Improvements.md).
+
+## Alpha.3 and the alpha.4 candidate
+
+Alpha.3 added currency icons and optional inventory review with item protection. Phases 10–13.3 add Activities, time-based planning, account capabilities and Advanced Settings. The pricing review limited direct sales to the best bid's available quantity. See the [candidate notes](docs/alpha.4.md).

@@ -1,9 +1,9 @@
 # TEO desktop for Windows
 
-Build from a Windows checkout with Python 3.13 in the existing project virtual environment. The current release is [v0.1.0-alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2). The build script still defaults to an earlier tag. Always pass a new version explicitly. Check [existing releases](https://github.com/raznah/TEO/releases) before using this example from the repository root in PowerShell.
+Build from a Windows checkout with Python 3.13 in the existing project virtual environment. The build script still defaults to an earlier tag. Always pass a new version explicitly. Check [existing releases](https://github.com/raznah/TEO/releases) before using this example from the repository root in PowerShell.
 
 ```powershell
-$version = 'v0.1.0-alpha.3'  # Example only. Choose an unused higher tag.
+$version = 'v0.1.0-alpha.4'  # Example only. Choose an unused higher tag.
 .\Build-TEO.ps1 -Version $version
 ```
 

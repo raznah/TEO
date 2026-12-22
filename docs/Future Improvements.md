@@ -6,14 +6,15 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 
 ## Release plan
 
-[Alpha.2](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.2) shipped through Phase 8. The phases below are planned. [Development history](../DEVLOG.md) covers released features.
+[Alpha.3](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.3) added optional inventory review. The [alpha.4 candidate](alpha.4.md) includes Phases 10–13.3. The sections below record design goals and acceptance checks.
 
 | Phase | Milestone | Status |
 | --- | --- | --- |
-| 9 | Account Intelligence and dashboard fixes | In development |
-| 10 | Player Preferences and fun recommendations | Implemented on development branch |
-| 11 | Smart Session Planner | Initial implementation |
-| 12 | Account capabilities and personalized planning | 12.2 implemented |
+| 9 | Inventory and dashboard fixes | Released in alpha.3 |
+| 10 | Activities and preferences | Alpha.4 candidate |
+| 11 | Session Planner and conversions | Alpha.4 candidate |
+| 12 | Account capabilities and public events | Alpha.4 candidate |
+| 13 | Scheduled routes, pricing and compact Planner | Alpha.4 candidate |
 
 ## Phase 9 · Account Intelligence
 
@@ -28,8 +29,8 @@ Give players a way to find items they already own that are worth selling.
 ### Fixes for the next release
 
 - **Currency icons.** Show the official GW2 icon immediately left of each of the eight currency names on Wallet and Exchange, including Scout cards and spending summaries. Check alignment on mobile, the selected comparison filter and text readability offline.
-- **BUG-002 · Fixed in development.** One shared menu keeps Activities and Planner visible on every page. Planner remains disabled until Phase 11.
-- **Acceptance check for BUG-002.** Visit Dashboard, Fishing, Wallet, Exchange and Inventory on desktop and at mobile width. Verify the same six primary tabs in the same order on every page, including inside the collapsed menu. Check that Exchange stays aligned with Wallet (BUG-001, fixed in alpha.3).
+- **BUG-002 · Fixed in development.** One shared menu keeps Activities and Planner visible on every page.
+- **Acceptance check for BUG-002.** Visit Dashboard, Fishing, Wallet, Exchange and Inventory on desktop and at mobile width. Verify the same eight primary tabs in the same order on every page, including inside the collapsed menu. Check that Exchange stays aligned with Wallet (BUG-001, fixed in alpha.3).
 - Verify that manually selected expansions and seasons survive desktop restarts when the local server changes port. Preserve manual control and provide a clear reset.
 
 **Completion check.** Test neither source, each source alone and both together. Confirm disabled sources make no requests. Check a missing permission, an unavailable quote and the same item held in both locations. Count each unit once. Test the dashboard at desktop and mobile widths.
