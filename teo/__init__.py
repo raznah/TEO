@@ -12,5 +12,7 @@ def create_app():
     app.register_blueprint(exchange_bp)
 
     from .activity_routes import bp as activities
+    from .session_routes import bp as planner
+    app.register_blueprint(planner)
     app.register_blueprint(activities)
     return app

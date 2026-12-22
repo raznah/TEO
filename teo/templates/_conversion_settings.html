@@ -1,0 +1,26 @@
+<details class="other" id="conversion">
+<summary>Currency conversion · optional</summary>
+<p>Choose vendors you can reach. Scout compares whole purchases funded by new currency only. It never trades or reads your balances. Each gold allowance is separate and resets on reload.</p>
+<div class="grid">
+<label>Minutes per vendor visit<input type="number" name="visit" min="1" max="60" value="5"></label>
+<label>Volatile orbs left today<input type="number" name="orbs" min="0" max="250" value="250"></label>
+</div>
+<h3>Volatile Magic</h3>
+<label><input type="checkbox" class="vendor" value="istan"> I can visit Alaleh in Istan · Trophy Shipments</label>
+<label>Shipment budget in whole gold<input type="number" min="0" max="10000" name="vm" value="1"></label>
+<p class="hint">Confirm the Thunderhead circuit below or enter your expected magic for Istan and Sandswept Isles. Scout budgets two magic per remaining orb. Reduce the limit if you have already gathered today.</p>
+<h3>Unbound Magic</h3>
+<label><input type="checkbox" class="vendor" value="ember"> Ember Bay · Scholar Surra</label>
+<label><input type="checkbox" class="vendor" value="fen"> Bloodstone Fen · Natto</label>
+<label>Bundle budget in whole gold<input type="number" min="0" max="10000" name="um" value="1"></label>
+<label><input type="checkbox" name="consume"> Include consuming fresh berries from this session</label>
+<p class="hint">Keep berries by default. Scout counts five magic per bush plus 15 per consumed berry, capped at one new berry per bush. Confirm the bush count in the Winterberries settings below.</p>
+{% if winter %}
+<h3>Karma</h3>
+<label><input type="checkbox" name="karma"> Exchange Bell Choir Karma for unopened Wintersday Gifts</label>
+<label>Karma gifts already bought today<input type="number" min="0" max="100" name="used" value="0"></label>
+<p class="hint">Check today’s purchases before enabling. The first 100 Karma-only purchases have rising costs. One successful two-song run earns 2,000 base Karma.</p>
+{% endif %}
+<p class="hint">Container returns use public bids, community drop averages and estimated 15% fees. Prices and loot vary. Scout compares one vendor per currency. Budget enough time for travel and selling. Confirm each route you can play below. A manual gross loot estimate replaces all automatic pricing for that route, including conversion.</p>
+<button class="primary">Recalculate</button>
+</details>

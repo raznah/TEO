@@ -1,0 +1,88 @@
+<section class="lead">
+<small>Scout / {{ goal }} · {{ elapsed }} min planned · {{ remaining }} min free</small>
+<p class="hint">{{ eligible }} eligible routes · {{ priced }} priced · {{ unavailable|length }} unavailable</p>
+{% if priced == 1 %}<p>Only one route has a price. Check the alternatives below before committing your session.</p>{% endif %}
+{% if top %}
+<h2>Top pick · {{ top.interest }}</h2>
+<p>{{ top.title }}</p>
+{% if fallback %}<p>No reliable prices fit. Showing activities by preference instead.</p>
+{% elif goal == 'Profit' %}<p>Scout compared priced routes that fit your schedule. Estimates assume successful runs and sufficient demand at the quoted price.</p>
+{% elif goal == 'Balanced' %}<p>Scout favors your interests and a variety of activities, then uses spare time for profitable repeats.</p>
+{% elif goal == 'Fun' %}<p>Prioritizing favorites, relaxed pace when selected and variety.</p>
+{% elif goal == 'Surprise me' %}<p>Randomized priorities. Plan again for another mix.</p>
+{% else %}<p>Prioritizing your selected activity, then other interests.</p>{% endif %}
+<p>{{ 'Priced steps only' if partial and total is not none else 'Estimated net' }} · <strong>{{ money(total) }}</strong>
+{% if total is not none and not partial %} · {{ money(total * 60 // elapsed) }} per hour{% endif %}</p>
+{% for kind, amount in breakdown.items() %}<p>{{ kind }}{% if kind != 'Farm costs' %} after costs{% endif %} · {{ money(amount) }}</p>{% endfor %}
+{% if trades %}<p class="hint">Estimated net includes optional conversion proceeds. Container contents vary. Quotes use public bids, and your sale price may differ.</p>{% endif %}
+{% if partial %}<p>A full hourly estimate is unavailable. Unpriced steps and their costs are excluded from any subtotal.</p>{% endif %}
+{% else %}
+<h2>No suitable plan fits</h2><p>Confirm unlocks above, check completed activities and costs, try another goal or add time.</p>
+{% endif %}
+{% if checks and priced < 2 %}
+<p>Check access to more routes with built-in estimates</p>
+<div class="route-checks">{% for key, name in checks %}
+<button type="button" data-edit="{{ key }}">{{ name }} →</button>
+{% endfor %}</div>
+{% endif %}
+{% if target_missing %}<p>Your progression target is unavailable or too long. Check your settings.</p>{% endif %}
+</section>
+{% if trades %}
+<h2>Exchange stops · included in the itinerary</h2>
+{% for t in trades %}
+<section class="connect">
+<small>{{ t.currency }} · <time datetime="{{ t.begin.isoformat() }}">{{ t.begin.strftime('%H:%M') }} UTC</time> · {{ vendor_time }} min</small>
+<h2>{{ t.qty }} × {{ t.title }}</h2>
+<p>{{ t.routes }} → {{ t.vendor }}</p>
+<p>{{ '{:,}'.format(t.earned) }} earned · {{ '{:,}'.format(t.spend) }} used · {{ '{:,}'.format(t.left) }} kept</p>
+<p>Vendor cost {{ money(t.cost) }} · Estimated proceeds after fees {{ money(t.net + t.cost) }}</p>
+<p><strong>Potential net {{ money(t.net) }}</strong> · Bids {{ t.stamp }} · <a href="{{ t.link }}" target="_blank" rel="noopener">Reward source ↗</a></p>
+<p class="hint">Including the farm and this visit · {{ money(t.combined) }} over {{ t.minutes }} min · {{ money(t.combined * 60 // t.minutes) }}/h</p>
+</section>
+{% endfor %}
+{% endif %}
+{% if steps %}<h2>Itinerary · Local time / UTC</h2>{% endif %}
+{% macro clock(t) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime('%H:%M') }} UTC</time>{% endmacro %}
+{% macro timing(i, s) %}
+<p data-run="{{ s.key }}">Step {{ i }} · {{ clock(s.begin) }} · {{ s.extra }} min setup{% if s.get('wait') %} · {{ s.wait }} min wait{% endif %}<br>Play from {{ clock(s.play) }} for {{ s.duration }} min</p>
+{% endmacro %}
+{% for b in blocks %}
+{% set s = b.first %}
+{% set count = b.runs|length %}
+<section class="connect" data-route="{{ s.key }}">
+<small>{{ s.interest }} · {{ count }} {{ 'runs' if count > 1 else 'run' }} · {{ b.minutes }} min total{% if b.vendor %} · includes vendor visit{% endif %}</small>
+<h2>{{ s.title }}</h2>
+{% if count > 1 %}
+<p>First start · {{ clock(s.begin) }} · {{ s.duration + s.extra }} min per run</p>
+{% if b.amount %}<p><strong>{{ b.amount }} × {{ s.label }}</strong> if all runs succeed</p>{% endif %}
+{% else %}
+{{ timing(b.runs[0][0], s) }}
+{% endif %}
+<p>{{ s.why or s.interest }} · <a target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/{{ s.source_page }}">Route and rewards ↗</a></p>
+{% if s.pooled and s.key == 'berry' %}<p>{{ s.earned }} Unbound Magic · {{ s.consumed }} newly gathered berries consumed</p>{% endif %}
+{% if s.currency %}<p>{{ s.currency }} · {{ (s.amount * count) or 'Amount unknown' }}{% if s.pooled %} · see Exchange stops above{% else %} · kept separate{% endif %}</p>{% endif %}
+<p>{{ s.confidence }} · {% if count > 1 %}Per run · {% endif %}{{ s.source }}</p>
+<p class="hint">Total costs · {{ money(b.costs) }}</p>
+<div class="inline"><strong>{% if s.kind == 'Farm costs' %}See combined return above{% else %}{% if s.pooled %}Before conversion · {% endif %}{{ money(b.net) }}{% if b.net is not none %} net · {{ money(b.net * 60 // b.minutes) }}/h{% endif %}{% endif %}</strong>
+<button data-replace="{{ s.key }}">Replace {{ 'all runs' if count > 1 else s.interest }}</button></div>
+{% if count > 1 %}
+<details class="other"><summary>Run schedule · {{ count }} starts</summary>
+{% for i, run in b.runs %}{{ timing(i, run) }}{% endfor %}
+</details>
+{% endif %}
+</section>
+{% endfor %}
+{% if review %}
+<h2>Why other routes weren’t chosen</h2>
+<p class="hint">Each route appears once, under the first condition that applies. Check <a href="/preferences">preferences</a> and <a href="/wallet">content access</a> if a route is missing.</p>
+{% for heading, items in review.items() %}
+<details class="other"><summary>{{ heading }} · {{ items|length }}</summary>
+{% for key, label, reason in items %}
+<p><strong>{{ label }}</strong> · {{ requirements[key] if heading == 'Needs confirmation' else reason }}
+{% if heading in ('Needs confirmation','Missing estimates','Done or skipped','No positive net') %}
+<button type="button" data-edit="{{ key }}">Review {{ label }}</button>
+{% endif %}</p>
+{% endfor %}
+</details>
+{% endfor %}
+{% endif %}

@@ -1,0 +1,13 @@
+<div class="session-controls">
+<label>How much time do you have?
+<select name="time">
+<option value="30">30 minutes</option><option value="60" selected>1 hour</option>
+<option value="120">2 hours</option><option value="custom">Custom</option>
+</select></label>
+<label>Goal<select name="goal">
+{% for g in ['Balanced','Profit','Fun','Progression','Surprise me'] %}<option>{{ g }}</option>{% endfor %}
+</select></label>
+<label hidden>Hours<input name="hours" type="number" min="0" max="8" value="0"></label>
+<label hidden>Minutes<input name="minutes" type="number" min="0" max="59" value="45"></label>
+<button class="primary">Plan my session</button>
+</div>

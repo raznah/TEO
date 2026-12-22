@@ -5,6 +5,7 @@ Dashboard
 {% endblock %}
 
 {% block styles %}
+<link rel="stylesheet" href="/static/css/session.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/intelligence.css') }}">
 {% endblock %}
 {% block content %}
@@ -13,6 +14,8 @@ Dashboard
 
 <script defer src="{{ url_for('static', filename='js/dashboard-status.js') }}"></script>
 <h1 class="display-5" id="greeting">Tyrian dashboard</h1>
+<form class="session-start" action="/planner" id="session">{% include "_session_controls.html" %}</form>
+<script defer src="/static/js/session.js"></script>
 
 
 

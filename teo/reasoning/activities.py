@@ -2,11 +2,11 @@ from teo.knowledge.activity_catalogue import GROUPS
 from teo.knowledge.wallet import EXPANSIONS
 
 
-def catalogue(prefs, access, festival):
+def catalogue(prefs, access, festival, groups=GROUPS):
     levels = ('Easy', 'Medium', 'Hard')
     ceiling = prefs.get('difficulty') or 'Hard'
     cards = []
-    for group, rows in GROUPS.items():
+    for group, rows in groups.items():
         for key, interest, title, source, party, level, minutes, relaxed, requirement in rows:
             mode = 'Solo' if party == 'Solo' else 'Group'
             reasons = []

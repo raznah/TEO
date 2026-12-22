@@ -55,8 +55,8 @@ def read():
         return {}
 
 
-def save(values):
-    path = location()
+def save(values, path=None):
+    path = path or location()
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
         temp = Path(handle.name)

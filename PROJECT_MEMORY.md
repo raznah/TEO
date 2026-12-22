@@ -78,6 +78,26 @@ Development shutdown: python app.py runs Werkzeug without the automatic code rel
 
 ## Phase 10 · Player preferences and BUG-002
 
-Activities and Preferences share navigation with Dashboard, Fishing, Wallet, Exchange and Inventory. Planner remains a placeholder. The 19 activity examples use editorial duration estimates, not measured earnings. Exclusions, party size and maximum difficulty filter picks. Enjoyed interests rank first, then relaxed pace. Ties follow catalogue order. Suggest another activity cycles through eligible picks without saving changes. Ineligible activities are collapsed by default.
+Activities and Preferences share navigation with Dashboard, Fishing, Wallet, Exchange and Inventory. Phase 11 activates Planner. The 19 activity examples use editorial duration estimates, not measured earnings. Exclusions, party size and maximum difficulty filter picks. Enjoyed interests rank first, then relaxed pace. Ties follow catalogue order. Suggest another activity cycles through eligible picks without saving changes. Ineligible activities are collapsed by default.
 
 Preferences are local to the OS user in %LOCALAPPDATA%/TEO/preferences.json on Windows and survive port changes. Wallet content selections remain separate and browser-origin specific. A new port may require selecting expansions again. No API key is needed for either new page.
+
+## Phase 11 · Session planner (local development)
+
+Dashboard and /planner offer 1–480 minutes and five goals. Never infer unlocks or count stored wealth. Content comes from the same manual browser choices as Activities. Temporary confirmations, completions, skipped steps and estimates reset on reload. Replacing a step regenerates the whole itinerary. Durations use the catalogue upper bound plus setup. Only Shadow Behemoth has a timed start. Check other events, groups and reset eligibility manually.
+
+Built-in valuations cover a user-adjustable Copper Ore target at public bids and first daily story dungeon coin. Other activities require player estimates or remain unpriced. Profit optimizes priced blocks only. Balanced and Fun are heuristics. See session_inputs.py, session_plan.py and tests/test_session_planner.py. No API key is required.
+
+## Phase 11.1 · Farming intelligence
+
+Planner variants inherit the parent preference. The server checks Wallet content selections, manual unlocks and party limits. The starred equipment selections are saved only on request in farm-access.json next to preferences.json. Completion, timing and yield inputs remain temporary. No new key scopes or private inventory reads.
+
+Planner pricing now batches public bids for copper, iron, ambergris, Wintersday Gifts and Fractal Encryptions. Only new sales count. Magic, berries and supplies stay separate. Daily Catch covers one fresh Arborstone exchange. Repeats are limited to eligible priced Bell Choir and fractal runs, including setup and costs. Balanced fills gaps after choosing distinct activities. All durations are planning estimates. No assumed random drop rates or community gold-per-hour totals. See docs/Farming estimates.md.
+
+## Phase 11.2 · Planner refinement
+
+Group repeated runs by route only after scheduling. Retain the original step numbers, local and UTC times, costs, and conditional loot. Separate priced alternatives from ineligible routes and show the first blocking condition. Check access from Wallet and readiness explicitly. No automatic account reads. Added Jade Gate, Zen Daijun, and Jaka Itzel plus editable mining targets. See docs/Farming estimates.md. Check public bid depth across both Jade Runestone routes and both ambergris routes. Missing prices remain unknown.
+
+## Phase 11.3 · Currency farming
+
+Optional Planner conversions reuse Wallet exchange pricing with empty balances and public quotes only. Pool new magic or Karma once per scheduled group, reserve a vendor visit, deduct coin costs and show conversion net separately. Budgets, completion counts and consent reset on reload. Never consume existing berries. Thunderhead Peaks adds a conditional orb route. Fishing samples are personal and optional. See docs/Farming estimates.md for assumptions and tests/test_session_exchange.py for regression coverage.

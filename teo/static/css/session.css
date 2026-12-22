@@ -1,0 +1,14 @@
+.session-start{background:#24292c;color:#95e0d1;border-top:3px solid #498e80;border-radius:.7rem;padding:1rem;margin:1.2rem 0}
+.session-controls{display:flex;gap:1rem;align-items:end;flex-wrap:wrap}
+.session-controls label{flex:1 1 155px;color:#95e0d1}
+.session-controls select,.session-controls input,.session-controls button{display:block;width:100%;margin-top:.35rem;padding:.65rem .8rem;border:1px solid #626c75;border-radius:.45rem;background:#171b20;color:white;font:inherit}
+.session-controls button{width:auto;background:#ffda80;color:#181a1d;font-weight:600;cursor:pointer}
+#session fieldset{margin:1rem 0;padding:1rem;border:1px solid #576069;border-radius:.6rem;min-width:0}
+#session legend{color:#ffda80}
+#session input[type=checkbox]{display:inline;width:auto;accent-color:#72cab7}
+#session fieldset>label{display:block;margin-bottom:.6rem}
+#session [hidden]{display:none}
+#progress{display:block;margin-top:1rem}
+.route-checks{display:flex;flex-wrap:wrap;gap:.45rem}
+.route-checks button{padding:.45rem .7rem;font-size:.95rem;color:#a6e6db;background:#152b30;border-color:#48776f}
+#session fieldset:focus-within{border-color:#ffda80}

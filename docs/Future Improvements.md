@@ -11,8 +11,8 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 | Phase | Milestone | Status |
 | --- | --- | --- |
 | 9 | Account Intelligence and dashboard fixes | In development |
-| 10 | Player Preferences and fun recommendations | Planned |
-| 11 | Smart Session Planner | Planned |
+| 10 | Player Preferences and fun recommendations | Implemented on development branch |
+| 11 | Smart Session Planner | Initial implementation |
 | 12 | Adaptive Scout | Planned |
 
 ## Phase 9 · Account Intelligence
@@ -71,6 +71,10 @@ On the dashboard, ask **How much time do you have?** Offer 30 minutes, one hour,
 4. Show the top activity and an ordered itinerary with start times, durations, directions, expected net gold, gold per hour, remaining time and reasons. Let the player replace a step or shorten the session. Recalculate the rest.
 
 **Completion check.** Test 30, 60, 120 and 45 minutes. A 40-minute activity with 10 minutes of travel cannot fit a 45-minute session. Reject overlapping events and completed daily rewards. Switching from Profit to Fun should change the choice when a preferred activity earns less. With no reliable prices, offer unpriced activities and explain the missing profit estimate.
+
+### Phase 11 coverage
+
+The first planner uses manual readiness and completion checks, one block per activity and a single timed world boss. Optional estimates cover activities without built-in valuations. Next steps include measured farming samples, more event schedules and finer-grained reward resets. Keep the planner separate from stored wealth.
 
 ## Phase 12 · Adaptive Scout
 
