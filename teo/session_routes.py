@@ -9,6 +9,8 @@ from .knowledge import farm_routes as farms
 from .reasoning.farm_plan import options, value
 from .reasoning.session_plan import choose, EVENTS, event_wait
 from .reasoning.wallet import money
+from .knowledge.planner_travel import travel
+from .reasoning.exchange import STARTS
 from .reasoning.session_exchange import variants, expand
 from .knowledge.wallet import prices as exchange_prices
 from .reasoning.plan_review import itinerary, explain
@@ -215,6 +217,7 @@ def planner():
                    for p in c['parts']}
     elapsed = 0
     for step in steps:
+        step['travel'] = travel(step['key'], festival)
         step['begin'] = start + timedelta(minutes=elapsed)
         elapsed += step['extra'] + step.get('wait', 0)
         if step['key'] in EVENTS:
@@ -222,6 +225,7 @@ def planner():
         step['play'] = start + timedelta(minutes=elapsed)
         elapsed += step['duration']
         if 'trade' in step:
+            step['trade']['stop'] = STARTS.get(step['trade'].get('zone') or 'karma')
             step['trade']['begin'] = start + timedelta(minutes=elapsed)
             elapsed += step['vendor_minutes']
     breakdown = {}

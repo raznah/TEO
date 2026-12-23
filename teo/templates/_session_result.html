@@ -1,3 +1,10 @@
+{% macro waypoint(stop) -%}
+<div class="travel-stop">
+<span>{{ stop[0] }} Waypoint</span>
+<code>{{ stop[1] }}</code>
+<button type="button" data-waypoint="{{ stop[1] }}" aria-label="Copy {{ stop[0] }} waypoint">Copy</button>
+</div>
+{%- endmacro %}
 <section class="lead" data-deadline="{{ deadline }}">
 <small>Scout / {{ goal }}</small>
 <div class="session-metrics">
@@ -35,6 +42,7 @@
 {% endif %}
 {% if target_missing %}<p>Your progression target is unavailable or too long. Check your settings.</p>{% endif %}
 </section>
+{% if steps %}<p class="hint" id="travel-status" role="status">Copy a waypoint and paste it into GW2 chat. Check that it’s unlocked and uncontested.</p>{% endif %}
 {% if trades %}
 <h2>Exchange stops · included in the itinerary</h2>
 {% for t in trades %}
@@ -42,6 +50,7 @@
 <small>{{ t.currency }} · <time datetime="{{ t.begin.isoformat() }}">{{ t.begin.strftime('%H:%M') }} UTC</time> · {{ vendor_time }} min</small>
 <h2>{{ t.qty }} × {{ t.title }}</h2>
 <p>{{ t.routes }} → {{ t.vendor }}</p>
+{% if t.stop %}{{ waypoint(t.stop) }}{% endif %}
 <p>{{ '{:,}'.format(t.earned) }} earned · {{ '{:,}'.format(t.spend) }} used · {{ '{:,}'.format(t.left) }} kept</p>
 <p>Vendor cost {{ money(t.cost) }} · Estimated proceeds after fees {{ money(t.net + t.cost) }}</p>
 <p><strong>Potential net {{ money(t.net) }}</strong> · Bids {{ t.stamp }} · <a href="{{ t.link }}" target="_blank" rel="noopener">Reward source ↗</a></p>
@@ -69,6 +78,15 @@
 <section class="connect" data-route="{{ s.key }}">
 <small>{{ s.interest }} · {{ count }} {{ 'runs' if count > 1 else 'run' }} · {{ b.minutes }} min total{% if b.vendor %} · includes vendor visit{% endif %}</small>
 <h2>{{ s.title }}</h2>
+<div class="travel">
+{% set stops, hint = s.travel %}
+{% if stops|length > 1 %}
+<details open><summary>{{ 'Choose a gate' if s.key == 'tarir' else 'Choose an entrance' if s.key == 'raids' else 'Route stops' }} · {{ stops|length }}</summary>
+{% endif %}
+{% for stop in stops %}{{ waypoint(stop) }}{% endfor %}
+{% if stops|length > 1 %}</details>{% endif %}
+<p class="hint">{{ hint }}{% if s.key == 'catch' %} <a href="/" target="_blank" rel="noopener">Daily Catch ↗</a>{% endif %}</p>
+</div>
 {% if count > 1 %}
 <p>First start · {{ clock(s.begin) }} · {{ s.duration + s.extra }} min per run</p>
 {% if b.amount %}<p><strong>{{ b.amount }} × {{ s.label }}</strong> if all runs succeed</p>{% endif %}

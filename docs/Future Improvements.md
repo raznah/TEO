@@ -18,11 +18,14 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 
 ## Planned additions
 
-- **Planner waypoints** — For each suggested activity, show the nearest suitable waypoint by name and a verified GW2 chat code with one-click copy. Support multiple stops on farming routes and give directions from a fallback location if no waypoint is nearby.
 - **All GW2 currencies** — Build a complete catalogue with balances, acquisition methods, spending options and profit estimates where supported. Separate wallet currencies from item currencies. Respect storage opt-ins and manual expansion and season selections.
 - **In-game guides** — Cover Fractals, WvW, Dungeons, Raids and other activities. Explore an optional overlay.
 
 ## Next release after alpha.4
+
+### Phase 14.3 · Planner travel
+
+Implemented in development. [Route starts and travel instructions](Planner%20travel.md) cover the Planner catalogue and vendor stops. Verify chat links in game before release.
 
 ### BUG-003 · Keep the Inventory review when switching TEO pages
 

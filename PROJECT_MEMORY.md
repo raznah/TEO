@@ -158,3 +158,6 @@ Track activity-specific copyable waypoint codes, multiple route stops, a compreh
 
 ## Phase 14.2 · Character inventories and Item Finder
 Character bags are opt-in in Inventory. Load character names on request and scan selected characters only. Item Finder includes bound holdings and uses the existing review cache. Selling Suggestions uses unbound quantities across all selected sources and applies each reserve once. No equipped gear or shared slots. Character names and holdings stay in the local review, not browser storage. Reload the roster to add unselected names after navigation.
+
+## Phase 14.3 · Planner travel
+Planner cards show starting waypoints with copy buttons or contextual directions. Vendor stops reuse Exchange links. See docs/Planner travel.md. No changes to prices, access checks or scheduling. The comprehensive currency catalogue remains planned for Phase 14.4.
