@@ -32,9 +32,9 @@ Implemented in Phase 14.1 on the development branch. After a successful scan, ke
 - Limit the review to the current session and account. Discard it on Clear review, account or source changes, or session end. Keep saved protection rules. Never cache the API key with results.
 - Acceptance check — scan each source separately and then both together. Open sale suggestions, visit Planner and Wallet, then return to Inventory. Confirm the same items, quantities and suggestions appear without another GW2 inventory request. Verify Clear review prevents restoration and a fresh scan replaces the previous results.
 
-### Feature · Character bag inventories
+### Phase 14.2 · Character bag inventories and Item Finder
 
-Add Character bags as a separate, default-off Inventory source alongside Bank and Material Storage. Let players choose which characters to scan. Show item quantities by character, exclude bound items from sale suggestions and apply existing protection rules once across selected sources. Verify that selecting Bank or Material Storage alone never reads character bags.
+Implemented in development. Item Finder searches names and IDs, shows icons, totals and location counts, and keeps bound items out of sales. Character bags are a separate, default-off Inventory source alongside Bank and Material Storage. Let players choose which characters to scan. Show item quantities by character, exclude bound items from sale suggestions and apply existing protection rules once across selected sources. Verify that selecting Bank or Material Storage alone never reads character bags.
 
 ## Phase 9 · Account Intelligence
 

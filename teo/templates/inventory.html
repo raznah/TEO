@@ -10,7 +10,7 @@
 </head><body>
 {% include '_navigation.html' %}
 <main>
-<header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Inventory review</h1></div>
+<header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>Inventory</h1></div>
 <button id="clear">Clear review</button></header>
 <p>Return in this tab to see your last scan and suggestions. Refresh for current quantities and prices. Changing sources or clearing the review removes these results. Saved protection rules stay in place. Scout only reads selected sources when you scan. No items are sold.</p>
 <section class="connect">
@@ -18,20 +18,38 @@
 <div class="checks">
 <label><input type="checkbox" autocomplete="off" id="bank"> Bank</label>
 <label><input type="checkbox" autocomplete="off" id="materials"> Material Storage</label>
+<label><input type="checkbox" autocomplete="off" id="bags"> Character inventories</label>
+</div>
+<div id="bag-panel" hidden>
+<p>Character bags require Characters and Inventories access. Enter a one-time key below or use your saved key. Load names first, then choose whose bags to scan. After returning, load names again to add more characters. Equipped gear and shared slots are outside this scan.</p>
+<button id="roster">Load characters</button>
+<label id="all-label" hidden><input type="checkbox" id="all-chars"> Select all listed characters</label>
+<div id="characters" class="checks"></div>
 </div>
 <p class="hint">A blank key uses the credential saved in <a href="/wallet">Wallet</a> with Inventories permission, or enter a one-time Account + Inventories key below. A one-time key never replaces your saved key.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" placeholder="Optional one-time API key" aria-label="One-time API key"><button class="primary" id="scan" disabled>Scan selected sources</button></div>
 </section>
 <p id="status" role="status"></p><p id="warnings" role="alert"></p>
+<div id="views" hidden role="group" aria-label="Inventory views">
+<button id="find-view" aria-pressed="true">Item Finder</button>
+<button id="sell-view" aria-pressed="false">Selling Suggestions</button>
+</div>
+<section id="finder" class="connect" hidden>
+<h2>Where is my item?</h2>
+<p class="hint">Includes bound items. Search and filter your last scan without rescanning.</p>
+<div class="inline"><input type="search" id="find" aria-label="Find by name or ID" placeholder="Item name or ID">
+<select id="place" aria-label="Filter by location"></select></div>
+<p id="found" role="status"></p><div id="matches"></div>
+</section>
 <section id="review" hidden>
-<h2>2. Protect your materials</h2>
+<h2>Protect your materials</h2>
 <p>Choose Protect all, keep a minimum quantity or leave an item unrestricted. The minimum applies once across the selected sources. Bound items are excluded from sale suggestions.</p>
 <p class="hint">Rules save on this PC for all keys under this Windows user. Clearing the review keeps your rules. Save each change before moving on.</p>
 <div class="inline"><input id="search" type="search" aria-label="Search holdings" placeholder="Search items by name or ID"><select id="sort" aria-label="Sort inventory by value">
 <option value="net">Highest net stack value</option>
 <option value="unit">Highest price per item</option>
 </select><button id="suggest" class="primary">Show sale suggestions</button></div>
-<p class="hint">Sellable surplus comes first, then reserved items, then items without bids or prices. Bound items come last. Net value includes a 15% fee. Search filters this list only. Suggestions consider every eligible item in the scan.</p>
+<p class="hint">Sellable surplus comes first, then reserved items, then items without bids or prices. Bound stacks appear only in Item Finder. Net value includes a 15% fee. Search filters this list only. Suggestions consider every eligible item in the scan.</p>
 <div id="items"></div>
 </section>
 <section class="lead" id="sales" hidden>

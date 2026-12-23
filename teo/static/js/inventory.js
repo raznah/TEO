@@ -18,8 +18,108 @@
         el('list').replaceChildren();
         el('total').textContent = '';
     }
+    const characters = () => el('bags').checked ?
+        [...el('characters').querySelectorAll('input:checked')].map(box => box.value) : [];
+    const canScan = () => el('bags').checked ? characters().length > 0 : selected().length > 0;
+    const placeName = id => id === 'bank' ? 'Bank' : id === 'materials' ? 'Material Storage' : id.slice(5);
+    let holdings = [];
+    function switchView(finder) {
+        el('finder').hidden = !finder;
+        el('review').hidden = finder;
+        el('sales').hidden = finder || !el('total').textContent;
+        el('find-view').setAttribute('aria-pressed', String(finder));
+        el('sell-view').setAttribute('aria-pressed', String(!finder));
+    }
+    el('find-view').onclick = () => switchView(true);
+    el('sell-view').onclick = () => switchView(false);
+    function findItems() {
+        const query = el('find').value.trim().toLowerCase();
+        const place = el('place').value;
+        const matches = el('matches');
+        matches.replaceChildren();
+        for (const item of holdings) {
+            if (!item.name.toLowerCase().includes(query) && !String(item.id).includes(query)) continue;
+            const entries = Object.entries(item.locations);
+            const total = entries.reduce((sum, [,n]) => sum+n, 0);
+            const visible = entries.filter(([id]) => !place || id === place);
+            if (!visible.length) continue;
+            const line = node('div', '');
+            line.className = 'holding';
+            const icon = document.createElement('img');
+            icon.alt = '';
+            icon.loading = 'lazy';
+            icon.width = icon.height = 40;
+            if (item.icon) icon.src = item.icon;
+            else icon.hidden = true;
+            icon.onerror = () => { icon.hidden = true; };
+            const info = node('div', '');
+            info.append(node('strong', item.name), node('small', ' · #' + item.id),
+                node('p', visible.map(([id,n]) => placeName(id) + ' × ' + fmt(n)).join(' · ')));
+            if (item.bound) info.append(node('p', fmt(item.bound) + ' bound across scanned locations'));
+            line.append(icon, info, node('b', 'Total ' + fmt(total)));
+            matches.append(line);
+        }
+        el('found').textContent = matches.childElementCount ?
+            fmt(matches.childElementCount) + ' item types · Totals include all scanned locations.' : 'No matching items.';
+    }
+    el('find').oninput = el('place').onchange = findItems;
+    function drawRoster(names, chosen) {
+        el('characters').replaceChildren();
+        for (const name of names) {
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.checked = chosen.includes(name);
+            box.value = name;
+            const label = node('label', '');
+            label.append(box, ' ' + name);
+            el('characters').append(label);
+        }
+        el('all-label').hidden = !names.length;
+        el('all-chars').checked = names.length > 0 && names.length === chosen.length;
+    }
+    function clearBags() {
+        el('bags').checked = false;
+        el('bag-panel').hidden = true;
+        drawRoster([], []);
+    }
+    el('roster').onclick = async () => {
+        if (editing) return;
+        const current = generation;
+        const key = el('token').value.trim();
+        el('roster').disabled = true;
+        try {
+            const result = await post({action:'roster', key:key || undefined});
+            if (current !== generation) return;
+            const chosen = characters().filter(name => result.characters.includes(name));
+            if (chosen.length !== characters().length) changeSources();
+            drawRoster(result.characters, chosen);
+            el('scan').disabled = !canScan() || Boolean(editing);
+            if (!review) el('status').textContent = result.characters.length ? 'Choose characters to scan.' : 'No characters found.';
+        } catch (error) {
+            if (current === generation) el('warnings').textContent = error.message;
+        } finally { el('roster').disabled = false; }
+    };
+    el('bags').onchange = () => {
+        el('bag-panel').hidden = !el('bags').checked;
+        if (!el('bags').checked) clearBags();
+        changeSources();
+    };
+    el('all-chars').onchange = () => {
+        for (const box of el('characters').querySelectorAll('input')) box.checked = el('all-chars').checked;
+        changeSources();
+    };
+    el('characters').onchange = () => {
+        el('all-chars').checked = !el('characters').querySelector('input:not(:checked)');
+        changeSources();
+    };
     function reset() {
+        holdings = [];
+        el('matches').replaceChildren();
+        el('place').replaceChildren();
+        el('find').value = '';
+        el('views').hidden = el('finder').hidden = true;
         generation++;
+        el('roster').disabled = false;
         el('scan').textContent = 'Scan selected sources';
         pending?.abort();
         rows = [];
@@ -32,7 +132,7 @@
         el('items').replaceChildren();
         el('search').value = el('token').value = '';
         el('status').textContent = el('warnings').textContent = '';
-        el('scan').disabled = !selected().length;
+        el('scan').disabled = !canScan();
     }
     const sourceKey = 'teo.inventory.sources.v1';
     const reviewKey = 'teo.inventory.review.v1';
@@ -41,7 +141,8 @@
         if (!review) return;
         try {
             sessionStorage.setItem(reviewKey, JSON.stringify({
-                review, sales:!editing && !el('sales').hidden,
+                review, sales:!editing && Boolean(el('total').textContent),
+                finder:!el('finder').hidden, query:el('find').value, place:el('place').selectedIndex,
                 search:el('search').value, sort:el('sort').value, scroll:el('items').scrollTop
             }));
         } catch { el('warnings').textContent = 'This tab cannot remember the review.'; }
@@ -59,11 +160,25 @@
     }
     function display(result, saved) {
         rows = result.rows;
+        holdings = result.finder.slice().sort((a,b) => a.name.localeCompare(b.name));
+        if (saved && result.characters.length) {
+            el('bags').checked = true;
+            el('bag-panel').hidden = false;
+            drawRoster(result.characters, result.characters);
+            el('scan').disabled = false;
+        }
+        el('place').replaceChildren(new Option('All locations',''));
+        for (const id of [...selected(), ...characters().map(n => 'char:'+n)]) {
+            el('place').add(new Option(placeName(id), id));
+        }
+        el('place').selectedIndex = saved?.place || 0;
+        el('find').value = saved?.query || '';
+        findItems();
         rules = result.rules;
         review = saved?.review || result.review;
         warnings = result.warnings.join(' ');
         el('warnings').textContent = warnings;
-        el('status').textContent = fmt(rows.length) + ' item types · Last scan ' +
+        el('status').textContent = fmt(holdings.length) + ' item types · Last scan ' +
             new Date(result.checked).toLocaleString() + (saved ? ' · Restored' : '') +
             (result.oneTime ? ' · One-time key. Re-enter it to refresh this account.' : '');
         el('scan').textContent = 'Refresh selected sources';
@@ -74,6 +189,8 @@
         render();
         el('review').hidden = !rows.length;
         if (saved?.sales && rows.length) showSales(false);
+        el('views').hidden = false;
+        switchView(saved?.finder ?? true);
         el('items').scrollTop = saved?.scroll || 0;
         rememberReview();
     }
@@ -111,6 +228,7 @@
         reset();
     }
     function clear() {
+        clearBags();
         for (const id of sources) el(id).checked = false;
         reset();
     }
@@ -128,7 +246,7 @@
     }
     function quote(row) {
         const rule = rules[row.id] || 0;
-        const available = rule === 'all' ? 0 : Math.max(0, row.bank + row.materials - rule);
+        const available = rule === 'all' ? 0 : Math.max(0, Object.values(row.locations).reduce((a,b) => a+b, 0) - rule);
         let qty = 0, gross = 0;
         for (const [price, volume] of row.bids) {
             const count = Math.min(available - qty, volume);
@@ -150,8 +268,7 @@
             a.row.name.localeCompare(b.row.name) || a.row.id - b.row.id);
     }
     function location(row) {
-        return [row.bank && 'Bank ' + fmt(row.bank), row.materials && 'Storage ' + fmt(row.materials)]
-            .filter(Boolean).join(' · ');
+        return Object.entries(row.locations).map(([id,n]) => placeName(id) + ' ' + fmt(n)).join(' · ');
     }
     function filter() {
         const q = el('search').value.trim().toLowerCase();
@@ -240,11 +357,12 @@
     let warnings = '';
     el('scan').onclick = async () => {
         discard();
-        const data = {action:'scan', sources:selected()};
+        const data = {action:'scan', sources:selected(), characters:characters()};
         if (el('token').value.trim()) data.key = el('token').value.trim();
         reset();
         const current = generation;
         el('scan').disabled = true;
+        el('roster').disabled = true;
         el('status').textContent = 'Reading selected sources and Trading Post orders…';
         try {
             const result = await post(data);
@@ -253,12 +371,13 @@
         } catch (error) {
             if (current === generation) el('status').textContent = error.message;
         } finally {
-            if (current === generation) el('scan').disabled = false;
+            if (current === generation) el('roster').disabled = el('scan').disabled = false;
         }
     };
     if (updates) updates.onmessage = event => {
         if (event.data === 'account') {
             discard();
+            clearBags();
             reset();
             el('status').textContent = 'Account changed. Scan selected sources again.';
             return;
@@ -302,8 +421,8 @@
             line.append(label, node('b', money(net)));
             el('list').append(line);
         }
-        el('sales').hidden = false;
-        if (scroll) el('sales').scrollIntoView({block:'start'});
+        el('sales').hidden = !el('finder').hidden;
+        if (scroll && !el('sales').hidden) el('sales').scrollIntoView({block:'start'});
     };
     el('sort').onchange = () => {
         if (editing) return;
@@ -313,7 +432,8 @@
         if (visible) el('suggest').click();
     };
     el('search').oninput = filter;
-    for (const id of sources) el(id).onchange = () => {
+    for (const id of sources) el(id).onchange = changeSources;
+    function changeSources() {
         discard();
         const oneTime = el('token').value;
         reset();

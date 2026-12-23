@@ -165,3 +165,71 @@ class InventoryTests(unittest.TestCase):
             return dict(rows=[], warnings=[])
         with patch.object(inventory, 'scan', side_effect=changed):
             self.assertEqual(self.post(action='scan', sources=['bank']).status_code, 409)
+
+    def character_api(self, path, key=None):
+        if path == 'characters':
+            return ['Bard', 'Test Hero']
+        if path == 'characters/Test%20Hero/inventory':
+            return {'bags':[None, {'inventory':[None, dict(id=5,count=3),
+                        dict(id=5,count=7,binding='Character'), dict(id=9,count=1)]}]}
+        if path.startswith('items?'):
+            return [dict(id=5,name='Ore',flags=[],icon='https://render.guildwars2.com/file/A/5.png'),
+                    dict(id=6,name='Book',flags=[]),dict(id=9,name='Ring',flags=['AccountBound'])]
+        return self.fake(path, key)
+
+    def test_roster_reads_names_only(self):
+        self.api.side_effect = self.character_api
+        self.assertEqual(self.post(action='roster').json['characters'], ['Bard','Test Hero'])
+        self.api.assert_called_once_with('characters', KEY)
+
+    def test_storage_never_loads_characters(self):
+        self.post(action='scan', sources=['bank','materials'])
+        self.assertFalse(any(c.args[0].startswith('characters') for c in self.api.call_args_list))
+
+    def test_bag_opt_in_and_bound_stacks(self):
+        self.api.side_effect = self.character_api
+        result = self.post(action='scan',sources=[],characters=['Test Hero'],key=KEY).json
+        self.store.read.assert_not_called()
+        self.assertEqual(result['finder'][0]['locations'], {'char:Test Hero':10})
+        self.assertEqual(result['finder'][0]['bound'], 7)
+        self.assertTrue(result['finder'][0]['icon'].endswith('/5.png'))
+        self.assertEqual(result['finder'][1]['bound'], 1)
+        self.assertEqual([r['id'] for r in result['rows']], [5])
+        self.assertEqual(result['rows'][0]['locations'], {'char:Test Hero':3})
+        self.assertFalse(any('Bard' in c.args[0] for c in self.api.call_args_list))
+
+    def test_combined_locations_and_restoration(self):
+        self.api.side_effect = self.character_api
+        sources = ['bank','materials']
+        page = self.post(action='scan', sources=sources, characters=['Test Hero'])
+        self.assertNotIn(KEY.encode(),page.data)
+        self.assertEqual(sum(page.json['rows'][0]['locations'].values()),25)
+        self.assertEqual(sum(page.json['finder'][0]['locations'].values()),212)
+        n = self.api.call_count
+        restored = self.post('inventory/review',sources=sources,review=page.json['review']).json
+        self.assertEqual(restored['finder'],page.json['finder'])
+        self.assertEqual(restored['characters'],['Test Hero'])
+        self.assertEqual(self.api.call_count,n)
+
+    def test_invalid_or_unknown_character(self):
+        self.api.side_effect = self.character_api
+        for names in ('Test Hero', ['Bard','Bard'], [None], ['../bank'], ['Unknown']):
+            self.assertEqual(self.post(action='scan',sources=[],characters=names).status_code,400)
+        self.assertFalse(any('/inventory' in c.args[0] for c in self.api.call_args_list))
+
+    def test_partial_bag_scan(self):
+        def partial(path,key=None):
+            if path == 'characters/Bard/inventory':
+                raise wallet.WalletError('Unavailable')
+            return self.character_api(path,key)
+        self.api.side_effect = partial
+        review = self.post(action='scan',sources=[],characters=['Bard','Test Hero']).json
+        self.assertIn('Bard',review['warnings'][0])
+        self.assertEqual(review['characters'],['Bard','Test Hero'])
+        self.assertEqual(review['finder'][0]['locations'], {'char:Test Hero':10})
+
+    def test_missing_characters_access(self):
+        self.api.side_effect = wallet.WalletError('Denied')
+        response = self.post(action='roster')
+        self.assertEqual(response.status_code,400)
+        self.assertIn('Characters',response.json['error'])

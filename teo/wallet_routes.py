@@ -40,7 +40,7 @@ def local_only():
     if request.remote_addr not in ("127.0.0.1", "::1") or request.host.split(":")[0] not in ("127.0.0.1", "localhost"):
         abort(403)
     if request.method == "POST":
-        request.max_content_length = 4096
+        request.max_content_length = 32768 if request.path == "/wallet/inventory" else 4096
         if (request.headers.get("Origin") != request.host_url.rstrip("/")
                 or not request.is_json or request.headers.get("X-TEO") != "wallet"):
             abort(403)
@@ -157,17 +157,24 @@ def inventory_action():
             if type(i) is not int or not 0 < i <= 10**9 or not inventory.valid_rule(value):
                 return jsonify(error="Invalid item or reserve."), 400
             return jsonify(rules=inventory.rules((i, value)))
-        sources = data.get("sources")
-        if (data.get("action") != "scan" or not isinstance(sources, list) or not 1 <= len(sources) <= 2
+        sources = data.get("sources", [])
+        names = data.get("characters", [])
+        if data.get("action") != "roster" and (
+                data.get("action") != "scan" or not isinstance(sources, list)
+                or not isinstance(names, list) or not (sources or names) or len(names) > 128
+                or not all(isinstance(n, str) and 1 <= len(n) <= 64 for n in names)
+                or len(set(names)) != len(names)
                 or not all(isinstance(s, str) and s in inventory.SOURCES for s in sources)
                 or len(set(sources)) != len(sources)):
-            return jsonify(error="Select Bank, Material Storage or both."), 400
+            return jsonify(error="Select storage or characters to scan."), 400
         with _key_lock:
             generation = _account_generation
             key = data["key"] if "key" in data else wallet_key.read()
         if not isinstance(key, str) or not key:
             return jsonify(error="Save a key in Wallet or enter a one-time inventory key."), 400
-        result = inventory.scan(sources, key)
+        if data["action"] == "roster":
+            return jsonify(characters=inventory.roster(key))
+        result = inventory.scan(sources, key, names) if names else inventory.scan(sources, key)
         rules = inventory.rules()
         with _key_lock:
             if generation != _account_generation:

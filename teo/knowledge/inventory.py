@@ -7,6 +7,7 @@ from http.client import HTTPException
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Event, Lock
+from urllib.parse import quote
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
@@ -66,18 +67,44 @@ def verify_permissions(key):
                           "Use Import once for wallet-only access.")
 
 
-def holdings(source, key):
-    rows = get("account/" + source, key)
+def roster(key):
+    try:
+        names = get("characters", key)
+    except WalletError:
+        raise WalletError("Cannot load characters. Check Characters permission and try again.") from None
+    if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+        raise WalletError("Unexpected character list.")
+    return sorted(names)
+
+
+def bag_items(name, key):
+    result = get("characters/" + quote(name, safe="") + "/inventory", key)
+    bags = result.get("bags") if isinstance(result, dict) else None
+    if not isinstance(bags, list):
+        raise WalletError("Unexpected bag response.")
+    rows = []
+    for bag in bags:
+        if bag is None:
+            continue
+        if not isinstance(bag, dict) or not isinstance(bag.get("inventory"), list):
+            raise WalletError("Incomplete bag response.")
+        rows.extend(bag["inventory"])
+    return rows
+
+
+def holdings(rows):
     if not isinstance(rows, list):
         raise WalletError("Unexpected inventory response.")
-    totals = Counter()
+    owned, free = Counter(), Counter()
     for item in rows:
-        if not isinstance(item, dict) or item.get("binding") or item.get("bound_to"):
+        if not isinstance(item, dict):
             continue
         i, n = item.get("id"), item.get("count")
         if type(i) is int and i > 0 and type(n) is int and n > 0:
-            totals[i] += n
-    return totals
+            owned[i] += n
+            if not item.get("binding") and not item.get("bound_to"):
+                free[i] += n
+    return owned, free
 
 
 # Only cache public English names. A cached name never authorizes a sale.
@@ -97,7 +124,7 @@ def public_rows(path, ids):
             and type(r.get("id")) is int and r["id"] in ids}
 
 
-def batch(ids):
+def batch(ids, icons=None):
     # Resolve names independently of binding flags and market availability.
     items = public_rows("items", ids)
     missing = [i for i in ids if not items.get(i, {}).get("name")]
@@ -108,6 +135,9 @@ def batch(ids):
     resolved, tradable = {}, {}
     for i, count in ids.items():
         item = items.get(i, {})
+        icon = item.get("icon")
+        if icons is not None and isinstance(icon, str) and icon.startswith("https://render.guildwars2.com/file/"):
+            icons[i] = icon
         name = item.get("name")
         flags = item.get("flags")
         if not isinstance(name, str) or not name.strip():
@@ -120,7 +150,8 @@ def batch(ids):
         elif "AccountBound" in flags or "SoulbindOnAcquire" in flags:
             resolved[i] = (name, [], "Bound item")
         else:
-            tradable[i] = count
+            if count:
+                tradable[i] = count
             resolved[i] = (name, [], "Price unavailable")
 
     for start in range(0, len(tradable), 25):
@@ -145,23 +176,28 @@ def batch(ids):
     return resolved
 
 
-def scan(sources, key):
-    warnings, stacks = [], {}
-    for source in sources:
+def scan(sources, key, characters=()):
+    warnings, stacks, owned = [], {}, {}
+    if characters and not set(characters).issubset(roster(key)):
+        raise WalletError("Character list changed. Reload characters for this key.")
+    for source in [*sources, *("char:" + name for name in characters)]:
         check_running()
         try:
-            stacks[source] = holdings(source, key)
+            rows = (get("account/" + source, key) if source in SOURCES
+                    else bag_items(source[5:], key))
+            owned[source], stacks[source] = holdings(rows)
         except WalletError as exc:
-            warnings.append(SOURCES[source] + " · " + str(exc))
+            warnings.append(SOURCES.get(source, source[5:]) + " · " + str(exc))
     if not stacks:
         raise WalletError(" ".join(warnings))
     totals = sum(stacks.values(), Counter())
-    ids = sorted(totals)
+    ids = sorted(set().union(*owned.values()))
     chunks = [{i: totals[i] for i in ids[j:j+100]} for j in range(0, len(ids), 100)]
+    icons = {}
     info = {}
     with _submit_lock:
         check_running()
-        pending = [_pool.submit(batch, chunk) for chunk in chunks]
+        pending = [_pool.submit(batch, chunk, icons) for chunk in chunks]
     try:
         for future in pending:
             info.update(future.result())
@@ -173,10 +209,21 @@ def scan(sources, key):
         warnings.append(f"Item details unavailable for {missing} item types. Retry the scan later.")
     if any(reason == "Price unavailable" for _, _, reason in info.values()):
         warnings.append("Some prices are unavailable. Unpriced items are excluded.")
-    return dict(warnings=warnings, rows=[
-        dict(id=i, name=info[i][0], bids=info[i][1], reason=info[i][2],
-             bank=stacks.get("bank", {}).get(i, 0), materials=stacks.get("materials", {}).get(i, 0))
-        for i in ids])
+    def positions(groups, i):
+        return {k: counts[i] for k, counts in groups.items() if counts[i]}
+
+    finder, sales = [], []
+    for i in ids:
+        name, bids, reason = info[i]
+        counts = positions(owned, i)
+        bound = sum(counts.values()) - totals[i] if reason != "Bound item" else sum(counts.values())
+        finder.append(dict(id=i, name=name, icon=icons.get(i), locations=counts, bound=bound))
+        if totals[i] and reason != "Bound item":
+            sales.append(dict(id=i, name=name, bids=bids, reason=reason,
+                              bank=stacks.get("bank", {}).get(i, 0),
+                              materials=stacks.get("materials", {}).get(i, 0),
+                              locations=positions(stacks, i)))
+    return dict(warnings=warnings, rows=sales, finder=finder, characters=list(characters))
 
 
 def valid_rule(value):

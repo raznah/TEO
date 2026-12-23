@@ -155,3 +155,6 @@ Next release · Add optional character bag scans alongside Bank and Material Sto
 ## Phase 14.1 · Inventory review
 Alpha.4 was published from 66a9de7 and Daniel verified the alpha.3 upgrade. The local process keeps up to eight scans in memory. Tab storage holds a random reference and view preferences. Restore reads current protection rules without a GW2 request. No API key is cached with a review. Clear, source changes and account switches invalidate access. Character bags remain separate future work.
 Track activity-specific copyable waypoint codes, multiple route stops, a comprehensive wallet and item currency catalogue, and in-game guides in the roadmap.
+
+## Phase 14.2 · Character inventories and Item Finder
+Character bags are opt-in in Inventory. Load character names on request and scan selected characters only. Item Finder includes bound holdings and uses the existing review cache. Selling Suggestions uses unbound quantities across all selected sources and applies each reserve once. No equipped gear or shared slots. Character names and holdings stay in the local review, not browser storage. Reload the roster to add unselected names after navigation.

@@ -13,3 +13,16 @@
 #sort{width:auto;max-width:100%;margin:0}
 .stock .net-value{color:#ffda80;font-weight:600}
 .stock .reserved{color:#a7e8dc}
+#views{margin:1rem 0}
+#views [aria-pressed=true]{color:#181a1d;background:#ffda80}
+#place{width:auto;max-width:100%;margin:0}
+#matches{max-height:55vh;overflow:auto}
+.holding{display:flex;align-items:center;gap:.8rem;border-top:1px solid #485356;padding:.75rem 0}
+.holding div{flex:1;overflow-wrap:anywhere}
+.holding p{margin:.15rem 0;font-size:.92rem}
+.holding b{color:#ffda80}
+#all-label{margin-left:.8rem}
+#characters{max-height:16rem;overflow:auto;margin:.7rem 0}
+@media(max-width:550px){#place{width:100%}.holding{flex-wrap:wrap}.holding b{width:100%}}
+#all-chars{width:auto;display:inline-block;accent-color:#72cab7}
+#all-label[hidden],#finder[hidden],#views[hidden],#review[hidden],#sales[hidden]{display:none}
