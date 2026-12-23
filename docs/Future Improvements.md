@@ -145,3 +145,11 @@ Let players opt into local feedback after each activity. Ask whether they enjoye
 - 13.1.1 schedules Chak Gerent, Octovine and Shadow Behemoth, with optional missed-event replanning.
 - 13.1.2 adds synchronized browser defaults and an explicit Planner save action.
 - 13.1.3 adds a Kourna sample and partial loot models for Silverwastes, Dragonfall and Drizzlewood. Full RIBA, southern push and Volatile Magic route yields still need comparable samples.
+
+### Currency coverage after 14.4
+
+Wallet lists public API currencies and preserves unknown IDs. Item Finder covers six Season 3 items, six Season 4 items and Eternal Ice Shards. Extend item coverage, verify retired currencies, add curated acquisition and spending routes, and only price conversions with validated costs and market data. Public API descriptions alone do not establish profit or content ownership.
+
+## Before wider public testing · Simplicity pass
+
+Review every tab with a first-time player and a returning player. Keep one primary task and its result visible. Move setup into Advanced Settings, put explanations and fine controls behind clear labels, and remember useful choices. Run safe calculations in the background. Keep account scans opt-in, show freshness and failures, and make retries easy. Check mobile layouts, keyboard navigation and the time it takes to start playing. Preserve access to detailed breakdowns without making them required reading.

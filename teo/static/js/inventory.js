@@ -32,13 +32,21 @@
     }
     el('find-view').onclick = () => switchView(true);
     el('sell-view').onclick = () => switchView(false);
+    const mapOnly = el('map-only');
+    const seasons = JSON.parse(mapOnly.dataset.seasons);
+    const resetSeasonSearch = window.bindSeasonFilter(el('find'), mapOnly, findItems);
     function findItems() {
         const query = el('find').value.trim().toLowerCase();
+        const searched = window.mapSeason(query);
+        const filter = searched || mapOnly.value;
         const place = el('place').value;
         const matches = el('matches');
         matches.replaceChildren();
         for (const item of holdings) {
-            if (!item.name.toLowerCase().includes(query) && !String(item.id).includes(query)) continue;
+            if (filter && (filter === 'items' ? !seasons[item.id] : seasons[item.id] !== filter)) continue;
+            if (!searched) {
+                if (!item.name.toLowerCase().includes(query) && !String(item.id).includes(query)) continue;
+            }
             const entries = Object.entries(item.locations);
             const total = entries.reduce((sum, [,n]) => sum+n, 0);
             const visible = entries.filter(([id]) => !place || id === place);
@@ -62,7 +70,7 @@
         el('found').textContent = matches.childElementCount ?
             fmt(matches.childElementCount) + ' item types · Totals include all scanned locations.' : 'No matching items.';
     }
-    el('find').oninput = el('place').onchange = findItems;
+    el('place').onchange = findItems;
     function drawRoster(names, chosen) {
         el('characters').replaceChildren();
         for (const name of names) {
@@ -116,6 +124,8 @@
         holdings = [];
         el('matches').replaceChildren();
         el('place').replaceChildren();
+        resetSeasonSearch();
+        mapOnly.value = '';
         el('find').value = '';
         el('views').hidden = el('finder').hidden = true;
         generation++;
@@ -136,13 +146,13 @@
     }
     const sourceKey = 'teo.inventory.sources.v1';
     const reviewKey = 'teo.inventory.review.v1';
-    let review;
+    let review, oneTimeReview;
     function rememberReview() {
         if (!review) return;
         try {
             sessionStorage.setItem(reviewKey, JSON.stringify({
-                review, sales:!editing && Boolean(el('total').textContent),
-                finder:!el('finder').hidden, query:el('find').value, place:el('place').selectedIndex,
+                review, oneTime:oneTimeReview, sales:!editing && Boolean(el('total').textContent),
+                mapFilter:mapOnly.value, finder:!el('finder').hidden, query:el('find').value, place:el('place').selectedIndex,
                 search:el('search').value, sort:el('sort').value, scroll:el('items').scrollTop
             }));
         } catch { el('warnings').textContent = 'This tab cannot remember the review.'; }
@@ -172,9 +182,11 @@
             el('place').add(new Option(placeName(id), id));
         }
         el('place').selectedIndex = saved?.place || 0;
+        mapOnly.value = saved?.mapFilter || (saved?.mapOnly ? 'items' : '');
         el('find').value = saved?.query || '';
         findItems();
         rules = result.rules;
+        oneTimeReview = Boolean(result.oneTime);
         review = saved?.review || result.review;
         warnings = result.warnings.join(' ');
         el('warnings').textContent = warnings;

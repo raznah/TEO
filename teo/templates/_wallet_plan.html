@@ -10,6 +10,9 @@ Spend {{ "{:,}".format(p.spend) }} {{ currency(p.row.currency) }}{% if p.row.key
 <p>Upfront cost <strong>{{ money(cost) }}</strong> · Unspent above reserve <strong>{{ money(left) }}</strong></p>
 <p class="hint">One feasible plan, trying each starting trade then prioritizing net per coin spent. No reinvestment. Other combinations may earn more. Cards below rank independent alternatives by total net.</p>
 {% else %}
+{% for row in options if row.zone and row.unit is not none %}
+<span hidden data-box="{{ row.currency }}" data-price="{{ row.magic_price }}" data-fee="{{ row.coin_price }}" data-unit="{{ row.unit }}" data-budget="{{ spendable }}">{{ row.title }} · {{ row.vendor }} · {{ row.magic_price }} magic + {{ money(row.coin_price) }} → {{ money(row.unit) }} estimated net per box after costs and fees ({{ checked }})</span>
+{% endfor %}
 <small>SCOUT &nbsp; / &nbsp; BEST SINGLE OPTION</small>
 {% if best %}
 <h2>{{ best.qty }} × {{ best.title }} · {{ money(best.net) }} estimated net</h2>
@@ -53,7 +56,7 @@ Spend {{ "{:,}".format(p.spend) }} {{ currency(p.row.currency) }}{% if p.row.key
 {% if restricted %}
 <details class="other">
 <summary>Other opportunities ({{ restricted|length }}) · Missing selections</summary>
-<p>These estimates are excluded from Scout’s ranking. Use Content access above to select the required expansions and seasons.</p>
+<p>These estimates are excluded from Scout’s ranking. Use Advanced Settings to select the required expansions and seasons.</p>
 <div class="cards">{% for row in restricted %}{{ card(row, True) }}{% endfor %}</div>
 </details>
 {% endif %}

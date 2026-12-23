@@ -8,27 +8,26 @@
     focus.addEventListener('change', syncIcon);
     window.addEventListener('pageshow', syncIcon);
     let active;
-    const choices = [...document.querySelectorAll('.content-choice')];
     const storageKey = 'teo.wallet.content.v1';
-    const selected = () => choices.filter(box => box.checked).map(box => box.value);
-    const storageWarning = () => {
-        field('selection').textContent = 'Browser storage unavailable. Your choices apply to this page only.';
-    };
-    try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        for (const box of choices) box.checked = Array.isArray(saved) && saved.includes(box.value);
-    } catch { storageWarning(); }
-    function changed() {
+    function selected() {
         try {
-            localStorage.setItem(storageKey, JSON.stringify(selected()));
-        } catch { storageWarning(); }
-        calculate();
+            const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            return Array.isArray(saved) ? saved : [];
+        } catch { return []; }
     }
+    const directory = field('directory') ? window.currencyDirectory(selected) : null;
+    window.addEventListener('storage', event => {
+        if (event.key === storageKey || event.key === null) {
+            directory?.render();
+            if (!field('refresh').disabled) calculate();
+        }
+    });
     const reset = () => {
         active?.abort();
         active = undefined;
         busy(false);
         results.replaceChildren();
+        directory?.prices();
     };
     async function post(url, data) {
         active = new AbortController();
@@ -63,44 +62,42 @@
         try {
             const html = await post('plan', data);
             results.innerHTML = html;
+            directory?.prices();
         } catch (error) {
             if (error.name !== 'AbortError') results.textContent = error.message;
         }
     }
     function busy(value) {
-        for (const group of document.querySelectorAll('.access fieldset')) group.disabled = value;
-        for (const id of ['load', 'once', 'refresh', 'forget', 'restore']) field(id).disabled = value;
+        for (const id of ['once', 'refresh']) field(id).disabled = value;
     }
     async function sync(action, automatic = false) {
         const token = field('token');
-        const importing = action === 'connect' || action === 'import';
+        const importing = action === 'import';
         if (importing && !token.value.trim()) {
             status.textContent = 'Enter a new API key first.';
             return;
         }
         reset();
         busy(true);
-        status.textContent = action === 'forget' ? 'Removing key…' : 'Reading wallet…';
-        const pending = post(action, {key: importing ? token.value.trim() : undefined});
+        status.textContent = 'Reading wallet…';
+        const pending = post(action, {catalogue: Boolean(directory), key: importing ? token.value.trim() : undefined});
         token.value = '';
         try {
             const response = await pending;
+            if (action !== 'refresh') directory?.forgetScan();
             if (action !== 'refresh' && typeof BroadcastChannel === 'function') {
                 const channel = new BroadcastChannel('teo.inventory.rules');
                 channel.postMessage('account');
                 channel.close();
             }
-            if (action === 'forget') {
-                clear();
-                status.textContent = 'Saved key removed from this PC.';
-                return;
-            }
             if (response.saved === false) {
-                status.textContent = automatic ? '' : 'No key saved. Use Save & import first.';
+                status.textContent = 'Set up a key in Advanced Settings or enter balances manually.';
                 return;
             }
             const wallet = action === 'import' ? response : response.balances;
+            directory?.update(wallet.amounts);
             for (const [key, value] of Object.entries(wallet)) {
+                if (key === 'amounts') continue;
                 if (key === 'coin') {
                     field('coin-g').value = Math.floor(value / 10000);
                     field('coin-s').value = Math.floor(value / 100) % 100;
@@ -109,7 +106,7 @@
                     field(key).value = value;
                 }
             }
-            const source = {connect: 'Key saved · Account, Wallet and Inventories verified', import: 'One-time import', refresh: 'Saved wallet refreshed'};
+            const source = {import: 'One-time import', refresh: 'Saved wallet refreshed'};
             status.textContent = source[action] + ' · ' + new Date().toLocaleTimeString();
             await calculate();
         } catch (error) {
@@ -118,15 +115,17 @@
             busy(false);
         }
     }
-    for (const box of choices) box.onchange = changed;
-    field('restore').onclick = () => {
-        for (const box of choices) box.checked = false;
-        changed();
-    };
-    field('load').onclick = () => sync('connect');
     field('once').onclick = () => sync('import');
     field('refresh').onclick = () => sync('refresh');
-    field('forget').onclick = () => sync('forget');
+    if (typeof BroadcastChannel === 'function') {
+        const channel = new BroadcastChannel('teo.inventory.rules');
+        channel.onmessage = event => {
+            if (event.data === 'account') {
+                clear();
+                status.textContent = 'Account changed. Refresh wallet to reload balances.';
+            }
+        };
+    }
     results.addEventListener('click', async event => {
         const button = event.target.closest('[data-copy]');
         if (!button) return;
@@ -140,6 +139,7 @@
     form.oninput = () => { reset(); status.textContent = 'Balances edited. Compare again to refresh.'; };
     function clear() {
         reset();
+        directory?.update(null);
         form.reset();
         syncIcon();
         field('token').value = '';
@@ -147,7 +147,7 @@
     }
     field('clear').onclick = () => {
         clear();
-        status.textContent = 'Balances cleared. Use Forget key to remove a saved key.';
+        status.textContent = 'Balances cleared. Manage your key in Advanced Settings.';
     };
     window.addEventListener('pageshow', () => sync('refresh', true));
     window.addEventListener('pagehide', clear);

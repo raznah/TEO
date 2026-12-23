@@ -161,3 +161,15 @@ Character bags are opt-in in Inventory. Load character names on request and scan
 
 ## Phase 14.3 · Planner travel
 Planner cards show starting waypoints with copy buttons or contextual directions. Vendor stops reuse Exchange links. See docs/Planner travel.md. No changes to prices, access checks or scheduling. The comprehensive currency catalogue remains planned for Phase 14.4.
+
+## Phase 14.4 · Currency catalogue
+
+Wallet keeps imported amounts by ID in page memory, separate from manual comparisons. Public GW2 currency metadata refreshes when the catalogue opens, with bundled names and icon URLs as fallback. Inventory filters 13 Living World map items from the current opt-in scan. Exchange pricing remains limited to the existing eight currencies. No additional key permissions.
+
+## Phase 14.4.1 · Map currency guides
+
+Wallet uses a same-tab review token for map totals only. Missing or partial scans keep unknown amounts distinct from zero. One-time imports stay labelled separately. Season 3 and 4 items follow episode order. The catalogue shows yield ranges and existing vendor estimates per box, without adding hypothetical proceeds to wallet balances. Check each item's GW2 Wiki acquisition, contents and currency tables before changing the guide data. Eternal Ice needs a vendor trade and Karma.
+
+## Phase 14.4.2 · Wallet cleanup
+
+Advanced Settings owns API key management and content access. Wallet keeps one-time imports, remembers the catalogue filter and refreshes inventory only on request. The latest saved-key review determines character selections. Conversion totals use whole boxes and show the gold budget separately. Before wider testing, simplify every tab while retaining detailed capabilities and explicit permissions.

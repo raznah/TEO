@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ "Exchange" if trading else "Wallet" }} · TEO</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/wallet.css') }}">
+{% if not trading %}<script defer src="/static/js/map_seasons.js"></script>
+<script defer src="/static/js/currencies.js"></script>{% endif %}
 <script defer src="{{ url_for('static', filename='js/wallet.js') }}"></script>
 <link rel="stylesheet" href="/static/css/navigation.css">
 <script defer src="/static/js/navigation.js"></script>
@@ -14,27 +16,36 @@
 <main>
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>{{ "Currency exchange" if trading else "Wallet opportunities" }}</h1></div>
 <button id="clear">Clear balances</button></header>
-<p>See what you could sell with the currencies you already own. Wallet refresh reads balances only.</p>
-{% if trading %}<p class="hint">Compare sales and build one spending plan. TEO never makes purchases. Manage your saved key in <a href="/wallet">Wallet</a>.</p>{% endif %}
-<section class="connect" id="api-key">
-{% if trading %}<details><summary>Import a different wallet once</summary>{% endif %}<div><h2>Guild Wars 2 account</h2>
-<p>Create an <a href="https://account.arena.net/applications" target="_blank" rel="noopener noreferrer">ArenaNet API key ↗</a> with <strong>Account, Wallet and Inventories</strong> to save it. Wallet-only keys still work for Import once and existing balance refreshes. Or skip this step and enter amounts below.</p>
-<div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="Paste a new API key"><button id="load" {% if trading %}hidden{% endif %}>Save &amp; import</button><button id="once">Import once</button></div>
-<p class="hint" {% if trading %}hidden{% endif %}>Save stores one verified key in Windows Credential Manager for this Windows user. Opening Wallet refreshes your balances automatically. Import once leaves any saved key unchanged.</p>
-</div>{% if trading %}</details>{% endif %}<div class="inline"><button id="refresh">Refresh saved wallet</button><button id="forget" {% if trading %}hidden{% endif %}>Forget key</button></div>
-<div id="status" role="status"></div>
-</section>
-<section class="inventory-link">
-<small>Scout · Optional</small>
-<h2><a href="/settings#account">Account capabilities →</a></h2>
-<p class="hint">Add Unlocks for mounts, Progression for masteries or Characters for your roster. These extra permissions are optional. Manage your saved equipment even without a key.</p>
-</section>
-<section class="inventory-link">
-<small>SCOUT · OPTIONAL</small>
-<h2><a href="/wallet/inventory">Review Bank and Material Storage →</a></h2>
-<p class="hint">Both sources start off. Saving a key never starts a scan. Protect crafting materials before reviewing sales.</p>
-</section>
-{% include '_content_access.html' %}
+<div class="inline">
+<button class="primary" id="refresh">Refresh wallet</button>
+{% if not trading %}<button id="refresh-items" disabled>Refresh inventory</button>
+<a href="/wallet/inventory">Choose sources</a>{% endif %}
+<a href="/settings#account">API key</a>
+<a href="/settings#content-access">Content access</a>
+</div>
+<p class="hint" id="status" role="status"></p>
+{% if not trading %}<p class="hint" id="inventory-status" role="status"></p>{% endif %}
+<details class="other"><summary>Import a different wallet once</summary>
+<p class="hint">Use a key with Wallet access. Importing clears inventory reviews and leaves your saved key unchanged.</p>
+<div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="One-time API key"><button id="once">Import once</button></div>
+</details>
+{% if not trading %}
+<section class="connect" id="directory" data-index='{{ catalogue|tojson }}'>
+<details class="other" open>
+<summary>Currency catalogue · <span id="currency-count">Wallet and map items</span></summary>
+<p id="currency-note" class="hint"></p>
+<div class="inline">
+<input type="search" id="currency-query" aria-label="Find a currency" placeholder="Currency, ID, map or season (e.g. LW4)">
+<select id="currency-view" aria-label="Catalogue filter">
+<option value="wallet">All wallet currencies</option><option value="held">Positive balances</option>
+<option value="exchange">Exchange supported</option>
+{% include '_map_seasons.html' %}
+<option value="access">Map currencies · selected seasons</option>
+</select></div>
+<p class="hint" id="currency-info" role="status"></p>
+<div id="currency-list" tabindex="0" role="region" aria-label="Currency results"></div>
+</details></section>
+{% endif %}
 {% macro coins(id, title) %}
 <fieldset class="coins">
 <legend>{{ title }}</legend>
@@ -46,6 +57,7 @@
 {% endfor %}
 </fieldset>
 {% endmacro %}
+{% if not trading %}<details class="other"><summary>Adjust balances, reserve and comparison options</summary>{% endif %}
 <form id="balances" data-mode="{{ 'exchange' if trading else 'wallet' }}">
 <div class="grid">
 {% from "_currency.html" import currency %}
@@ -71,6 +83,6 @@
 </details>
 {% else %}<p><a href="/exchange">Compare all eight currencies in Exchange →</a></p>{% endif %}
 <p class="hint">Daily purchases and your preferred gold reserve are manual. Leave zero if none.</p>
-</form>
+</form>{% if not trading %}</details>{% endif %}
 <div id="results" aria-live="polite"></div>
 </main></body></html>

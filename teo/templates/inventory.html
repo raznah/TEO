@@ -4,6 +4,7 @@
 <title>Inventory · TEO</title>
 <link rel="stylesheet" href="/static/css/wallet.css">
 <link rel="stylesheet" href="/static/css/inventory.css">
+<script defer src="/static/js/map_seasons.js"></script>
 <script defer src="/static/js/inventory.js"></script>
 <link rel="stylesheet" href="/static/css/navigation.css">
 <script defer src="/static/js/navigation.js"></script>
@@ -26,7 +27,7 @@
 <label id="all-label" hidden><input type="checkbox" id="all-chars"> Select all listed characters</label>
 <div id="characters" class="checks"></div>
 </div>
-<p class="hint">A blank key uses the credential saved in <a href="/wallet">Wallet</a> with Inventories permission, or enter a one-time Account + Inventories key below. A one-time key never replaces your saved key.</p>
+<p class="hint">A blank key uses the credential saved in <a href="/settings#account">Advanced Settings</a> with Inventories permission, or enter a one-time Account + Inventories key below. A one-time key never replaces your saved key.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" placeholder="Optional one-time API key" aria-label="One-time API key"><button class="primary" id="scan" disabled>Scan selected sources</button></div>
 </section>
 <p id="status" role="status"></p><p id="warnings" role="alert"></p>
@@ -37,7 +38,12 @@
 <section id="finder" class="connect" hidden>
 <h2>Where is my item?</h2>
 <p class="hint">Includes bound items. Search and filter your last scan without rescanning.</p>
-<div class="inline"><input type="search" id="find" aria-label="Find by name or ID" placeholder="Item name or ID">
+<label>Item type or Living World season
+<select id="map-only" data-seasons='{{ item_currencies|tojson }}'>
+<option value="">All items</option>
+{% include '_map_seasons.html' %}
+</select></label>
+<div class="inline"><input type="search" id="find" aria-label="Find by name or ID" placeholder="Item name, ID or season (e.g. LW4)">
 <select id="place" aria-label="Filter by location"></select></div>
 <p id="found" role="status"></p><div id="matches"></div>
 </section>

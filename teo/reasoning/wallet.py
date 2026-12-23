@@ -42,6 +42,7 @@ def plan(wallet, bids, wintersday=False, gifts_used=0, agents_used=0, reserve=0,
         qty = min(wallet[currency] // price, spendable // fee)
         option(label, title, place, qty, price * qty, fee, YIELDS[kind]["items"],
                YIELDS[kind]["source"], f"{price:,} magic + {money(fee)} each. Open and sell the materials.", zone)
+        options[-1].update(magic_price=price, coin_price=fee)
     if wintersday:
         balance = wallet["karma"]
         qty = 0

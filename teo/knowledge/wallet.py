@@ -31,7 +31,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def read_wallet(key):
+def read_wallet(key, *, catalogue=False):
     if not isinstance(key, str) or not 10 <= len(key) <= 1024 or not key.isascii() or not all(
             c.isalnum() or c in '-._' for c in key):
         raise WalletError("Check the API key format.")
@@ -42,8 +42,15 @@ def read_wallet(key):
         if not isinstance(rows, list) or not rows:
             raise ValueError()
         result = dict.fromkeys(FIELDS.values(), 0)
+        amounts = {}
         seen = False
         for row in rows:
+            if catalogue:
+                number, amount = row["id"], row["value"]
+                if (type(number) is not int or number <= 0 or number in amounts
+                        or type(amount) is not int or not 0 <= amount < 2**53):
+                    raise ValueError()
+                amounts[number] = amount
             if row["id"] in FIELDS:
                 value = row["value"]
                 if type(value) is not int or value < 0:
@@ -52,6 +59,8 @@ def read_wallet(key):
                 seen = True
         if not seen:
             raise ValueError()
+        if catalogue:
+            result["amounts"] = amounts
         return result
     except HTTPError as exc:
         if exc.code in (400, 401, 403):

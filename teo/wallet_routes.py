@@ -1,7 +1,7 @@
 """Loopback-only wallet view using per-user Windows credentials."""
 from flask import Blueprint, abort, jsonify, render_template, request
 from teo.knowledge.festivals import get_current_festival
-from teo.knowledge import wallet, wallet_key, inventory
+from teo.knowledge import wallet, wallet_key, inventory, currency_index
 from threading import Lock
 from secrets import token_urlsafe
 from time import time
@@ -62,9 +62,20 @@ def seasonal():
     return (get_current_festival() or {}).get("id") == "wintersday"
 
 
+@bp.get("/currencies")
+def currency_metadata():
+    return jsonify(rows=currency_index.catalogue())
+
+
+def _read_balances(key, data):
+    if isinstance(data, dict) and data.get("catalogue") is True:
+        return wallet.read_wallet(key, catalogue=True)
+    return wallet.read_wallet(key)
+
+
 @bp.get("")
 def index():
-    return render_template("wallet.html", currencies=wallet.CURRENCIES, wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
+    return render_template("wallet.html", catalogue=currency_index.INDEX, currencies=wallet.CURRENCIES, wintersday=seasonal(), expansions=wallet.EXPANSIONS, seasons=wallet.SEASONS)
 
 
 @bp.post("/import")
@@ -72,7 +83,7 @@ def balances():
     data = request.get_json()
     try:
         key = data.get("key") if isinstance(data, dict) else None
-        values = wallet.read_wallet(key)
+        values = _read_balances(key, data)
         with _key_lock:
             _invalidate_reviews()
         return jsonify(values)
@@ -97,7 +108,7 @@ def saved_wallet():
             key = data.get("key") if connecting else wallet_key.read()
             if key is None and not connecting:
                 return jsonify(saved=False)
-            balances = wallet.read_wallet(key)
+            balances = _read_balances(key, data)
             if connecting:
                 inventory.verify_permissions(key)
                 wallet_key.save(key)
@@ -141,7 +152,7 @@ def estimate():
 
 @bp.get("/inventory")
 def review_inventory():
-    return render_template("inventory.html")
+    return render_template("inventory.html", item_currencies={row["id"]: row["season"] for row in currency_index.INDEX["items"]})
 
 
 @bp.post("/inventory")
@@ -159,6 +170,17 @@ def inventory_action():
             return jsonify(rules=inventory.rules((i, value)))
         sources = data.get("sources", [])
         names = data.get("characters", [])
+        repeat = data.get("action") == "refreshMap"
+        previous = None
+        if repeat:
+            if "key" in data or names or not isinstance(data.get("review"), str):
+                return jsonify(error="Choose inventory sources again."), 400
+            with _key_lock:
+                previous = _reviews.get(data["review"])
+                if (not previous or previous[0] != sources or previous[1]["oneTime"]):
+                    return jsonify(error="Refresh these sources in Inventory first."), 409
+                names = previous[1]["characters"]
+                data["action"] = "scan"
         if data.get("action") != "roster" and (
                 data.get("action") != "scan" or not isinstance(sources, list)
                 or not isinstance(names, list) or not (sources or names) or len(names) > 128
@@ -168,10 +190,12 @@ def inventory_action():
                 or len(set(sources)) != len(sources)):
             return jsonify(error="Select storage or characters to scan."), 400
         with _key_lock:
+            if repeat and _reviews.get(data["review"]) is not previous:
+                return jsonify(error="Review changed. Open Inventory again."), 409
             generation = _account_generation
             key = data["key"] if "key" in data else wallet_key.read()
         if not isinstance(key, str) or not key:
-            return jsonify(error="Save a key in Wallet or enter a one-time inventory key."), 400
+            return jsonify(error="Save a key in Advanced Settings or enter a one-time inventory key."), 400
         if data["action"] == "roster":
             return jsonify(characters=inventory.roster(key))
         result = inventory.scan(sources, key, names) if names else inventory.scan(sources, key)
@@ -179,12 +203,18 @@ def inventory_action():
         with _key_lock:
             if generation != _account_generation:
                 return jsonify(error="Account changed. Scan again."), 409
+            if repeat:
+                if _reviews.get(data["review"]) is not previous:
+                    return jsonify(error="Review changed. Open Inventory again."), 409
+                _reviews.pop(data["review"])
             token = token_urlsafe(24)
             result.update(checked=int(time()*1000), oneTime="key" in data)
             # Bound memory when tabs are closed without an explicit clear.
             if len(_reviews) >= 8:
                 _reviews.pop(next(iter(_reviews)))
             _reviews[token] = (sources, result)
+        if repeat:
+            return jsonify(review=token)
         return jsonify(**result, review=token, rules=rules)
     except wallet.WalletError as exc:
         return jsonify(error=str(exc)), 400
@@ -205,6 +235,12 @@ def cached_review():
         record = _reviews.get(token)
         if not record or record[0] != data.get("sources"):
             return jsonify(error="Review expired. Scan selected sources again."), 410
+        if data.get("mapOnly") is True:
+            scan = record[1]
+            counts = {row["id"]: sum(row["locations"].values()) for row in scan["finder"]
+                      if row["id"] in currency_index.ITEM_IDS}
+            return jsonify(counts=counts, partial=scan.get("partial", False),
+                           checked=scan["checked"], oneTime=scan["oneTime"], characterCount=len(scan.get("characters", [])))
         try:
             return jsonify(**record[1], rules=inventory.rules())
         except (wallet.WalletError, OSError):
@@ -244,7 +280,7 @@ def read_capabilities():
             with _key_lock:
                 key = wallet_key.read()
         if not isinstance(key, str) or not key:
-            return jsonify(error='Save a key in Wallet or enter a one-time key.'), 400
+            return jsonify(error='Save a key in Advanced Settings or enter a one-time key.'), 400
         sections = account.scan(key, requested)
         return jsonify(sections=sections, fishing=fishing_summary(sections))
     except (wallet.WalletError, ValueError):

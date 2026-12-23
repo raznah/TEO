@@ -32,9 +32,16 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(plan(self.data, self.bids)["best"]["zone"], "istan")
 
     def test_choices(self):
-        page = create_app().test_client().get("/wallet").data
+        client = create_app().test_client()
+        for path in ("/wallet", "/exchange"):
+            view = client.get(path).data
+            self.assertNotIn(b'class="content-choice"', view)
+            self.assertIn(b'/settings#content-access', view)
+            self.assertIn(b'/settings#account', view)
+            self.assertNotIn(b'id="forget"', view)
+        page = client.get("/settings").data
         self.assertEqual(page.count(b'class="content-choice"'), 11)
-        self.assertNotIn(b"checked=", page)
+        self.assertNotIn(b'class="content-choice" checked', page)
 
     @patch.object(wallet, "read_wallet", return_value={"coin": 5})
     @patch.object(wallet, "build_opener")

@@ -190,6 +190,7 @@ def scan(sources, key, characters=()):
             warnings.append(SOURCES.get(source, source[5:]) + " · " + str(exc))
     if not stacks:
         raise WalletError(" ".join(warnings))
+    partial = bool(warnings)
     totals = sum(stacks.values(), Counter())
     ids = sorted(set().union(*owned.values()))
     chunks = [{i: totals[i] for i in ids[j:j+100]} for j in range(0, len(ids), 100)]
@@ -223,7 +224,7 @@ def scan(sources, key, characters=()):
                               bank=stacks.get("bank", {}).get(i, 0),
                               materials=stacks.get("materials", {}).get(i, 0),
                               locations=positions(stacks, i)))
-    return dict(warnings=warnings, rows=sales, finder=finder, characters=list(characters))
+    return dict(partial=partial, warnings=warnings, rows=sales, finder=finder, characters=list(characters))
 
 
 def valid_rule(value):
