@@ -85,6 +85,11 @@
         token.value = '';
         try {
             const response = await pending;
+            if (action !== 'refresh' && typeof BroadcastChannel === 'function') {
+                const channel = new BroadcastChannel('teo.inventory.rules');
+                channel.postMessage('account');
+                channel.close();
+            }
             if (action === 'forget') {
                 clear();
                 status.textContent = 'Saved key removed from this PC.';

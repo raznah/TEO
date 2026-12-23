@@ -3,8 +3,21 @@ from flask import Blueprint, abort, jsonify, render_template, request
 from teo.knowledge.festivals import get_current_festival
 from teo.knowledge import wallet, wallet_key, inventory
 from threading import Lock
+from secrets import token_urlsafe
+from time import time
 
 _key_lock = Lock()
+# Guarded by _key_lock. Keep only scan output, never keys or protection rules.
+_reviews = {}
+_account_generation = 0
+
+
+def _invalidate_reviews():
+    global _account_generation
+    _account_generation += 1
+    _reviews.clear()
+
+
 from teo.reasoning.wallet import money, plan
 
 bp = Blueprint("wallet", __name__, url_prefix="/wallet")
@@ -60,6 +73,8 @@ def balances():
     try:
         key = data.get("key") if isinstance(data, dict) else None
         values = wallet.read_wallet(key)
+        with _key_lock:
+            _invalidate_reviews()
         return jsonify(values)
     except wallet.WalletError as exc:
         return jsonify(error=str(exc)), 400
@@ -76,6 +91,7 @@ def saved_wallet():
         try:
             if request.path.endswith("/forget"):
                 wallet_key.forget()
+                _invalidate_reviews()
                 return jsonify(saved=False)
             connecting = request.path.endswith("/connect")
             key = data.get("key") if connecting else wallet_key.read()
@@ -85,6 +101,7 @@ def saved_wallet():
             if connecting:
                 inventory.verify_permissions(key)
                 wallet_key.save(key)
+                _invalidate_reviews()
             return jsonify(saved=True, balances=balances)
         except wallet.WalletError as exc:
             return jsonify(error=str(exc)), 400
@@ -145,19 +162,46 @@ def inventory_action():
                 or not all(isinstance(s, str) and s in inventory.SOURCES for s in sources)
                 or len(set(sources)) != len(sources)):
             return jsonify(error="Select Bank, Material Storage or both."), 400
-        if "key" in data:
-            key = data["key"]
-        else:
-            with _key_lock:
-                key = wallet_key.read()
+        with _key_lock:
+            generation = _account_generation
+            key = data["key"] if "key" in data else wallet_key.read()
         if not isinstance(key, str) or not key:
             return jsonify(error="Save a key in Wallet or enter a one-time inventory key."), 400
         result = inventory.scan(sources, key)
-        return jsonify(**result, rules=inventory.rules())
+        rules = inventory.rules()
+        with _key_lock:
+            if generation != _account_generation:
+                return jsonify(error="Account changed. Scan again."), 409
+            token = token_urlsafe(24)
+            result.update(checked=int(time()*1000), oneTime="key" in data)
+            # Bound memory when tabs are closed without an explicit clear.
+            if len(_reviews) >= 8:
+                _reviews.pop(next(iter(_reviews)))
+            _reviews[token] = (sources, result)
+        return jsonify(**result, review=token, rules=rules)
     except wallet.WalletError as exc:
         return jsonify(error=str(exc)), 400
     except (OSError, UnicodeError):
         return jsonify(error="Saved key unavailable. Try a one-time inventory key."), 503
+
+
+@bp.post("/inventory/review")
+def cached_review():
+    data = request.get_json()
+    token = data.get("review") if isinstance(data, dict) else None
+    if not isinstance(token, str):
+        return jsonify(error="Invalid review."), 400
+    with _key_lock:
+        if data.get("discard") is True:
+            _reviews.pop(token, None)
+            return jsonify(cleared=True)
+        record = _reviews.get(token)
+        if not record or record[0] != data.get("sources"):
+            return jsonify(error="Review expired. Scan selected sources again."), 410
+        try:
+            return jsonify(**record[1], rules=inventory.rules())
+        except (wallet.WalletError, OSError):
+            return jsonify(error="Check protection rules before restoring this review."), 503
 
 
 @exchange_bp.get('/settings')

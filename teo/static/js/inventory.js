@@ -20,6 +20,7 @@
     }
     function reset() {
         generation++;
+        el('scan').textContent = 'Scan selected sources';
         pending?.abort();
         rows = [];
         rules = {};
@@ -34,6 +35,63 @@
         el('scan').disabled = !selected().length;
     }
     const sourceKey = 'teo.inventory.sources.v1';
+    const reviewKey = 'teo.inventory.review.v1';
+    let review;
+    function rememberReview() {
+        if (!review) return;
+        try {
+            sessionStorage.setItem(reviewKey, JSON.stringify({
+                review, sales:!editing && !el('sales').hidden,
+                search:el('search').value, sort:el('sort').value, scroll:el('items').scrollTop
+            }));
+        } catch { el('warnings').textContent = 'This tab cannot remember the review.'; }
+    }
+    function discard() {
+        try {
+            const id = review || JSON.parse(sessionStorage.getItem(reviewKey) || 'null')?.review;
+            sessionStorage.removeItem(reviewKey);
+            if (id) fetch('/wallet/inventory/review', {
+                method:'POST', headers:{'Content-Type':'application/json','X-TEO':'wallet'},
+                body:JSON.stringify({review:id, discard:true}), keepalive:true
+            }).catch(() => {});
+        } catch { /* No stored review. */ }
+        review = null;
+    }
+    function display(result, saved) {
+        rows = result.rows;
+        rules = result.rules;
+        review = saved?.review || result.review;
+        warnings = result.warnings.join(' ');
+        el('warnings').textContent = warnings;
+        el('status').textContent = fmt(rows.length) + ' item types · Last scan ' +
+            new Date(result.checked).toLocaleString() + (saved ? ' · Restored' : '') +
+            (result.oneTime ? ' · One-time key. Re-enter it to refresh this account.' : '');
+        el('scan').textContent = 'Refresh selected sources';
+        if (saved) {
+            el('sort').value = saved.sort === 'unit' ? 'unit' : 'net';
+            el('search').value = saved.search || '';
+        }
+        render();
+        el('review').hidden = !rows.length;
+        if (saved?.sales && rows.length) showSales(false);
+        el('items').scrollTop = saved?.scroll || 0;
+        rememberReview();
+    }
+    async function restoreReview() {
+        restoreSources();
+        const current = generation;
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(reviewKey) || 'null');
+            if (!saved?.review) return;
+            const result = await post({review:saved.review, sources:selected()}, '/wallet/inventory/review');
+            if (current === generation) display(result, saved);
+        } catch (error) {
+            if (current !== generation) return;
+            discard();
+            reset();
+            el('status').textContent = 'Review unavailable. Scan selected sources again.';
+        }
+    }
     function rememberSources() {
         try {
             const ids = selected();
@@ -56,9 +114,9 @@
         for (const id of sources) el(id).checked = false;
         reset();
     }
-    async function post(data) {
+    async function post(data, path = '/wallet/inventory') {
         pending = new AbortController();
-        const response = await fetch('/wallet/inventory', {
+        const response = await fetch(path, {
             method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
             headers:{'Content-Type':'application/json','X-TEO':'wallet'},
             body:JSON.stringify(data), signal:pending.signal
@@ -181,6 +239,7 @@
     }
     let warnings = '';
     el('scan').onclick = async () => {
+        discard();
         const data = {action:'scan', sources:selected()};
         if (el('token').value.trim()) data.key = el('token').value.trim();
         reset();
@@ -190,20 +249,20 @@
         try {
             const result = await post(data);
             if (current !== generation) return;
-            rows = result.rows;
-            rules = result.rules;
-            warnings = result.warnings.join(' ');
-            el('warnings').textContent = warnings;
-            el('status').textContent = fmt(rows.length) + ' item types · Checked at ' + new Date().toLocaleTimeString();
-            render();
-            el('review').hidden = !rows.length;
+            display(result);
         } catch (error) {
             if (current === generation) el('status').textContent = error.message;
         } finally {
             if (current === generation) el('scan').disabled = false;
         }
     };
-    if (updates) updates.onmessage = () => {
+    if (updates) updates.onmessage = event => {
+        if (event.data === 'account') {
+            discard();
+            reset();
+            el('status').textContent = 'Account changed. Scan selected sources again.';
+            return;
+        }
         hideSales();
         if (rows.length) el('warnings').textContent = 'Protection changed in another tab. Review again before selling.';
     };
@@ -227,6 +286,9 @@
         } finally {
             if (current === generation && !editing) el('suggest').disabled = false;
         }
+        showSales(true);
+    };
+    function showSales(scroll) {
         const offers = ranked().filter(x => x.net > 0);
         el('total').textContent = offers.length ? money(offers.reduce((n,x) => n+x.net,0)) +
             ' estimated net' : 'No priced surplus to sell';
@@ -241,7 +303,7 @@
             el('list').append(line);
         }
         el('sales').hidden = false;
-        el('sales').scrollIntoView({block:'start'});
+        if (scroll) el('sales').scrollIntoView({block:'start'});
     };
     el('sort').onchange = () => {
         if (editing) return;
@@ -252,15 +314,21 @@
     };
     el('search').oninput = filter;
     for (const id of sources) el(id).onchange = () => {
+        discard();
         const oneTime = el('token').value;
         reset();
         el('token').value = oneTime;
         rememberSources();
     };
     el('clear').onclick = () => {
+        discard();
         clear();
         rememberSources();
     };
-    window.addEventListener('pageshow', restoreSources);
-    window.addEventListener('pagehide', clear);
+    window.addEventListener('pageshow', restoreReview);
+    window.addEventListener('pagehide', () => {
+        rememberReview();
+        review = null;
+        clear();
+    });
 })();

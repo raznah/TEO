@@ -76,6 +76,7 @@
         }
         function save() {
             try {
+                if (tabOnly) sessionStorage.removeItem('teo.inventory.review.v1');
                 storage().setItem(key, JSON.stringify(selected(selector + ':checked')));
                 field(message).textContent = tabOnly ? 'Saved for this tab.' : 'Saved in this browser.';
             } catch {
@@ -105,6 +106,11 @@
         clear();
         try {
             await post(forget ? '/wallet/forget' : '/wallet/connect', forget ? {} : {key});
+            if (typeof BroadcastChannel === 'function') {
+                const channel = new BroadcastChannel('teo.inventory.rules');
+                channel.postMessage('account');
+                channel.close();
+            }
             clear();
             status.textContent = forget ? 'Saved key removed.' : 'Key verified and saved.';
         } catch { status.textContent = 'Could not update the key. Check permissions and try again.'; }

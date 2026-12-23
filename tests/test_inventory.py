@@ -127,3 +127,41 @@ class InventoryTests(unittest.TestCase):
         with patch.object(inventory, "_names", {5:"Test ore"}):
             self.api.side_effect = wallet.WalletError("Unavailable")
             self.assertEqual(inventory.batch({5:20})[5], ("Test ore", [], "Item data unavailable"))
+
+    def test_restore_review_without_api_or_saved_key(self):
+        for sources in (['bank'], ['materials'], ['bank', 'materials']):
+            scan = self.post(action='scan', sources=sources, key=KEY).json
+            calls = self.api.call_count
+            restored = self.post('inventory/review', review=scan['review'], sources=sources)
+            self.assertEqual(restored.json['rows'], scan['rows'])
+            self.assertEqual(restored.json['checked'], scan['checked'])
+            self.assertTrue(restored.json['oneTime'])
+            self.assertNotIn(KEY.encode(), restored.data)
+            self.assertEqual(self.api.call_count, calls)
+        self.store.read.assert_not_called()
+
+    def test_restore_uses_latest_protection(self):
+        token = self.post(action='scan', sources=['bank']).json['review']
+        self.post(action='protect', id=5, value='all')
+        page = self.post('inventory/review', review=token, sources=['bank'])
+        self.assertEqual(page.json['rules'], {'5':'all'})
+
+    def test_review_clear_and_source_isolation(self):
+        token = self.post(action='scan', sources=['bank']).json['review']
+        self.assertEqual(self.post('inventory/review', review=token, sources=['materials']).status_code, 410)
+        self.assertTrue(self.post('inventory/review', review=token, discard=True).json['cleared'])
+        self.assertEqual(self.post('inventory/review', review=token, sources=['bank']).status_code, 410)
+
+    def test_account_changes_invalidate_reviews(self):
+        with patch.object(wallet, 'read_wallet', return_value={}), patch.object(inventory, 'verify_permissions'):
+            for action in ('connect', 'import', 'forget'):
+                token = self.post(action='scan', sources=['bank']).json['review']
+                self.assertEqual(self.post(action, key=KEY).status_code, 200)
+                self.assertEqual(self.post('inventory/review', review=token, sources=['bank']).status_code, 410)
+
+    def test_key_change_during_scan(self):
+        def changed(*args):
+            self.post('forget')
+            return dict(rows=[], warnings=[])
+        with patch.object(inventory, 'scan', side_effect=changed):
+            self.assertEqual(self.post(action='scan', sources=['bank']).status_code, 409)

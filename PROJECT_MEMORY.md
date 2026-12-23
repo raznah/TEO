@@ -148,6 +148,10 @@ Scout highlights the first scheduled activity and shows the top pick separately 
 Direct farming sales and Wintersday Gift conversions use available quantity at the highest buy price. Avoid treating lower-priced orders as demand at the best price. Container values remain estimates.
 
 ## Next release after alpha.4 · BUG-003
-Open request to retain the Inventory list and displayed sale suggestions across TEO navigation without rescanning. Inventory currently calls clear on pagehide. See the roadmap for session scope, privacy safeguards and acceptance checks.
+Phase 14.1 implemented the request to retain the Inventory list and displayed sale suggestions across TEO navigation without rescanning. Navigation clears the DOM but keeps a tab reference to the review. See the roadmap for session scope, privacy safeguards and acceptance checks.
 
 Next release · Add optional character bag scans alongside Bank and Material Storage. Keep each source independently opt-in and respect item protection rules.
+
+## Phase 14.1 · Inventory review
+Alpha.4 was published from 66a9de7 and Daniel verified the alpha.3 upgrade. The local process keeps up to eight scans in memory. Tab storage holds a random reference and view preferences. Restore reads current protection rules without a GW2 request. No API key is cached with a review. Clear, source changes and account switches invalidate access. Character bags remain separate future work.
+Track activity-specific copyable waypoint codes, multiple route stops, a comprehensive wallet and item currency catalogue, and in-game guides in the roadmap.

@@ -6,25 +6,31 @@ Scout should answer with a playable plan that fits the player's time, goals, con
 
 ## Release plan
 
-[Alpha.3](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.3) added optional inventory review. The [alpha.4 candidate](alpha.4.md) includes Phases 10–13.3. The sections below record design goals and acceptance checks.
+[Alpha.3](https://github.com/raznah/TEO/releases/tag/v0.1.0-alpha.3) added optional inventory review. The [alpha.4 release](alpha.4.md) includes Phases 10–13.3. The sections below record design goals and acceptance checks.
 
 | Phase | Milestone | Status |
 | --- | --- | --- |
 | 9 | Inventory and dashboard fixes | Released in alpha.3 |
-| 10 | Activities and preferences | Alpha.4 candidate |
-| 11 | Session Planner and conversions | Alpha.4 candidate |
-| 12 | Account capabilities and public events | Alpha.4 candidate |
-| 13 | Scheduled routes, pricing and compact Planner | Alpha.4 candidate |
+| 10 | Activities and preferences | Released in alpha.4 |
+| 11 | Session Planner and conversions | Released in alpha.4 |
+| 12 | Account capabilities and public events | Released in alpha.4 |
+| 13 | Scheduled routes, pricing and compact Planner | Released in alpha.4 |
+
+## Planned additions
+
+- **Planner waypoints** — For each suggested activity, show the nearest suitable waypoint by name and a verified GW2 chat code with one-click copy. Support multiple stops on farming routes and give directions from a fallback location if no waypoint is nearby.
+- **All GW2 currencies** — Build a complete catalogue with balances, acquisition methods, spending options and profit estimates where supported. Separate wallet currencies from item currencies. Respect storage opt-ins and manual expansion and season selections.
+- **In-game guides** — Cover Fractals, WvW, Dungeons, Raids and other activities. Explore an optional overlay.
 
 ## Next release after alpha.4
 
 ### BUG-003 · Keep the Inventory review when switching TEO pages
 
-Open. After a successful scan, keep the generated item list and any displayed sale suggestions when the player visits another TEO page and returns in the same browser tab. Show the original scan time so the player knows when quantities and prices were checked. Returning must not trigger another scan.
+Implemented in Phase 14.1 on the development branch. After a successful scan, keep the generated item list and any displayed sale suggestions when the player visits another TEO page and returns in the same browser tab. Show the original scan time so the player knows when quantities and prices were checked. Returning must not trigger another scan.
 
 - Keep Bank and Material Storage independently opt-in. Never include an unselected source.
 - Limit the review to the current session and account. Discard it on Clear review, account or source changes, or session end. Keep saved protection rules. Never cache the API key with results.
-- Acceptance check — scan each source separately and then both together. Open sale suggestions, visit Planner and Wallet, then return to Inventory. Confirm the same items, quantities and suggestions appear without another inventory request. Verify Clear review prevents restoration and a fresh scan replaces the previous results.
+- Acceptance check — scan each source separately and then both together. Open sale suggestions, visit Planner and Wallet, then return to Inventory. Confirm the same items, quantities and suggestions appear without another GW2 inventory request. Verify Clear review prevents restoration and a fresh scan replaces the previous results.
 
 ### Feature · Character bag inventories
 
