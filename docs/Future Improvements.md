@@ -153,3 +153,92 @@ Wallet lists public API currencies and preserves unknown IDs. Item Finder covers
 ## Before wider public testing · Simplicity pass
 
 Review every tab with a first-time player and a returning player. Keep one primary task and its result visible. Move setup into Advanced Settings, put explanations and fine controls behind clear labels, and remember useful choices. Run safe calculations in the background. Keep account scans opt-in, show freshness and failures, and make retries easy. Check mobile layouts, keyboard navigation and the time it takes to start playing. Preserve access to detailed breakdowns without making them required reading.
+
+## Beta roadmap and release gates (2026-12-23)
+
+Release numbers are targets, not promises.
+Phase assignments remain subject to review.
+
+| Release | Focus |
+| --- | --- |
+| v0.1.0-alpha.5 | Currency coverage, Planner improvements, validated waypoints and profitability intelligence |
+| v0.1.0-alpha.6 | Core earnings and farming intelligence, account-aware recommendations |
+| v0.1.0-alpha.7 | Feature freeze, stability, security, usability and validation |
+| v0.2.0-beta.1 | Closed Beta with approximately 10-20 volunteer players |
+| v0.2.0-beta.2 onward | Public Beta and community feedback |
+| v1.0.0 | Official stable release |
+
+### Beta acceptance criteria
+
+- [ ] All core earnings features implemented.
+- [ ] All in-game currencies catalogued.
+- [ ] Wallet and item-based currencies distinguished.
+- [ ] Acquisition and spending methods documented.
+- [ ] Currency and profitability calculations validated.
+- [ ] Recommendations respect content ownership.
+- [ ] Farming estimates include sources and uncertainty.
+- [ ] Activity-specific waypoint names and chat codes validated.
+- [ ] One-click waypoint copying available in Planner.
+- [ ] Multiple waypoints supported for farming routes.
+- [ ] Fallback directions available where needed.
+- [ ] Inventory profitability recommendations validated.
+- [ ] Optional inventory access respects player consent.
+- [ ] API keys and account information handled securely.
+- [ ] No known critical or high-severity bugs.
+- [ ] All automated tests pass.
+- [ ] Installation tested on clean Windows computers.
+- [ ] Signed automatic updates verified.
+- [ ] API failures and missing data handled gracefully.
+- [ ] First-run onboarding and user documentation available.
+- [ ] Bug reporting process available.
+
+### Features planned during Beta
+
+- Discreet and entirely optional donation feature.
+- Fractal guides.
+- Dungeon guides.
+- Raid guides.
+- Strike Mission guides.
+- WvW guides.
+- Guides for additional GW2 content.
+- Community feedback and usability improvements.
+
+### Post-Beta and long-term development
+
+- Optional in-game overlay similar to Blish HUD.
+- Advanced in-game navigation.
+- Expanded in-game guide integration.
+- Continued Adaptive Scout development.
+- Additional account-aware recommendations.
+
+### Development and documentation policy
+
+Every new feature idea must be recorded in the roadmap,
+even when no implementation date has been assigned.
+
+Each planned feature should include, where applicable:
+
+- Feature name and description.
+- Current implementation status.
+- Priority.
+- Target release.
+- Dependencies.
+- Acceptance criteria.
+
+At the beginning of each development session, review
+the roadmap, PROJECT_MEMORY.md and DEVLOG.md.
+
+At the end of each development phase, update the
+relevant documentation and implementation status.
+
+Never silently discard a previously recorded idea.
+
+Distinguish between proposed, planned, in development,
+implemented, validated, released and deferred features.
+
+During the pre-Beta feature freeze, prioritize testing,
+security, accuracy and usability over new functionality.
+
+The in-game overlay and comprehensive content guides
+must not delay the release of TEO's core functionality.
+
