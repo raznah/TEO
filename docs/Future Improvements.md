@@ -242,3 +242,6 @@ security, accuracy and usability over new functionality.
 The in-game overlay and comprehensive content guides
 must not delay the release of TEO's core functionality.
 
+## Phase 14.5 · Implemented, awaiting Windows validation
+
+Wallet can refresh saved balances and selected inventory sources together. Inventory can remember a selection across restarts with explicit consent. Verify key replacement, expired reviews, partial failures, one-time imports and same-tab navigation before release. Background refresh currently runs while Wallet stays open. Cross-tab inventory sharing and unattended scans are outside this phase.

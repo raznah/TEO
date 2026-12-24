@@ -186,3 +186,7 @@ The launcher serves TEO locally, opens the default browser and adds system tray 
 ## Alpha.3 and the alpha.4 candidate
 
 Alpha.3 added currency icons and optional inventory review with item protection. Phases 10–13.3 add Activities, time-based planning, account capabilities and Advanced Settings. The pricing review limited direct sales to the best bid's available quantity. See the [candidate notes](docs/alpha.4.md).
+
+## 2026-12-24 · Phase 14.5 · Unreleased
+
+Added a combined refresh in Wallet, per-source timestamps and partial failure reporting. A saved-key scan can supply an optional local selection for future sessions. Saved-key balances can be reused during same-tab navigation between Wallet and Exchange. Inventory scans still require a user action.

@@ -2,6 +2,8 @@
 from flask import Blueprint, abort, jsonify, render_template, request
 from teo.knowledge.festivals import get_current_festival
 from teo.knowledge import wallet, wallet_key, inventory, currency_index
+from teo.knowledge import account_sources
+from hashlib import sha256
 from threading import Lock
 from secrets import token_urlsafe
 from time import time
@@ -9,6 +11,7 @@ from time import time
 _key_lock = Lock()
 # Guarded by _key_lock. Keep only scan output, never keys or protection rules.
 _reviews = {}
+_recent_wallet = {}
 _account_generation = 0
 
 
@@ -16,6 +19,7 @@ def _invalidate_reviews():
     global _account_generation
     _account_generation += 1
     _reviews.clear()
+    _recent_wallet.clear()
 
 
 from teo.reasoning.wallet import money, plan
@@ -101,6 +105,7 @@ def saved_wallet():
     with _key_lock:
         try:
             if request.path.endswith("/forget"):
+                account_sources.forget()
                 wallet_key.forget()
                 _invalidate_reviews()
                 return jsonify(saved=False)
@@ -108,9 +113,19 @@ def saved_wallet():
             key = data.get("key") if connecting else wallet_key.read()
             if key is None and not connecting:
                 return jsonify(saved=False)
+            if not connecting and data.get("session") is True:
+                owner = sha256(key.encode()).digest()
+                if (owner == _recent_wallet.get("owner") and data.get("reuse") and data["reuse"] == _recent_wallet["data"].get("ticket")
+                        and 0 <= time()*1000 - _recent_wallet["data"]["checked"] < 300000):
+                    return jsonify(saved=True, reused=True, **_recent_wallet["data"])
+                balances = wallet.read_wallet(key, catalogue=True)
+                snapshot = dict(ticket=token_urlsafe(24), balances=balances, checked=int(time()*1000))
+                _recent_wallet.update(owner=owner, data=snapshot)
+                return jsonify(saved=True, **snapshot)
             balances = _read_balances(key, data)
             if connecting:
                 inventory.verify_permissions(key)
+                account_sources.forget()
                 wallet_key.save(key)
                 _invalidate_reviews()
             return jsonify(saved=True, balances=balances)
@@ -155,6 +170,28 @@ def review_inventory():
     return render_template("inventory.html", item_currencies={row["id"]: row["season"] for row in currency_index.INDEX["items"]})
 
 
+@bp.post("/sources")
+def account_selection():
+    data = request.get_json()
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid selection."), 400
+    try:
+        with _key_lock:
+            if data.get("action") == "forget":
+                account_sources.forget()
+                return jsonify(selection=None)
+            key = wallet_key.read()
+            if data.get("action") == "save":
+                token = data.get("review")
+                record = _reviews.get(token) if isinstance(token, str) else None
+                if not key or not record or record[1]["oneTime"]:
+                    return jsonify(error="Scan with your saved key before remembering sources."), 409
+                account_sources.save(key, record[0], record[1]["characters"])
+            return jsonify(selection=account_sources.read(key))
+    except (OSError, UnicodeError):
+        return jsonify(error="Cannot access local source preferences."), 503
+
+
 @bp.post("/inventory")
 def inventory_action():
     data = request.get_json()
@@ -170,6 +207,23 @@ def inventory_action():
             return jsonify(rules=inventory.rules((i, value)))
         sources = data.get("sources", [])
         names = data.get("characters", [])
+        unified = data.get("action") == "account"
+        progress = [] if unified else None
+        if unified:
+            if "key" in data:
+                return jsonify(error="Use the saved account."), 400
+            with _key_lock:
+                expected = _account_generation
+                profile = account_sources.read(wallet_key.read())
+            if profile != data.get("selection"):
+                return jsonify(error="Sources changed. Reload Wallet."), 409
+            if profile:
+                sources, names = profile["sources"], profile["characters"]
+                data["action"] = "scan"
+            elif data.get("review"):
+                data["action"] = "refreshMap"
+            else:
+                data["action"] = "scan"
         repeat = data.get("action") == "refreshMap"
         previous = None
         if repeat:
@@ -192,13 +246,21 @@ def inventory_action():
         with _key_lock:
             if repeat and _reviews.get(data["review"]) is not previous:
                 return jsonify(error="Review changed. Open Inventory again."), 409
+            if unified and expected != _account_generation:
+                return jsonify(error="Account changed. Reload Wallet."), 409
             generation = _account_generation
             key = data["key"] if "key" in data else wallet_key.read()
         if not isinstance(key, str) or not key:
             return jsonify(error="Save a key in Advanced Settings or enter a one-time inventory key."), 400
         if data["action"] == "roster":
             return jsonify(characters=inventory.roster(key))
-        result = inventory.scan(sources, key, names) if names else inventory.scan(sources, key)
+        if unified:
+            try:
+                result = inventory.scan(sources, key, names, progress=progress)
+            except wallet.WalletError as exc:
+                return jsonify(error=str(exc), progress=progress), 400
+        else:
+            result = inventory.scan(sources, key, names) if names else inventory.scan(sources, key)
         rules = inventory.rules()
         with _key_lock:
             if generation != _account_generation:
@@ -213,6 +275,8 @@ def inventory_action():
             if len(_reviews) >= 8:
                 _reviews.pop(next(iter(_reviews)))
             _reviews[token] = (sources, result)
+        if unified:
+            return jsonify(review=token, sources=sources, progress=progress)
         if repeat:
             return jsonify(review=token)
         return jsonify(**result, review=token, rules=rules)

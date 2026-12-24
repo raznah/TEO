@@ -121,6 +121,7 @@
         changeSources();
     };
     function reset() {
+        el('save-sources').disabled = true;
         holdings = [];
         el('matches').replaceChildren();
         el('place').replaceChildren();
@@ -147,6 +148,23 @@
     const sourceKey = 'teo.inventory.sources.v1';
     const reviewKey = 'teo.inventory.review.v1';
     let review, oneTimeReview;
+    async function preference(action) {
+        const note = el('source-note');
+        try {
+            const response = await fetch('/wallet/sources', {
+                method:'POST', headers:{'Content-Type':'application/json','X-TEO':'wallet'},
+                body:JSON.stringify({action, review})
+            });
+            const result = await response.json();
+            if (!response.ok) throw Error(result.error);
+            const saved = result.selection;
+            note.textContent = saved ? 'Saved for Wallet · '+[...saved.sources.map(placeName), ...saved.characters].join(', ') :
+                'No persistent selection. Tab choices are unchanged.';
+        } catch (error) { note.textContent = error.message; }
+    }
+    el('save-sources').onclick = () => preference('save');
+    el('forget-sources').onclick = () => preference('forget');
+    window.addEventListener('pageshow', () => preference('read'));
     function rememberReview() {
         if (!review) return;
         try {
@@ -187,6 +205,7 @@
         findItems();
         rules = result.rules;
         oneTimeReview = Boolean(result.oneTime);
+        el('save-sources').disabled = oneTimeReview;
         review = saved?.review || result.review;
         warnings = result.warnings.join(' ');
         el('warnings').textContent = warnings;

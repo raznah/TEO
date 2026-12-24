@@ -272,5 +272,5 @@ window.currencyDirectory = function (access) {
     }
     panel.ontoggle = loadMetadata;
     loadMetadata();
-    return {render, prices, forgetScan, update(values) { amounts = values || null; render(); }};
+    return {render, prices, forgetScan, restoreScan, update(values) { amounts = values || null; render(); }};
 };

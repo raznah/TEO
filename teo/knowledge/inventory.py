@@ -1,5 +1,6 @@
 """Read selected GW2 stores. Only item protection choices are saved."""
 import json
+from time import time
 import os
 from collections import Counter
 from concurrent.futures import CancelledError, ThreadPoolExecutor
@@ -176,18 +177,29 @@ def batch(ids, icons=None):
     return resolved
 
 
-def scan(sources, key, characters=()):
+def scan(sources, key, characters=(), *, progress=None):
     warnings, stacks, owned = [], {}, {}
-    if characters and not set(characters).issubset(roster(key)):
+    try:
+        available = set(roster(key)) if characters else set()
+    except WalletError:
+        if progress is None:
+            raise
+        available = set()
+    if progress is None and not set(characters).issubset(available):
         raise WalletError("Character list changed. Reload characters for this key.")
     for source in [*sources, *("char:" + name for name in characters)]:
         check_running()
         try:
+            if source.startswith("char:") and source[5:] not in available:
+                raise WalletError("Character unavailable. Check roster and permissions.")
             rows = (get("account/" + source, key) if source in SOURCES
                     else bag_items(source[5:], key))
             owned[source], stacks[source] = holdings(rows)
         except WalletError as exc:
             warnings.append(SOURCES.get(source, source[5:]) + " · " + str(exc))
+        if progress is not None:
+            progress.append(dict(name=SOURCES.get(source, source[5:]), ok=source in stacks,
+                                 checked=int(time()*1000)))
     if not stacks:
         raise WalletError(" ".join(warnings))
     partial = bool(warnings)

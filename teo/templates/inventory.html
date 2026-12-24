@@ -29,6 +29,11 @@
 </div>
 <p class="hint">A blank key uses the credential saved in <a href="/settings#account">Advanced Settings</a> with Inventories permission, or enter a one-time Account + Inventories key below. A one-time key never replaces your saved key.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" placeholder="Optional one-time API key" aria-label="One-time API key"><button class="primary" id="scan" disabled>Scan selected sources</button></div>
+<details class="other"><summary>Remember sources for Refresh account</summary>
+<p class="hint">After scanning with your saved key, save this selection for Wallet across restarts. TEO stores source choices and selected character names locally on this computer. Saving replaces the previous selection.</p>
+<div class="inline"><button id="save-sources" disabled>Remember scanned sources</button>
+<button id="forget-sources">Forget saved selection</button></div>
+<p id="source-note" role="status"></p></details>
 </section>
 <p id="status" role="status"></p><p id="warnings" role="alert"></p>
 <div id="views" hidden role="group" aria-label="Inventory views">

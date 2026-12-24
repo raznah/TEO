@@ -17,14 +17,17 @@
 <header><div><small>SCOUT &nbsp; / &nbsp; ACCOUNT</small><h1>{{ "Currency exchange" if trading else "Wallet opportunities" }}</h1></div>
 <button id="clear">Clear balances</button></header>
 <div class="inline">
-<button class="primary" id="refresh">Refresh wallet</button>
+{% if not trading %}<button class="primary" id="account-sync" disabled>Refresh account</button>{% endif %}
+<button id="refresh">Refresh wallet</button>
 {% if not trading %}<button id="refresh-items" disabled>Refresh inventory</button>
 <a href="/wallet/inventory">Choose sources</a>{% endif %}
 <a href="/settings#account">API key</a>
 <a href="/settings#content-access">Content access</a>
 </div>
 <p class="hint" id="status" role="status"></p>
-{% if not trading %}<p class="hint" id="inventory-status" role="status"></p>{% endif %}
+{% if not trading %}<div id="account-summary" class="hint" role="status"></div>
+<details id="account-report" hidden><summary>Refresh details</summary><div id="source-report"></div></details>
+<p class="hint" id="inventory-status" role="status"></p>{% endif %}
 <details class="other"><summary>Import a different wallet once</summary>
 <p class="hint">Use a key with Wallet access. Importing clears inventory reviews and leaves your saved key unchanged.</p>
 <div class="inline"><input type="password" id="token" autocomplete="off" spellcheck="false" aria-label="GW2 API key" placeholder="One-time API key"><button id="once">Import once</button></div>

@@ -173,3 +173,7 @@ Wallet uses a same-tab review token for map totals only. Missing or partial scan
 ## Phase 14.4.2 · Wallet cleanup
 
 Advanced Settings owns API key management and content access. Wallet keeps one-time imports, remembers the catalogue filter and refreshes inventory only on request. The latest saved-key review determines character selections. Conversion totals use whole boxes and show the gold budget separately. Before wider testing, simplify every tab while retaining detailed capabilities and explicit permissions.
+
+## Phase 14.5 · Unified account refresh · Unreleased
+
+Wallet → Refresh account reads saved balances and the explicitly remembered inventory selection, falling back to this tab's eligible sources. Inventory → Remember sources saves source flags and selected character names locally only after a saved-key scan. One-time imports cannot save a selection. Forget saved selection removes the local preference. Changing the saved key clears the preference. Holdings stay in process memory. Wallet and Exchange reuse the same tab's balance ticket for five minutes. Explicit refresh bypasses that reuse. Missing sources are reported independently. Inventory results remain scoped to the current tab.
