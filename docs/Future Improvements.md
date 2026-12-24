@@ -261,7 +261,13 @@ Events displays core bosses and four Heart of Thorns metas, with local countdown
 
 Planned for later phases
 
-- 14.6.1 adds expansion and season filters, favorites and wider verified event coverage.
+Phase 14.6.1 implemented the event filters and favorites below.
 - 14.6.2 adds estimated rewards and the option to add events to a session.
 - 14.6.3 adds opt-in desktop reminders while TEO runs.
 - 14.7 integrates the existing activity browser into Planner. Keep its discovery and preference features.
+
+## Phase 14.6.1 · Implemented, unreleased
+
+Persistent favorite events, favorites view, content and type filters, Advanced Settings integration and 18 additional metas. Review Shackles of the Ancients when the wiki confirms the revised rotation. More event coverage remains open.
+
+Before Alpha.5, investigate why a two-hour Profit plan offered only two priced routes and eight Bell Choir runs. Check content, session confirmations, price availability and Kourna eligibility before changing the optimizer.

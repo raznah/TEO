@@ -63,6 +63,17 @@
         };
     }
 
+    let eventAccessWrite = Promise.resolve();
+    function rememberEventAccess(access) {
+        eventAccessWrite = eventAccessWrite.then(async () => {
+            const response = await fetch('/events/preferences', {method:'POST', keepalive:true,
+                headers:{'Content-Type':'application/json','X-TEO':'wallet'},
+                body:JSON.stringify({access})});
+            if (!response.ok) throw Error();
+        }).catch(() => {
+            field('selection').textContent = 'Saved in this browser. Open Events to retry saving for restart.';
+        });
+    }
     function choices(selector, key, tabOnly, message) {
         const boxes = [...document.querySelectorAll(selector)];
         const storage = () => tabOnly ? sessionStorage : localStorage;
@@ -77,7 +88,9 @@
         function save() {
             try {
                 if (tabOnly) sessionStorage.removeItem('teo.inventory.review.v1');
-                storage().setItem(key, JSON.stringify(selected(selector + ':checked')));
+                const ids = selected(selector + ':checked');
+                storage().setItem(key, JSON.stringify(ids));
+                if (!tabOnly) rememberEventAccess(ids);
                 field(message).textContent = tabOnly ? 'Saved for this tab.' : 'Saved in this browser.';
             } catch {
                 restore();

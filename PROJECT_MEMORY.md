@@ -194,3 +194,7 @@ Before scanning, the Character inventories checkbox follows same-tab navigation.
 /events replaces Activities in primary navigation. Keep /activities reachable through Explore activities in Planner and Events. The timer catalogue shares three Planner offsets and requires no account. Treat the first ten minutes after a scheduled start as recent, never as proof of map state. See docs/Event timers.md.
 
 All waypoint actions use the _waypoint.html macro, navigation.css and the delegated navigation.js handler. Pass a short name without the WP suffix and a verified GW2 chat link. Preserve multi-stop route order and distinguish alternate entrances. Reuse this pattern on future pages.
+
+## Phase 14.6.1 · Personalized Events · Unreleased
+
+35 schedules. Filter by type, content and favorites together. My content includes Core plus each manually selected expansion or season. A season filter alone works without its parent expansion checkbox. This is a browsing filter, not an unlock check. Keep search temporary. Save event names, filter choices and the Events copy of content flags only in events.json beside preferences.json. Desktop launch ports vary. Never store account or inventory data here.

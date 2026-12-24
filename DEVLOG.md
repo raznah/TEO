@@ -203,3 +203,7 @@ Saved-wallet tests now isolate account-sources.json. Earlier test runs could era
 ## 2026-12-24 · Phase 14.6 · Unreleased
 
 Added a local-time Events schedule for 13 core world bosses and four Heart of Thorns metas. Search by map, waypoint or event. Retained the original activity browser. Unified the Daily Catch waypoint action across Fishing, Dashboard, Planner, Wallet, Exchange and Events. Tested rollover and clipboard fallback with a simulated browser clock.
+
+## 2026-12-24 · Phase 14.6.1 · Unreleased
+
+Added 18 meta schedules, favorites and content filters. Checked the Oil Floes favorite across two app instances on different local ports and two viewport widths. Recent and upcoming entries share one favorite. Search and reset leave favorites intact.

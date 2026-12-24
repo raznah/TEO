@@ -10,28 +10,34 @@
 </head><body>
 {% include '_navigation.html' %}
 {% from '_waypoint.html' import waypoint %}
-<main>
+<main data-saved='{{ saved|tojson }}'>
 <small>Scout / Tyria</small>
 <header><h1>Event timers</h1><a href="/activities">Explore activities →</a></header>
-<p class="hint">Scheduled starts in local time. Join early and check your map for progress.</p>
+<p class="hint">Local start times are estimates. Check your map for progress.</p>
 <div class="inline filters">
 <input type="search" id="query" placeholder="Find an event, map or waypoint" aria-label="Find an event, map or waypoint">
 <select id="kind" aria-label="Event type"><option value="">All events</option><option value="World boss">World bosses</option><option value="Meta event">Meta events</option></select>
+<select id="scope" aria-label="Expansion or Living World season"><option value="">All content</option><option value="mine">My content</option>
+{% for key, label in content.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+<button id="only" aria-pressed="false">★ Favorites</button>
 </div>
+<div class="inline hint"><span id="counts"></span><a href="/settings#content-access">Edit my content →</a></div>
+<p id="save-error" role="status" hidden>Could not save your event preferences. Check local storage access.</p>
 <noscript>Enable JavaScript to see the schedule.</noscript>
-<p id="empty" hidden>No matches. Try another map or event type.</p>
+<p id="empty" hidden>No matches. <button id="reset">Show all events</button></p>
 {% for title in ['Started in the last 10 minutes', 'Starting in the next 15 minutes', 'Coming up'] %}
 <section hidden class="group"><h2>{{ title }}</h2><div class="rows"></div></section>
 {% endfor %}
 <template id="schedule">
 {% for t in timers %}
-<article data-starts="{{ t.starts|join(',') }}" data-kind="{{ t.kind }}">
-<div><strong>{{ t.name }}</strong><div class="hint">{{ t.area }} · {{ t.kind }}</div></div>
+<article data-content="{{ t.content }}" data-starts="{{ t.starts|join(',') }}" data-kind="{{ t.kind }}">
+<button type="button" class="star" aria-label="Favorite {{ t.name }}" aria-pressed="false">☆</button>
+<div><strong>{{ t.name }}</strong><div class="hint">{{ t.area }} · {{ t.kind }}{% if t.name == "Death-Branded Shatterer" %} · Approximate{% endif %}</div></div>
 <div class="clock"><b></b><time class="hint"></time></div>
 <div>{{ waypoint(t.point) }}</div>
 </article>
 {% endfor %}
 </template>
-<p class="hint">Core world bosses and Heart of Thorns metas · One upcoming start per event.
+<p class="hint">{{ timers|length }} scheduled events · One upcoming start per event.
 <a href="https://wiki.guildwars2.com/wiki/Event_timers" target="_blank" rel="noopener noreferrer">Full wiki schedule ↗</a></p>
 </main></body></html>

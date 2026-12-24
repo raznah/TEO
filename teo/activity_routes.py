@@ -41,4 +41,24 @@ def page():
 @bp.get('/events')
 def events():
     from .knowledge.event_timers import TIMERS
-    return render_template('events.html', timers=TIMERS)
+    from .knowledge.event_preferences import CONTENT, preferences
+    try:
+        saved = preferences()
+    except OSError:
+        saved = {}
+    return render_template('events.html', timers=TIMERS, content=CONTENT, saved=saved)
+
+
+@bp.post('/events/preferences')
+def event_preferences():
+    from .knowledge.event_preferences import preferences
+    changes = request.get_json()
+    if not changes:
+        return jsonify(error='Missing preferences.'), 400
+    try:
+        preferences(changes)
+    except ValueError:
+        return jsonify(error='Invalid event preferences.'), 400
+    except OSError:
+        return jsonify(error='Cannot save event preferences.'), 503
+    return jsonify(saved=True)

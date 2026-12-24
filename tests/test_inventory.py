@@ -47,8 +47,9 @@ class InventoryTests(unittest.TestCase):
             response = self.post(action="scan", sources=sources)
             self.assertNotIn(KEY.encode(), response.data)
             self.assertEqual(response.headers["Cache-Control"], "no-store")
-            self.assertEqual([c.args[0] for c in self.api.call_args_list if c.args[0].startswith("account/")],
-                             ["account/" + s for s in sources])
+            # Parallel workers may request either storage source first.
+            calls = [c.args[0] for c in self.api.call_args_list if c.args[0].startswith("account/")]
+            self.assertCountEqual(calls, ["account/" + s for s in sources])
             self.assertEqual(len(response.json["rows"]), 1)
             row = response.json["rows"][0]
             self.assertEqual(row["bank"] + row["materials"], 11 * len(sources))
