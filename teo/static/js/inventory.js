@@ -145,6 +145,15 @@
         el('status').textContent = el('warnings').textContent = '';
         el('scan').disabled = !canScan();
     }
+    // Keep an unfinished checkbox choice in this tab, never roster names or credentials.
+    const bagsKey = 'teo.inventory.bagsDraft.v1';
+    function bagsDraft(value) {
+        try {
+            if (value === null) sessionStorage.removeItem(bagsKey);
+            else if (value !== undefined) sessionStorage.setItem(bagsKey, String(value));
+            return sessionStorage.getItem(bagsKey);
+        } catch { return null; }
+    }
     const sourceKey = 'teo.inventory.sources.v1';
     const reviewKey = 'teo.inventory.review.v1';
     let review, oneTimeReview;
@@ -160,11 +169,11 @@
             const saved = result.selection;
             note.textContent = saved ? 'Saved for Wallet · '+[...saved.sources.map(placeName), ...saved.characters].join(', ') :
                 'No persistent selection. Tab choices are unchanged.';
+            return saved;
         } catch (error) { note.textContent = error.message; }
     }
     el('save-sources').onclick = () => preference('save');
     el('forget-sources').onclick = () => preference('forget');
-    window.addEventListener('pageshow', () => preference('read'));
     function rememberReview() {
         if (!review) return;
         try {
@@ -187,6 +196,7 @@
         review = null;
     }
     function display(result, saved) {
+        bagsDraft(null);
         rows = result.rows;
         holdings = result.finder.slice().sort((a,b) => a.name.localeCompare(b.name));
         if (saved && result.characters.length) {
@@ -228,17 +238,38 @@
     async function restoreReview() {
         restoreSources();
         const current = generation;
+        const profile = await preference('read');
+        if (current !== generation) return;
+        let saved;
         try {
-            const saved = JSON.parse(sessionStorage.getItem(reviewKey) || 'null');
-            if (!saved?.review) return;
-            const result = await post({review:saved.review, sources:selected()}, '/wallet/inventory/review');
-            if (current === generation) display(result, saved);
+            saved = JSON.parse(sessionStorage.getItem(reviewKey) || 'null');
+            if (saved?.review) {
+                const result = await post({review:saved.review, sources:selected()}, '/wallet/inventory/review');
+                if (current === generation) display(result, saved);
+                return;
+            }
         } catch (error) {
             if (current !== generation) return;
             discard();
             reset();
             el('status').textContent = 'Review unavailable. Scan selected sources again.';
         }
+        // Restore only explicit saved-key choices. Never start a scan here.
+        const draft = bagsDraft();
+        if (!saved?.review && draft !== null) {
+            el('bags').checked = draft === 'true';
+            el('bag-panel').hidden = !el('bags').checked;
+            el('scan').disabled = !canScan();
+            return;
+        }
+        if (!profile || saved?.oneTime || el('token').value || el('roster').disabled) return;
+        for (const id of sources) el(id).checked = profile.sources.includes(id);
+        const names = profile.characters;
+        el('bags').checked = names.length > 0;
+        el('bag-panel').hidden = !names.length;
+        drawRoster(names, names);
+        rememberSources();
+        el('scan').disabled = !canScan();
     }
     function rememberSources() {
         try {
@@ -407,6 +438,8 @@
     };
     if (updates) updates.onmessage = event => {
         if (event.data === 'account') {
+            bagsDraft(null);
+            accountJob.stop();
             discard();
             clearBags();
             reset();
@@ -465,6 +498,7 @@
     el('search').oninput = filter;
     for (const id of sources) el(id).onchange = changeSources;
     function changeSources() {
+        bagsDraft(el('bags').checked);
         discard();
         const oneTime = el('token').value;
         reset();
@@ -472,11 +506,32 @@
         rememberSources();
     };
     el('clear').onclick = () => {
+        bagsDraft(false);
         discard();
         clear();
         rememberSources();
     };
-    window.addEventListener('pageshow', restoreReview);
+    window.addEventListener('pageshow', async () => {
+        el('scan').closest('section').inert = el('clear').disabled = false;
+        if (!accountJob.current()) return restoreReview();
+        const section = el('scan').closest('section');
+        const before = generation;
+        section.inert = el('clear').disabled = true;
+        try {
+            const job = await accountJob.follow(state => {
+                el('status').textContent = 'Refreshing account · '+state.progress.length+'/'+state.total+' sources checked';
+            });
+            if (before !== generation || !job) return;
+            await restoreReview();
+            if (job.error) el('warnings').textContent = job.error+' Previous results may be stale.';
+        } catch (error) {
+            if (before !== generation) return;
+            await restoreReview();
+            el('warnings').textContent = error.message;
+        } finally {
+            section.inert = el('clear').disabled = false;
+        }
+    });
     window.addEventListener('pagehide', () => {
         rememberReview();
         review = null;

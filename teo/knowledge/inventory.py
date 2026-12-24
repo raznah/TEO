@@ -3,6 +3,7 @@ import json
 from time import time
 import os
 from collections import Counter
+from queue import SimpleQueue
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from http.client import HTTPException
 from pathlib import Path
@@ -187,19 +188,36 @@ def scan(sources, key, characters=(), *, progress=None):
         available = set()
     if progress is None and not set(characters).issubset(available):
         raise WalletError("Character list changed. Reload characters for this key.")
-    for source in [*sources, *("char:" + name for name in characters)]:
+    def read_source(source):
         check_running()
+        if source.startswith("char:") and source[5:] not in available:
+            raise WalletError("Character unavailable. Check roster and permissions.")
+        rows = (get("account/" + source, key) if source in SOURCES
+                else bag_items(source[5:], key))
+        return holdings(rows)
+
+    order = [*sources, *("char:" + name for name in characters)]
+    completed = SimpleQueue()
+    with _submit_lock:
+        check_running()
+        jobs = {_pool.submit(read_source, name): name for name in order}
+    # Callbacks also run for queued work cancelled during shutdown.
+    for future in jobs:
+        future.add_done_callback(completed.put)
+    for _ in jobs:
+        future = completed.get()
+        source = jobs[future]
         try:
-            if source.startswith("char:") and source[5:] not in available:
-                raise WalletError("Character unavailable. Check roster and permissions.")
-            rows = (get("account/" + source, key) if source in SOURCES
-                    else bag_items(source[5:], key))
-            owned[source], stacks[source] = holdings(rows)
+            owned[source], stacks[source] = future.result()
+        except CancelledError:
+            raise WalletError("Inventory scan cancelled during shutdown.") from None
         except WalletError as exc:
             warnings.append(SOURCES.get(source, source[5:]) + " · " + str(exc))
         if progress is not None:
             progress.append(dict(name=SOURCES.get(source, source[5:]), ok=source in stacks,
                                  checked=int(time()*1000)))
+    owned = {name: owned[name] for name in order if name in owned}
+    stacks = {name: stacks[name] for name in order if name in stacks}
     if not stacks:
         raise WalletError(" ".join(warnings))
     partial = bool(warnings)

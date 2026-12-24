@@ -78,3 +78,6 @@ dd:last-child{color:#ffda80;font-weight:600}
 #currency-list a{display:inline-block;margin:0 1rem .7rem 0}
 #currency-list p,#currency-list a{font-size:.92rem}
 @media(max-width:560px){#currency-list summary{flex-wrap:wrap}#currency-list b{width:100%;text-align:left;padding-left:1.2rem}}
+#refresh-progress{width:100%;height:.65rem;accent-color:#74d4bf}
+#source-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.35rem;margin:.75rem 0}
+#source-report p{margin:0;font-size:.88rem;overflow-wrap:anywhere}

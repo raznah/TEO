@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script defer src="/static/js/background.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ "Exchange" if trading else "Wallet" }} · TEO</title>
@@ -26,6 +27,7 @@
 </div>
 <p class="hint" id="status" role="status"></p>
 {% if not trading %}<div id="account-summary" class="hint" role="status"></div>
+<progress id="refresh-progress" hidden aria-label="Sources checked"></progress>
 <details id="account-report" hidden><summary>Refresh details</summary><div id="source-report"></div></details>
 <p class="hint" id="inventory-status" role="status"></p>{% endif %}
 <details class="other"><summary>Import a different wallet once</summary>

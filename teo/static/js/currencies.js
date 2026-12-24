@@ -53,7 +53,7 @@ window.currencyDirectory = function (access) {
         }
     }
     button.onclick = async () => {
-        if (button.disabled) return;
+        if (button.disabled || accountJob.current()) return;
         const current = ++generation;
         button.disabled = true;
         status.textContent = 'Refreshing selected sources…';

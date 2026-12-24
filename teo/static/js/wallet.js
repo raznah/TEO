@@ -29,7 +29,7 @@
     window.addEventListener('storage', event => {
         if (event.key === storageKey || event.key === null) {
             directory?.render();
-            if (!field('refresh').disabled) calculate();
+            if (!running && !field('refresh').disabled) calculate();
         }
     });
     const reset = () => {
@@ -162,73 +162,87 @@
         }
         profile = data.selection;
         const sources = profile?.sources.map(id => id === 'bank' ? 'Bank' : 'Material Storage');
-        field('account-summary').textContent = field('account-summary').dataset.selection = profile ?
-            'Refresh account · Wallet + '+[...sources, ...profile.characters].join(' + ') :
+        if (profile?.characters.length) sources.push(profile.characters.length+' selected character'+(profile.characters.length === 1 ? '' : 's'));
+        field('account-summary').textContent = profile ?
+            'Refresh account · Wallet + '+sources.join(' + ') :
             'Refresh account uses Wallet and this tab’s selected sources. Remember sources in Inventory.';
     }
-    if (account) account.onclick = async () => {
-        if (running || profile === undefined) return;
+    async function followRefresh(startNew) {
+        if (running) return;
         const start = epoch;
         const report = field('source-report');
         const panel = field('account-report');
-        const summary = field('account-summary');
+        const summary = field('account-summary') || status;
+        const bar = field('refresh-progress');
         const items = field('refresh-items');
-        const reviewKey = 'teo.inventory.review.v1';
-        const sourcesKey = 'teo.inventory.sources.v1';
-        const line = text => {
-            const row = document.createElement('p');
-            row.textContent = text;
-            report.append(row);
-        };
-        const describe = row => line(row.name+' · '+(row.ok ? 'Updated' : 'Failed')+' · '+
-            new Date(row.checked).toLocaleTimeString());
+        const wasDisabled = items?.disabled;
+        function progress(job) {
+            const done = job.progress.length;
+            const good = job.progress.filter(row => row.ok).length;
+            const failed = job.error || good !== job.total;
+            summary.textContent = job.done ?
+                good+'/'+job.total+' sources updated'+(failed ? ' · Check refresh details' : '') :
+                done+'/'+job.total+' sources checked · '+(done === job.total ? 'Finishing inventory…' : 'Refreshing…');
+            if (!panel) return;
+            bar.hidden = job.done;
+            bar.max = job.total;
+            bar.value = done;
+            panel.hidden = false;
+            if (job.done) panel.open = Boolean(failed);
+            report.replaceChildren();
+            for (const row of job.progress) {
+                const line = document.createElement('p');
+                line.textContent = row.name+' · '+(row.ok ? 'Updated' : 'Failed')+' · '+
+                    new Date(row.checked).toLocaleTimeString();
+                report.append(line);
+            }
+            if (job.error) report.append(document.createTextNode(job.error+' Earlier inventory may be stale.'));
+        }
         running = true;
-        const wasDisabled = items.disabled;
-        items.disabled = field('clear').disabled = true;
+        field('clear').disabled = form.inert = true;
+        if (items) items.disabled = true;
         busy(true);
-        report.replaceChildren();
-        panel.hidden = false;
-        panel.open = false;
-        const heading = summary.dataset.selection || '';
-        summary.textContent = 'Refreshing account…';
+        summary.textContent = 'Starting account refresh…';
+        if (panel) { panel.open = false; panel.hidden = true; }
         try {
-            const saved = JSON.parse(sessionStorage.getItem(reviewKey) || '{}');
-            const sources = JSON.parse(sessionStorage.getItem(sourcesKey) || '[]');
-            const scan = profile || (!wasDisabled && !saved.oneTime && (sources.length || saved.review));
-            const checked = await sync('refresh');
-            if (start !== epoch) return;
-            describe({name:'Wallet', ok:Boolean(checked), checked:checked || Date.now()});
-            let failed = !checked;
-            if (scan && profile !== undefined) {
-                const result = await request('inventory', {action:'account', selection:profile,
-                    review:profile ? undefined : saved.review, sources});
-                if (start !== epoch) return;
-                for (const row of result.progress || []) describe(row);
-                if (result.error) {
-                    failed = true;
-                    line(result.error+' Earlier inventory may be stale.');
-                } else {
-                    failed ||= result.progress.some(row => !row.ok);
-                    sessionStorage.setItem(sourcesKey, JSON.stringify(result.sources));
-                    sessionStorage.setItem(reviewKey, JSON.stringify({review:result.review, finder:true}));
-                    await directory.restoreScan();
+            let selection;
+            if (startNew) {
+                const saved = JSON.parse(sessionStorage.getItem('teo.inventory.review.v1') || '{}');
+                selection = {selection:profile};
+                if (!profile && !wasDisabled && !saved.oneTime) {
+                    selection.review = saved.review;
+                    selection.sources = JSON.parse(sessionStorage.getItem('teo.inventory.sources.v1') || '[]');
                 }
-            } else line('No saved inventory sources selected for refresh.');
+            }
+            const result = await accountJob.follow(progress, selection);
+            if (!result || start !== epoch) return;
+            if (directory && result.review) await directory.restoreScan();
             if (start !== epoch) return;
-            summary.textContent = (failed ? 'Some updates failed. ' : 'Updated. ')+heading;
-            panel.open = failed;
-        } catch {
+            if (result.ticket) {
+                await sync('refresh', true);
+                if (account && start === epoch) progress(result);
+            } else {
+                status.textContent = 'Wallet refresh failed. Earlier balances may be stale.';
+                if (account && profile === undefined) await loadProfile();
+                if (account && start === epoch) progress(result);
+            }
+        } catch (error) {
             if (start === epoch) {
-                summary.textContent = 'Refresh incomplete. Reload Wallet and check selected sources.';
-                panel.open = true;
+                summary.textContent = error.message;
+                if (account && profile === undefined) {
+                    await sync('refresh', true);
+                    summary.textContent = error.message;
+                }
             }
         } finally {
+            if (bar) bar.hidden = true;
             running = false;
-            field('clear').disabled = false;
-            if (start === epoch && items.disabled) items.disabled = wasDisabled;
+            field('clear').disabled = form.inert = false;
+            if (items && start === epoch && items.disabled) items.disabled = wasDisabled;
             busy(false);
         }
-    };
+    }
+    if (account) account.onclick = () => followRefresh(true);
     field('once').onclick = () => sync('import');
     field('refresh').onclick = () => sync('refresh');
     if (typeof BroadcastChannel === 'function') {
@@ -253,6 +267,7 @@
     form.oninput = () => { reset(); status.textContent = 'Balances edited. Compare again to refresh.'; };
     function clear() {
         epoch++;
+        accountJob.stop();
         if (account) {
             profile = undefined;
             field('account-summary').textContent = '';
@@ -271,6 +286,11 @@
         clear();
         status.textContent = 'Balances cleared. Manage your key in Advanced Settings.';
     };
-    window.addEventListener('pageshow', () => sync('refresh', true));
+    window.addEventListener('pageshow', () => {
+        running = false;
+        field('clear').disabled = form.inert = false;
+        if (accountJob.current()) followRefresh(false);
+        else sync('refresh', true);
+    });
     window.addEventListener('pagehide', clear);
 })();

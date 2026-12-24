@@ -190,3 +190,12 @@ Alpha.3 added currency icons and optional inventory review with item protection.
 ## 2026-12-24 · Phase 14.5 · Unreleased
 
 Added a combined refresh in Wallet, per-source timestamps and partial failure reporting. A saved-key scan can supply an optional local selection for future sessions. Saved-key balances can be reused during same-tab navigation between Wallet and Exchange. Inventory scans still require a user action.
+
+## 2026-12-24 · Phase 14.5.1 · Unreleased
+
+Moved account refresh into the local app, added progress and duplicate prevention, and limited parallel inventory work to four workers. Simulated source reads for two storage locations and nine characters took 32.5 seconds sequentially and 10.5 seconds with four workers. This excludes real API latency, price lookup and rendering. Validate on Windows before release.
+
+
+## Phase 14.5.1 recovery · Implemented, unreleased
+
+Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).

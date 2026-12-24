@@ -245,3 +245,12 @@ must not delay the release of TEO's core functionality.
 ## Phase 14.5 · Implemented, awaiting Windows validation
 
 Wallet can refresh saved balances and selected inventory sources together. Inventory can remember a selection across restarts with explicit consent. Verify key replacement, expired reviews, partial failures, one-time imports and same-tab navigation before release. Background refresh currently runs while Wallet stays open. Cross-tab inventory sharing and unattended scans are outside this phase.
+
+## Phase 14.5.1 · Implemented, awaiting live Windows validation
+
+Supersedes the Wallet-open limitation above. One explicit account refresh can continue during same-tab navigation while TEO runs. Confirm 12 sources for Wallet, Bank, Material Storage and nine characters. Check partial failures, live timing, shutdown and returning from Planner. Keep automatic scans and cross-tab inventory sharing out of scope.
+
+
+## Phase 14.5.1 recovery · Implemented, unreleased
+
+Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).

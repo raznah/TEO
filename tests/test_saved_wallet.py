@@ -1,14 +1,19 @@
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
 from teo import create_app
-from teo.knowledge import wallet, wallet_key
+from teo.knowledge import account_sources, wallet, wallet_key
 
 
 class SavedWalletTests(unittest.TestCase):
     def setUp(self):
+        # Connect and forget also clear the local source profile.
+        self.profile = Path(self.enterContext(TemporaryDirectory())) / "account-sources.json"
+        self.enterContext(patch.object(account_sources, "path", return_value=self.profile))
         self.client = create_app().test_client()
         self.enterContext(patch("teo.wallet_routes.inventory.verify_permissions"))
         self.store = self.enterContext(patch("teo.wallet_routes.wallet_key"))
@@ -38,6 +43,14 @@ class SavedWalletTests(unittest.TestCase):
         self.assertFalse(self.post("forget").json["saved"])
         self.store.forget.assert_called_once()
         self.fetch.assert_not_called()
+
+    def test_saved_selection_lifecycle(self):
+        account_sources.save("test", ["bank"], ["Example"])
+        self.store.read.return_value = "test"
+        self.assertEqual(self.post("sources").json["selection"]["characters"], ["Example"])
+        self.assertTrue(self.profile.exists())
+        self.post("forget")
+        self.assertFalse(self.profile.exists())
 
     def test_one_time(self):
         self.post("import", key="fake-wallet-key")

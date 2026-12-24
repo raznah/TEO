@@ -177,3 +177,14 @@ Advanced Settings owns API key management and content access. Wallet keeps one-t
 ## Phase 14.5 · Unified account refresh · Unreleased
 
 Wallet → Refresh account reads saved balances and the explicitly remembered inventory selection, falling back to this tab's eligible sources. Inventory → Remember sources saves source flags and selected character names locally only after a saved-key scan. One-time imports cannot save a selection. Forget saved selection removes the local preference. Changing the saved key clears the preference. Holdings stay in process memory. Wallet and Exchange reuse the same tab's balance ticket for five minutes. Explicit refresh bypasses that reuse. Missing sources are reported independently. Inventory results remain scoped to the current tab.
+
+## Phase 14.5.1 · Background refresh · Unreleased
+
+Explicit Refresh account starts a local job. Wallet, Exchange and Inventory follow the same opaque tab reference. Other pages can be visited while the process runs. The existing four-worker inventory pool limits simultaneous reads. Completed jobs expire after 15 minutes or eviction from the eight-job cache. Account changes invalidate jobs. Progress counts checked sources, including failures, while the final summary counts successes. Do not equate simulated timing with live performance.
+
+
+## Phase 14.5.1 recovery · Implemented, unreleased
+
+Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).
+
+Before scanning, the Character inventories checkbox follows same-tab navigation. Unsaved roster names must be loaded again. Successful reviews supersede the draft.
