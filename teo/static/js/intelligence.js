@@ -62,18 +62,6 @@
         proceeds();
     }
 
-    document.addEventListener('click', async event => {
-        const button = event.target.closest('[data-copy]');
-        if (!button) return;
-        const original = button.dataset.label ||= button.textContent;
-        try {
-            await navigator.clipboard.writeText(button.dataset.copy);
-            button.textContent = 'Copied!';
-            setTimeout(() => { button.textContent = original; }, 1600);
-        } catch {
-            button.textContent = button.dataset.copy;
-        }
-    });
     tick();
     setInterval(tick, 1000);
     if (market) {

@@ -199,3 +199,7 @@ Moved account refresh into the local app, added progress and duplicate preventio
 ## Phase 14.5.1 recovery · Implemented, unreleased
 
 Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).
+
+## 2026-12-24 · Phase 14.6 · Unreleased
+
+Added a local-time Events schedule for 13 core world bosses and four Heart of Thorns metas. Search by map, waypoint or event. Retained the original activity browser. Unified the Daily Catch waypoint action across Fishing, Dashboard, Planner, Wallet, Exchange and Events. Tested rollover and clipboard fallback with a simulated browser clock.

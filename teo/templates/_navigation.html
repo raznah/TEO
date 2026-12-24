@@ -3,9 +3,9 @@
   <button type="button" aria-controls="sections" aria-expanded="false">Menu</button>
   <div id="sections">
     {% for path, label in [('/', 'Dashboard'), ('/fishing', 'Fishing'), ('/wallet', 'Wallet'),
-        ('/exchange', 'Exchange'), ('/activities', 'Activities'), ('/planner', 'Planner'),
+        ('/exchange', 'Exchange'), ('/events', 'Events'), ('/planner', 'Planner'),
         ('/wallet/inventory', 'Inventory'), ('/settings', 'Advanced Settings')] %}
-      <a href="{{ path }}"{% if path == request.path or (path == '/settings' and request.path in ('/wallet/capabilities','/settings/session')) %} aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ path }}"{% if path == request.path or (path == '/planner' and request.path == '/activities') or (path == '/settings' and request.path in ('/wallet/capabilities','/settings/session')) %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </div>
 </nav>

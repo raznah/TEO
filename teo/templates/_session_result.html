@@ -1,10 +1,4 @@
-{% macro waypoint(stop) -%}
-<div class="travel-stop">
-<span>{{ stop[0] }} Waypoint</span>
-<code>{{ stop[1] }}</code>
-<button type="button" data-waypoint="{{ stop[1] }}" aria-label="Copy {{ stop[0] }} waypoint">Copy</button>
-</div>
-{%- endmacro %}
+{% from '_waypoint.html' import waypoint %}
 <section class="lead" data-deadline="{{ deadline }}">
 <small>Scout / {{ goal }}</small>
 <div class="session-metrics">
@@ -83,7 +77,7 @@
 {% if stops|length > 1 %}
 <details open><summary>{{ 'Choose a gate' if s.key == 'tarir' else 'Choose an entrance' if s.key == 'raids' else 'Route stops' }} · {{ stops|length }}</summary>
 {% endif %}
-{% for stop in stops %}{{ waypoint(stop) }}{% endfor %}
+{% for stop in stops %}<div class="travel-stop">{{ waypoint(stop) }}</div>{% endfor %}
 {% if stops|length > 1 %}</details>{% endif %}
 <p class="hint">{{ hint }}{% if s.key == 'catch' %} <a href="/" target="_blank" rel="noopener">Daily Catch ↗</a>{% endif %}</p>
 </div>

@@ -10,7 +10,5 @@
 .trade details {margin-top:.25rem;font-size:.9rem}
 .trade details[open] {background:#20272b;padding:.6rem;border-radius:.45rem}
 .secondary-trade {border-left:3px solid #768794;padding-left:.7rem;margin-bottom:.65rem}
-.wp-copy {background:transparent;color:#9be2d3;text-decoration:underline;border:0;padding:0}
-.wp-copy:hover {color:#fff}
 .guide #search::placeholder {color:#a7afb8;opacity:1}
 .guide #search {background:#202225;color:#fafafa;border-color:#68747c}

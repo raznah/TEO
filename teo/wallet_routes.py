@@ -29,7 +29,7 @@ from teo.reasoning.wallet import money, plan
 bp = Blueprint("wallet", __name__, url_prefix="/wallet")
 
 
-from teo.reasoning.exchange import exchange
+from teo.reasoning.exchange import exchange, STARTS
 
 exchange_bp = Blueprint("exchange", __name__)
 
@@ -164,7 +164,7 @@ def estimate():
         return render_template("_wallet_plan.html", **exchange(data, bids, seasonal()),
                                trading=True, money=money, checked=checked)
     summary = plan(data, bids, seasonal(), data["gifts"], data["agents"], data["reserve"], focus)
-    return render_template("_wallet_plan.html", **summary, checked=checked, money=money)
+    return render_template("_wallet_plan.html", **summary, starts=STARTS, checked=checked, money=money)
 
 
 @bp.get("/inventory")

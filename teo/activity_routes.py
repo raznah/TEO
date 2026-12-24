@@ -36,3 +36,9 @@ def page():
     cards = catalogue(prefs, access, get_current_festival())
     matches = [c for c in cards if not c['blocked'] and prefs]
     return render_template('_activities.html', cards=cards, matches=matches, prefs=prefs)
+
+
+@bp.get('/events')
+def events():
+    from .knowledge.event_timers import TIMERS
+    return render_template('events.html', timers=TIMERS)

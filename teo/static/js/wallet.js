@@ -254,15 +254,6 @@
             }
         };
     }
-    results.addEventListener('click', async event => {
-        const button = event.target.closest('[data-copy]');
-        if (!button) return;
-        try {
-            await navigator.clipboard.writeText(button.dataset.copy);
-            button.textContent = 'Copied';
-            setTimeout(() => { button.textContent = 'Copy'; }, 1400);
-        } catch { button.textContent = 'Select the code to copy'; }
-    });
     form.onsubmit = event => { event.preventDefault(); calculate(); };
     form.oninput = () => { reset(); status.textContent = 'Balances edited. Compare again to refresh.'; };
     function clear() {

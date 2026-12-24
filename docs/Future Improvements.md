@@ -254,3 +254,14 @@ Supersedes the Wallet-open limitation above. One explicit account refresh can co
 ## Phase 14.5.1 recovery · Implemented, unreleased
 
 Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).
+
+## Phase 14.6 · Implemented, unreleased
+
+Events displays core bosses and four Heart of Thorns metas, with local countdowns, search, type filtering and copyable waypoints. Daily Catch is the design standard for waypoint actions.
+
+Planned for later phases
+
+- 14.6.1 adds expansion and season filters, favorites and wider verified event coverage.
+- 14.6.2 adds estimated rewards and the option to add events to a session.
+- 14.6.3 adds opt-in desktop reminders while TEO runs.
+- 14.7 integrates the existing activity browser into Planner. Keep its discovery and preference features.

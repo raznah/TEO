@@ -13,7 +13,7 @@
 <main>
 {% set advanced = request.path == '/settings/session' %}
 <header id="quick-heading" {% if advanced %}hidden{% endif %}>
-<h1>Plan your session</h1><a href="/settings/session" id="options-link">Session options →</a>
+<h1>Plan your session</h1><div><a href="/activities">Explore activities</a> · <a href="/settings/session" id="options-link">Session options →</a></div>
 </header>
 <div id="advanced-heading" {% if not advanced %}hidden{% endif %}>
 <a href="/settings">← Advanced Settings</a>

@@ -9,3 +9,9 @@
   .teo-menu #sections{flex-basis:100%;display:grid;grid-template-columns:repeat(2,1fr)}
   .teo-menu button[aria-expanded=false]+#sections{display:none}
 }
+
+/* Shared Daily Catch waypoint action, including dynamically rendered routes. */
+body button.wp-copy{background:transparent;color:#9be2d3;text-decoration:underline;text-underline-offset:.18em;border:0;padding:0;font:inherit;cursor:pointer}
+body button.wp-copy:hover{color:white}
+body button.wp-copy:focus-visible{outline:2px solid #ffda80;outline-offset:3px}
+.travel-stop{margin:.35rem 0}

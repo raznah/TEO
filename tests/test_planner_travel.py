@@ -53,9 +53,9 @@ class TravelTests(unittest.TestCase):
 
     def test_kourna_button_and_total(self):
         html = self.plan(ready=['kourna'], access=['PathOfFire','S4','EndOfDragons'])
-        self.assertIn('data-waypoint="[&amp;BFcLAAA=]"', html)
-        self.assertIn('Allied Encampment Waypoint', html)
+        self.assertIn('data-copy="[&amp;BFcLAAA=]"', html)
+        self.assertIn('Allied Encampment WP · Copy', html)
         self.assertIn('2g 55s 00c', html)
 
     def test_missing_access_hides_kourna(self):
-        self.assertNotIn('Allied Encampment Waypoint', self.plan(ready=['kourna'],access=[]))
+        self.assertNotIn('Allied Encampment WP · Copy', self.plan(ready=['kourna'],access=[]))

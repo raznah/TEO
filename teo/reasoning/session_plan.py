@@ -1,5 +1,6 @@
 """Fit flexible activities between recurring UTC events."""
 from random import SystemRandom
+from teo.knowledge.event_timers import EVENTS
 
 
 def score(row, goal, target, best, rng):
@@ -39,7 +40,6 @@ def pack(rows, before, after):
 
 
 # Minutes after midnight UTC modulo two hours. One reward per route per plan.
-EVENTS = {'gerent': 30, 'tarir': 60, 'boss': 105}
 
 
 def event_wait(row, minute):

@@ -277,32 +277,8 @@
         document.querySelector('.teo-menu button').setAttribute('aria-expanded', 'false');
         form.requestSubmit();
     });
-    async function copyWaypoint(button) {
-        const status = document.getElementById('travel-status');
-        const code = button.dataset.waypoint;
-        try {
-            await navigator.clipboard.writeText(code);
-            button.textContent = 'Copied';
-            status.textContent = 'Copied ' + code + ' · Paste into GW2 chat.';
-            setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-        } catch {
-            if (!button.isConnected) return;
-            const range = document.createRange();
-            range.selectNodeContents(button.previousElementSibling);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            status.textContent = 'Copy the selected waypoint manually.';
-            button.textContent = 'Press Ctrl+C';
-            setTimeout(() => { button.textContent = 'Copy'; }, 3500);
-        }
-    }
     result.onclick = event => {
-        const copy = event.target.closest('[data-waypoint]');
-        if (copy) {
-            copyWaypoint(copy);
-            return;
-        }
+        if (event.target.closest('.wp-copy')) return;
         customized = true;
         const join = event.target.dataset.join;
         if (join) {

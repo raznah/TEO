@@ -32,8 +32,3 @@
 @media(max-width:600px){[data-route] .inline strong{flex-basis:100%}}
 .travel{margin:.5rem 0;border-left:3px solid #498e80;padding-left:.8rem}
 .travel summary{cursor:pointer;color:#a6e6db;font-weight:600}
-.travel-stop{display:flex;align-items:center;gap:.35rem .7rem;flex-wrap:wrap;margin:.35rem 0}
-.travel-stop span{color:#a6e6db;font-weight:600}
-.travel-stop code{font:1rem monospace;color:#f9df97;user-select:all;white-space:nowrap}
-#itinerary .travel-stop button{font-size:.9rem;padding:.28rem .7rem}
-@media(max-width:540px){.travel-stop span{flex-basis:100%}#itinerary .travel-stop button{min-height:40px}}

@@ -1,10 +1,11 @@
+{% from '_waypoint.html' import waypoint %}
 {% from "_currency.html" import currency %}
 <section class="lead">
 {% if trading %}
 <small>SCOUT · COMBINED PLAN</small>
 <h2>{{ money(total) }} estimated net</h2>
 {% for p in picks %}
-<p><strong>{{ p.qty }} × {{ p.row.title }}</strong> · {{ p.row.vendor }}<br>
+<p><strong>{{ p.qty }} × {{ p.row.title }}</strong> · {{ p.row.vendor }} · {{ waypoint(p.row.start) }}<br>
 Spend {{ "{:,}".format(p.spend) }} {{ currency(p.row.currency) }}{% if p.row.key == 'contracts' %} + {{ p.qty * 630 }} {{ currency("Karma") }}{% endif %} + {{ money(p.cost) }} → {{ money(p.net) }} net</p>
 {% else %}<p>No priced profitable route fits your content and budget. Check access, loot estimates and balances.</p>{% endfor %}
 <p>Upfront cost <strong>{{ money(cost) }}</strong> · Unspent above reserve <strong>{{ money(left) }}</strong></p>
@@ -16,7 +17,7 @@ Spend {{ "{:,}".format(p.spend) }} {{ currency(p.row.currency) }}{% if p.row.key
 <small>SCOUT &nbsp; / &nbsp; BEST SINGLE OPTION</small>
 {% if best %}
 <h2>{{ best.qty }} × {{ best.title }} · {{ money(best.net) }} estimated net</h2>
-<p>{{ best.vendor }} · Spend {{ "{:,}".format(best.spend) }} {{ currency(best.currency) }} and {{ money(best.cost) }}.</p>
+<p>{{ best.vendor }} · {{ waypoint(starts.get(best.zone or 'karma')) }}<br>Spend {{ "{:,}".format(best.spend) }} {{ currency(best.currency) }} and {{ money(best.cost) }}.</p>
 {% else %}<h2>No confirmed profitable option</h2>{% endif %}
 <p class="hint">Each option uses the same {{ money(spendable) }} budget. Compare alternatives separately. Confirm map and vendor access in game.</p>
 {% endif %}
@@ -29,7 +30,7 @@ Spend {{ "{:,}".format(p.spend) }} {{ currency(p.row.currency) }}{% if p.row.key
 <p>{{ row.vendor }}</p>
 {% if row.requires %}<p class="hint">{{ row.requires }}</p>{% endif %}
 <p>{{ row.how }}</p>
-{% if trading %}<p class="hint">Start at {{ row.start[0] }}<br><code>{{ row.start[1] }}</code> <button type="button" data-copy="{{ row.start[1] }}">Copy</button></p>{% endif %}
+<p class="hint">Start at {{ waypoint(row.start if trading else starts.get(row.zone or 'karma')) }}</p>
 <dl>
 <dt>Affordable</dt><dd>{{ "{:,}".format(row.qty) }}</dd>
 <dt>Currency cost</dt><dd>{{ "{:,}".format(row.spend) }}</dd>

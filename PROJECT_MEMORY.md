@@ -188,3 +188,9 @@ Explicit Refresh account starts a local job. Wallet, Exchange and Inventory foll
 Saved-wallet tests now isolate account-sources.json. Earlier test runs could erase remembered choices. Re-save affected selections once. Inventory restores saved choices without scanning when no current review exists, except on expiry of a one-time review. Verify after tests and restart with both storage sources and nine characters (12 including Wallet).
 
 Before scanning, the Character inventories checkbox follows same-tab navigation. Unsaved roster names must be loaded again. Successful reviews supersede the draft.
+
+## Phase 14.6 · Events and shared waypoints · Unreleased
+
+/events replaces Activities in primary navigation. Keep /activities reachable through Explore activities in Planner and Events. The timer catalogue shares three Planner offsets and requires no account. Treat the first ten minutes after a scheduled start as recent, never as proof of map state. See docs/Event timers.md.
+
+All waypoint actions use the _waypoint.html macro, navigation.css and the delegated navigation.js handler. Pass a short name without the WP suffix and a verified GW2 chat link. Preserve multi-stop route order and distinguish alternate entrances. Reuse this pattern on future pages.
