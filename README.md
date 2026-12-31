@@ -27,6 +27,8 @@ TEO leaves gameplay and trading to you. You choose when to paste a waypoint, tra
 
 ## Help and feedback
 
+[Join the TEO Discord community](https://discord.gg/HwB67CVjSk) to ask for help, share fishing tips and follow release announcements.
+
 Search **Help** inside TEO or read the [troubleshooting guide](GUIDE.md#troubleshooting). [Report a problem or suggest a feature](https://github.com/raznah/TEO/issues). Include your TEO version and steps to reproduce the issue. Keep API keys and private account details out of reports and screenshots.
 
 Created by **[raznah](https://github.com/raznah)** · [Freeware license](LICENSE)

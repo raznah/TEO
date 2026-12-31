@@ -72,7 +72,8 @@ jobs:
               "title": (release.get("name") or "TEO " + tag)[:125],
               "url": link, "color": 0xE2B965,
               "description": notes or "A new TEO release is available, Commander!",
-              "fields": [{"name": "Windows • " + label, "value": f"[Release notes and official download]({link})"}],
+              "fields": [{"name": "Windows • " + label, "value": f"[Release notes and official download]({link})"},
+                         {"name": "Community", "value": "[Join our Discord](https://discord.gg/HwB67CVjSk)"}],
               "footer": {"text": "TEO  •  " + tag[:100]}
           }
           result = discord({"embeds": [card], "allowed_mentions": {"parse": []}})
