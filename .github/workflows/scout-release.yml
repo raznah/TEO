@@ -1,0 +1,82 @@
+name: Scout release announcements
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scout:
+    if: github.repository == 'raznah/TEO' && (github.event_name == 'workflow_dispatch' || github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the announcements webhook and announce published releases
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, re, sys
+          from urllib.parse import quote
+
+          url = os.environ.get("WEBHOOK", "").strip()
+          match = re.fullmatch(r"https://discord\.com/api/(?:v[0-9]+/)?webhooks/([0-9]+/[A-Za-z0-9._-]+)", url)
+          if not match:
+              sys.exit("Check DISCORD_RELEASE_WEBHOOK. Use the original Discord URL.")
+          path = "/api/v10/webhooks/" + match.group(1)
+
+          def discord(data=None):
+              conn = http.client.HTTPSConnection("discord.com", timeout=15)
+              try:
+                  headers = {"User-Agent": "DiscordBot (https://github.com/raznah/TEO, 1.0)"}
+                  if data is None:
+                      conn.request("GET", path, headers=headers)
+                  else:
+                      headers["Content-Type"] = "application/json"
+                      conn.request("POST", path + "?wait=true", json.dumps(data).encode(), headers)
+                  response = conn.getresponse()
+                  if response.status != 200:
+                      sys.exit(f"Discord HTTP {response.status}. Check the webhook and channel.")
+                  return json.loads(response.read())
+              except (OSError, ValueError, http.client.HTTPException):
+                  sys.exit("Discord request failed. Check the channel before retrying.")
+              finally:
+                  conn.close()
+
+          hook = discord()
+          if hook.get("guild_id") != "1037750211889594388" or hook.get("channel_id") != "1587976442971693116":
+              sys.exit("Wrong server or channel. Expected TEO announcements.")
+          if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
+              print("Verified TEO announcements webhook. No message sent.")
+              sys.exit(0)
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+              event = json.load(f)
+          release = event["release"]
+          if event["action"] != "published" or release["draft"]:
+              sys.exit("Expected a published release.")
+          if not {"TEO.exe", "TEO.sig"} <= {a["name"] for a in release["assets"] if a["state"] == "uploaded"}:
+              sys.exit("Missing release files. Review before announcing manually.")
+          tag = release["tag_name"]
+          label = "Stable"
+          if release["prerelease"]:
+              label = "Alpha" if "-alpha" in tag.lower() else "Beta" if "-beta" in tag.lower() else "Prerelease"
+          link = "https://github.com/raznah/TEO/releases/tag/" + quote(tag, safe="")
+          notes = (release.get("body") or "").strip()
+          if len(notes) > 900:
+              notes = notes[:900].rsplit(" ", 1)[0] + "…"
+          card = {
+              "author": {"name": "Scout  •  Tyrian Economic Optimizer"},
+              "title": (release.get("name") or "TEO " + tag)[:125],
+              "url": link, "color": 0xE2B965,
+              "description": notes or "A new TEO release is available, Commander!",
+              "fields": [{"name": "Windows • " + label, "value": f"[Release notes and official download]({link})"}],
+              "footer": {"text": "TEO  •  " + tag[:100]}
+          }
+          result = discord({"embeds": [card], "allowed_mentions": {"parse": []}})
+          if result.get("channel_id") != hook["channel_id"] or not result.get("id"):
+              sys.exit("Check delivery in Discord.")
+          print("Scout announcement delivered.")
+          PY
